@@ -5,6 +5,7 @@ batch: 2026-09-w4            # 必須。作った週次補充のバッチ名(sto
 slot: morning                # 必須。morning | night
 state: unreviewed            # 必須。unreviewed | ok | ng | hold | drafting | approved | final_ng | withdrawn(意味は README.md)
 version: 1                   # 必須。本文の最新の「版 N」と一致させる(修正版を足したら +1)
+name:                        # 補充ボード(改修 R-4)に出す呼び名。答えを含まない 16 字以内・# は使わない(検査は board/bridge.py export)
 supersedes:                  # 任意。別ファイルへ切り出した修正版のときだけ元の id(元は集計から外れる)
 stock_no:                    # 完成稿へ進めたら stock_items.py の no(A47 等)。候補 OK の段階では空
 source: https://example.com/ # 必須。流布例 URL を 1 件以上(候補段階で裏取り。問題文の転載は禁止)

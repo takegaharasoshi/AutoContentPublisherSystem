@@ -36,6 +36,7 @@ candidates/
 | `slot` | ○ | `morning` / `night` |
 | `state` | ○ | 下の状態(8 種) |
 | `version` | ○ | 本文の最新の「版 N」 |
+| `name` | — | 補充ボード(改修 R-4・`../board/README.md`)に出す呼び名。答えを含まない 16 字以内・`#` は使わない。ボードに載せる候補は必須(`board/bridge.py export` が検査する) |
 | `supersedes` | — | 別ファイルへ切り出した修正版のときだけ元の `id`。元の候補は集計から外れる |
 | `stock_no` | — | 完成稿へ進めたら `stock_items.py` の `no`(A47 等) |
 | `source` | ○ | 流布例 URL を 1 件以上(候補段階で Web 裏取り。問題文の転載は禁止) |
