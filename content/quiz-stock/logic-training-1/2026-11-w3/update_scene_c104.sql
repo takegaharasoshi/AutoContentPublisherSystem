@@ -1,0 +1,2 @@
+-- 2026-11-w3 夜 C104(燃える島)の情景文の差し替え(がけを高く。content_key で両環境共通)
+UPDATE quiz_stock_items SET content_fields = JSON_SET(content_fields, '$.illustration_scene', '夕暮れの海にそびえる、横に細長い台地の島を少し上から見る。まわりは目もくらむほど高い垂直のがけで、がけの高さは人の背の30倍以上、画面の下半分をがけが占める。はるか下に小さな波。島の上は一面の枯れたススキ。左はしで赤い炎と煙が上がり、白い矢印3本が左から右へ風の向きを示す。中ほどに、あわてた顔の探検家が1人、炎のほうを見て立つ。木・家・舟はない。文字は描かない。') WHERE content_key = 'night-098' AND set_id = (SELECT id FROM batch_sets WHERE set_code = 'logic-training-1');
