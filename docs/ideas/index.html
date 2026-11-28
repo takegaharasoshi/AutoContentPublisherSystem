@@ -30,8 +30,8 @@
 <tr>
   <td>脳みそコーチの在庫補充を Artifact ページの上で進める（候補の選別・清書・動画レビュー）</td>
   <td>単発</td>
-  <td><span class="badge badge-wip">inbox</span></td>
-  <td>今は動画レビューだけがページ（レビューインデックス）。これを Artifact にし、候補の OK / NG / 保留の選別と清書のレビューまでページ上でできるように広げる。ページから Claude を呼ぶ機能やファイル読み取りも活用候補（<a href="review-sheet-artifact-feedback-loop.md">レビューシートの Artifact 化</a>と関連）</td>
+  <td><span class="badge badge-wip">醸成中</span></td>
+  <td>週単位のバッチをやめて 3 つのかんばん（候補 → 清書の確認待ち → 動画のレビュー待ち）にし、判定はスマホで Artifact ページの上で付ける。動画 OK = 配置の承認。Claude はローカルのスケジュールタスクで 1 日 1 回 + 人間の「更新しました」で動き、候補は朝・夜それぞれ 7 問を切ったら追加。壁打ち 1 回（2026-11-28）で方針を決め、9 月の<a href="review-sheet-artifact-feedback-loop.md">レビューシートの Artifact 化</a>を統合。次は試作で 6 項目（PC の常時起動・無人セッションの許可・スマホからセッションに入れるか・通知・動画の載せ方・画面）を確かめる</td>
   <td><a href="logic-training-replenish-artifact-workspace.md">MD</a></td>
   <td>2026-11-28</td>
 </tr>
@@ -68,14 +68,6 @@
   <td>2026-09-07</td>
 </tr>
 
-<tr>
-  <td>レビューシートを Artifact のフォームで配信し、送信されたコメントを裏のルーティンが検知して自動で修正する</td>
-  <td>単発</td>
-  <td><span class="badge badge-wip">inbox</span></td>
-  <td>HTML のレビューシートを、フォームやボタン付きの Artifact としても配信する。コメントを送信すると裏のルーティンが検知し、コメントのとおりに修正する。レビューの受け渡しをフォーム送信 1 回に縮める。検知の手段（共有 DB・コメント監視・定期実行）と修正の実行場所は未確認</td>
-  <td><a href="review-sheet-artifact-feedback-loop.md">MD</a></td>
-  <td>2026-09-24</td>
-</tr>
 <tr>
   <td>脳みそコーチ（logic-training-1）のペルソナを「考えることを応援するコーチ」へ寄せる（台詞・出題の口調）</td>
   <td>単発</td>
@@ -155,6 +147,13 @@
 <div class="table-wrap"><table data-cards data-card-extra="5">
 <thead><tr><th>タイトル</th><th>結果</th><th>昇格先 / 見送り理由</th><th>リンク</th><th>完了日</th></tr></thead>
 <tbody>
+<tr>
+  <td>レビューシートを Artifact のフォームで配信し、送信されたコメントを裏のルーティンが検知して自動で修正する</td>
+  <td><span class="badge badge-future">見送り（統合）</span></td>
+  <td>壁打ちなしで、より具体的な <a href="logic-training-replenish-artifact-workspace.md">脳みそコーチの在庫補充を Artifact ページの上で進める</a> へ統合（2026-11-28・ユーザー判断）。検知の手段と修正の実行場所の論点は統合先で扱う</td>
+  <td><a href="review-sheet-artifact-feedback-loop.md">MD</a></td>
+  <td>2026-11-28</td>
+</tr>
 <tr>
   <td>各アカウントの成長の可視化でモチベーションを回復する</td>
   <td><span class="badge badge-fixed">採用</span></td>
