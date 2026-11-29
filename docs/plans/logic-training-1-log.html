@@ -317,11 +317,835 @@
 
 
 <li id="r-4"><strong>改修 R-4: 補充のかんばん化（2026-11-28 起票・2026-11-29 完了）</strong><ul>
-<li><strong>R-4-1 本番のボードとリポジトリとの橋渡しツール（2026-11-29 完了）</strong>: 本番のボード <a href="https://claude.ai/artifact/XA11FMxSzM3QBej5sdMfTF">脳みそコーチ補充ボード</a>（ソース <code>content/quiz-stock/logic-training-1/board/index.html</code>。試作を引き継ぎ、呼び名と朝・夜の在庫の枠を追加）と橋渡しツール <code>board/bridge.py</code>（export / apply / register-asset / approved-txt / mark-placed / prune / inventory / report。テスト 19 件パス）を用意した。試作の判定データ（候補 m01 = OK・動画 A91 = OK）をスクラッチのコピーへ書き写し、候補の判定欄と <code>state</code>、承認の記録 1 行と候補の <code>approved</code> を確認（<code>tally.py</code> 形式チェック OK）。添付の上限は 1 GiB・5,000 ファイル（動画約 220 本分）。候補の追加の目安は 7 問 → 21 問へ変更（ユーザー指示 2026-11-29）。確認用の 5 件を載せ、スマホでの見た目の確認は 2026-11-29 にユーザーが行い問題なし。詳細は<a href="logic-training-1.html#step-R-4-1">セット計画書の作業記録</a>。</li>
-<li><strong>R-4-2 補充スキルの組み直し（2026-11-29 完了）</strong>: 補充スキル <code>quiz-stock-replenish</code> を「起動の形」で 2 通りに分けた。本線は<strong>見回り 1 回の手順</strong>（セクション A。判定の取り込み → 清書 → 機械検証 → 投入 → イラスト・ビルド → 動画をボードへ → 動画 OK の配置 → 候補の追加〔朝夜それぞれ 21 問〕→ 在庫を数える → 結果をボードに書く）、戻す道は<strong>手作業の週次補充</strong>（セクション B。従来の G1a〜G3）。承認の文言 2 か所は「ボードの動画 OK を承認とみなす」へ。週の区切りは、候補 = 月単位・完成稿のバッチ = 清書した日・<code>STATUS.md</code> は見回りでは作らない・セット記録は配置した日だけ 1 行、と決めた。見回りは Claude Code 専用、Codex 直接セッションは手作業の週次補充だけ。生産の詳細設計に 6 章と D-12〜D-14 を足した。共通設計書・<code>AGENTS.md</code> の書き換えは <a href="../issues/index.html#I-053">I-053</a>（R-4-4 の go まで据え置き）。詳細は<a href="logic-training-1.html#step-R-4-2">セット計画書の作業記録</a>。</li>
-<li><strong>R-4-3 無人の見回りの準備（2026-11-29 完了）</strong>: 許可の一覧だけを効かせた無人のセッション（<code>dontAsk</code>）で、ボードの読み取り・判定の取り込みのドライラン・在庫の数えが確認なしで通った（拒否 0 件）。在庫の数えで Data API の別名の列を読めていなかった不具合を直した（<code>bridge.py</code>・テスト 20 件）。指示文・許可の一覧・在庫のクエリを <code>content/quiz-stock/logic-training-1/board/patrol/</code> に置き、ボードに「最後の見回り」が 24 時間以上前の注意を足した（Version 3）。中継役 <code>C:\Users\TakegahraWork\coach-relay\CLAUDE.md</code> を本番の文面へ直した。差分の要点: 送る文を「指示文の 2 のとおり、補充スキルのセクション A を A0 から行い、結果をボードの reports/latest に書いてください（起動のきっかけは relay）」へ / 返事に「清書・ビルドがあると数十分かかる」を添える / 選んだセッションの最後の活動が 24 時間より前なら注意を添える / 見回りが 1 本もなければ送らずに知らせる / 新しいセッションを立ち上げない（全文の控えは <code>patrol/README.md</code> 4 章）。詳細は<a href="logic-training-1.html#step-R-4-3">セット計画書の作業記録</a>。</li>
-<li><strong>R-4-4 本番の試運転と切り替えの判断（2026-11-29 go）</strong>: スケジュールタスク「脳みそコーチ補充ボードの見回り」の「今すぐ実行」と、スマホから中継役を起こした見回りの 2 回で 1 周回した（判定 18 件の取り込み・A105〔<code>morning-101</code>〕の配置・C105〔<code>night-099</code>〕の取り下げ・朝 3 問の清書とビルド・候補の追加）。4 観点（スマホだけで判断が済む・見回りが止まらない・在庫の表示が正しい・承認の記録が残る）とも OK で、ユーザーが go。以後のストック運用は補充ボードの見回り（手作業の週次補充はボードが使えないときの戻り道）。試作ページと削除待ちの添付 4 本を消した。切り替え後の運用は確認待ちリストで 2026-12-13 に見る。詳細は<a href="logic-training-1.html#step-R-4-4">セット計画書の作業記録</a>。</li>
+<li><strong>R-4-1 本番のボードとリポジトリとの橋渡しツール（2026-11-29 完了）</strong>: 本番のボード <a href="https://claude.ai/artifact/XA11FMxSzM3QBej5sdMfTF">脳みそコーチ補充ボード</a>（ソース <code>content/quiz-stock/logic-training-1/board/index.html</code>。試作を引き継ぎ、呼び名と朝・夜の在庫の枠を追加）と橋渡しツール <code>board/bridge.py</code>（export / apply / register-asset / approved-txt / mark-placed / prune / inventory / report。テスト 19 件パス）を用意した。試作の判定データ（候補 m01 = OK・動画 A91 = OK）をスクラッチのコピーへ書き写し、候補の判定欄と <code>state</code>、承認の記録 1 行と候補の <code>approved</code> を確認（<code>tally.py</code> 形式チェック OK）。添付の上限は 1 GiB・5,000 ファイル（動画約 220 本分）。候補の追加の目安は 7 問 → 21 問へ変更（ユーザー指示 2026-11-29）。確認用の 5 件を載せ、スマホでの見た目の確認は 2026-11-29 にユーザーが行い問題なし。詳細は<a href="logic-training-1-log.html#step-R-4-1">セット計画書の作業記録</a>。</li>
+<li><strong>R-4-2 補充スキルの組み直し（2026-11-29 完了）</strong>: 補充スキル <code>quiz-stock-replenish</code> を「起動の形」で 2 通りに分けた。本線は<strong>見回り 1 回の手順</strong>（セクション A。判定の取り込み → 清書 → 機械検証 → 投入 → イラスト・ビルド → 動画をボードへ → 動画 OK の配置 → 候補の追加〔朝夜それぞれ 21 問〕→ 在庫を数える → 結果をボードに書く）、戻す道は<strong>手作業の週次補充</strong>（セクション B。従来の G1a〜G3）。承認の文言 2 か所は「ボードの動画 OK を承認とみなす」へ。週の区切りは、候補 = 月単位・完成稿のバッチ = 清書した日・<code>STATUS.md</code> は見回りでは作らない・セット記録は配置した日だけ 1 行、と決めた。見回りは Claude Code 専用、Codex 直接セッションは手作業の週次補充だけ。生産の詳細設計に 6 章と D-12〜D-14 を足した。共通設計書・<code>AGENTS.md</code> の書き換えは <a href="../issues/index.html#I-053">I-053</a>（R-4-4 の go まで据え置き）。詳細は<a href="logic-training-1-log.html#step-R-4-2">セット計画書の作業記録</a>。</li>
+<li><strong>R-4-3 無人の見回りの準備（2026-11-29 完了）</strong>: 許可の一覧だけを効かせた無人のセッション（<code>dontAsk</code>）で、ボードの読み取り・判定の取り込みのドライラン・在庫の数えが確認なしで通った（拒否 0 件）。在庫の数えで Data API の別名の列を読めていなかった不具合を直した（<code>bridge.py</code>・テスト 20 件）。指示文・許可の一覧・在庫のクエリを <code>content/quiz-stock/logic-training-1/board/patrol/</code> に置き、ボードに「最後の見回り」が 24 時間以上前の注意を足した（Version 3）。中継役 <code>C:\Users\TakegahraWork\coach-relay\CLAUDE.md</code> を本番の文面へ直した。差分の要点: 送る文を「指示文の 2 のとおり、補充スキルのセクション A を A0 から行い、結果をボードの reports/latest に書いてください（起動のきっかけは relay）」へ / 返事に「清書・ビルドがあると数十分かかる」を添える / 選んだセッションの最後の活動が 24 時間より前なら注意を添える / 見回りが 1 本もなければ送らずに知らせる / 新しいセッションを立ち上げない（全文の控えは <code>patrol/README.md</code> 4 章）。詳細は<a href="logic-training-1-log.html#step-R-4-3">セット計画書の作業記録</a>。</li>
+<li><strong>R-4-4 本番の試運転と切り替えの判断（2026-11-29 go）</strong>: スケジュールタスク「脳みそコーチ補充ボードの見回り」の「今すぐ実行」と、スマホから中継役を起こした見回りの 2 回で 1 周回した（判定 18 件の取り込み・A105〔<code>morning-101</code>〕の配置・C105〔<code>night-099</code>〕の取り下げ・朝 3 問の清書とビルド・候補の追加）。4 観点（スマホだけで判断が済む・見回りが止まらない・在庫の表示が正しい・承認の記録が残る）とも OK で、ユーザーが go。以後のストック運用は補充ボードの見回り（手作業の週次補充はボードが使えないときの戻り道）。試作ページと削除待ちの添付 4 本を消した。切り替え後の運用は確認待ちリストで 2026-12-13 に見る。詳細は<a href="logic-training-1-log.html#step-R-4-4">セット計画書の作業記録</a>。</li>
 </ul></li>
+
+<h3 id="plan-moved">計画書から移設した改修の原文</h3>
+<p>完了した改修のステップ一覧を、計画整理のときに<a href="logic-training-1.html#done-summary">セット計画書</a>から移したもの。</p>
+<h4 id="phase-R-1">改修 R-1: 動画レンダラーの Remotion 載せ替え（全編モーション + 上部余白の見直し）</h4>
+<details class="moved"><summary>改修 R-1 の計画書記載（2026-11-29 に計画書から移設・完了時点の原文）</summary><p><em>以下は 2026-11-29 の計画整理で計画書（logic-training-1.html）から移設した原文（新様式のステップ一覧。ステップの作業記録は折りたたみの中）。</em></p>
+<section class="plan-phase" data-plan-phase="R-1">
+<h4>改修 R-1: 動画レンダラーの Remotion 載せ替え（全編モーション + 上部余白の見直し）（<span class="muted">2026-09-03 完了</span>）</h4>
+<p><strong>ゴール</strong>: Pillow 組版 + ffmpeg 合成の現行動画（7 版面中 5 枚が完全静止）を Remotion に載せ替え、<strong>どのフレームも生きている</strong>動画にする。<strong>完了（2026-09-03）</strong>: R-1-1〜R-1-6 をすべて完了し、稼働在庫 56 問を Remotion 版へ差し替えた。効果確認は<a href="logic-training-1.html#pending-checks">確認待ちリスト</a>（差し替え 2 週間後）で追う。</p>
+<details class="plan-fold">
+<summary>改修の背景・決定の経緯 <span class="plan-hint">— ねらい・維持カーブの根拠・不変条件・投入方針</span></summary>
+<div class="plan-fold-inner">
+<blockquote>
+  起票 2026-09-02（アイデア体系の壁打ち 5 巡を経て採用。経緯・維持カーブの読み・棄却した線は <a href="../ideas/logic-training-remotion-rebuild.md">logic-training-remotion-rebuild.md</a> が正）。
+  <strong>ねらい</strong>: 現行動画（Pillow 組版 + ffmpeg 合成。7 版面中 5 枚が完全静止・動きはコーチのバウンド 2 箇所のみ）を、pref-ranking-1 で実証済みの Remotion に載せ替え、<strong>どのフレームも生きている</strong>動画にする。視聴者は 16 秒で解けず<strong>ループして見る</strong>という行動仮説が土台で（<strong>R-1-1 で実証済み・2026-09-02</strong>）、ループ先頭 0〜7 秒の完全静止の解消を最優先とする。期待効果は 16 秒全体に一定勾配で散っている損失の減少と、コメント率・いいね率の向上。
+  <strong>根拠</strong>: 視聴維持カーブ 3 本の目視（2026-09-02）で 0〜2 秒の崖はなく（0:02 で約 70%）、0:06 で 40〜47%・0:16 で 20〜32% まで一定勾配で減る。8 秒（tick）・13 秒（chime）のイベントに変曲点は出ていない。冒頭フック用途ではなく全編の品質・ペーシング用途と位置づける。
+  <strong>不変条件</strong>: 16 秒・3 カット・SE タイミング（tick 8.0 秒 / chime 13.0 秒）・BGM と SE のミックス設計・「答えはキャプションで開示」の情報設計・イラスト（既存の <code>&lt;content_key&gt;_illustration.png</code> を再利用）は変更しない。変えるのはレンダラー・カット内の動き・上部の余白だけ。TTS は入れない。
+  <strong>投入方針</strong>: 段階ビルド（補充バッチだけ新版面の混在投稿）は<strong>行わない</strong>（ユーザー判断 2026-09-02）。プロトタイプで目視判断 → 在庫を全数一括で再ビルド・差し替える。本番投入は <strong>16-5 効果検証〔開発レーン〕の水準評価を済ませてから</strong>とし、投入日をセット記録に残す。
+</blockquote>
+</div>
+</details>
+
+<details class="plan-group" data-plan-group="done">
+<summary>完了済み 6 件（クリックで展開）</summary>
+<div class="plan-group-inner">
+
+<article class="plan-step" id="step-R-1-1" data-step-id="R-1-1" data-status="done" data-completed="2026-09-02">
+<header class="plan-step-head">
+<div class="plan-meta"><strong>R-1-1</strong><span class="plan-status">完了</span><span>2026-09-02</span></div>
+<h3>ループ仮説の確認（ユーザー）</h3>
+<p data-field="prerequisites"><strong>着手条件：</strong>なし（改修の先頭）。R-1-2 の着手はブロックしない。</p>
+<p data-field="result"><strong>結果：</strong><strong>完了（2026-09-02・ユーザー目視）</strong>。<strong>平均再生時間が 16 秒を超えている動画が多数</strong>で、ループ視聴が常態であることが実証された（個別の秒数値は未記録。定量比較には使わない）。これを受けてループ継ぎ目の要件を必須へ格上げした。</p>
+</header>
+<div class="plan-step-body">
+<section><h4>1. 何をするか</h4>
+<div data-field="overview"><p>Instagram アプリのリールインサイトで直近投稿 3 本以上の<strong>平均再生時間</strong>を見る。16 秒（動画尺）を超えていればループが実証される。再生回数・replays 系の指標は Graph API から廃止済みで insights-batch では取れないため、アプリ目視が唯一の手段。結果はプロトタイプの重み付け（ループ継ぎ目をどこまで重視するか）に使う。</p></div>
+<div data-field="constraints"><strong>守る条件</strong><p>個別の秒数値は記録しない（アプリ目視のため定量比較に使わない）。R-1-2 の着手をブロックしない。</p></div>
+</section>
+<section><h4>2. 完了条件</h4>
+<ul data-field="acceptance">
+<li>平均再生時間の水準（16 秒超が多数）が<a href="logic-training-1-log.html">セット記録</a>に残っている。</li>
+</ul>
+</section>
+<section><h4>3. 人が確認すること・止まる場所</h4>
+<div class="plan-gates">
+<div data-field="gate"><strong>人が確認すること</strong><p>ユーザーが Instagram アプリで平均再生時間を目視する（このステップの作業自体が人間の観測）。</p></div>
+<div data-field="stop"><strong>止まる場所・上限</strong><p>—（当時の記載なし。観測とセット記録への記入のみ）。</p></div>
+</div>
+</section>
+<details class="plan-fold" data-field="record">
+<summary>4. 作業記録 <span class="plan-hint">— 目視結果はセット記録へ</span></summary>
+<div class="plan-fold-inner"><p>実施記録は<a href="logic-training-1-log.html">セット記録</a>。</p></div>
+</details>
+</div>
+</article>
+
+<article class="plan-step" id="step-R-1-2" data-step-id="R-1-2" data-status="done" data-completed="2026-09-02">
+<header class="plan-step-head">
+<div class="plan-meta"><strong>R-1-2</strong><span class="plan-status">完了</span><span>2026-09-02</span></div>
+<h3>プロトタイプ（既存 1 問）</h3>
+<p data-field="prerequisites"><strong>着手条件：</strong>なし（R-1-1 の結果を待たずに着手してよい）。</p>
+<p data-field="result"><strong>結果：</strong><strong>完了（2026-09-02）</strong>。<code>remotion/</code> 新設・<code>id=85</code> で 16 秒版を出力（<code>remotion/work/prototype/85.mp4</code>）。上部を 2 ゾーン化して本文幅 797 → 902px・問題文 56 → 68px。周期 11 件すべて 480 の約数（違反時はビルドが落ちる）。継ぎ目はクロスフェードを<strong>スナップに変更</strong>（二重露光のため）し、479 → 0 の差分は内部 1 フレーム送りと同等。詳細は<a href="logic-training-1-log.html">セット記録</a>。</p>
+</header>
+<div class="plan-step-body">
+<section><h4>1. 何をするか</h4>
+<div data-field="overview"><p><code>content/video-build/logic-training-1/remotion/</code> に Remotion コンポジションを新設し、既存 1 問（ビルド済み・イラストあり）で 16 秒版を試作する。レンダリング環境は pref-ranking-1 の <code>Dockerfile.render</code> と <code>build.py</code> の <code>_render()</code>（Docker 経由 <code>npx remotion render</code>）を流用する。</p></div>
+<div data-field="constraints"><strong>守る条件</strong><p><strong>周期アニメーションはすべて 480 フレームの約数</strong>とし、16 秒末尾の状態が 0 秒の状態に一致することを必須要件とする（R-1-1 でループが実証されたため）。<strong>音声</strong>は現行の ffmpeg ミックス（BGM LRU + SE 固定ディレイ）を維持し、Remotion は映像のみ出力する（SE タイミングは不変）。<strong>版面</strong>は上部（時間帯ピル・つかみ帯・見出し・問題文）を左右対称の余白で使い切り、Instagram UI の右 12% 予約は下部（イラスト・コーチ・吹き出し）だけに残す高さ依存のセーフエリアへ変える。</p></div>
+</section>
+<section><h4>2. 完了条件</h4>
+<ol data-field="acceptance">
+<li>1 問の MP4 が出力され、現行版と並べて再生できる。</li>
+<li><code>tsc --noEmit</code> が通る。</li>
+<li>周期アニメーションの周期がすべて 480 フレームの約数であること（末尾 → 先頭の連続性）をコード上で確認済み。</li>
+</ol>
+</section>
+<section><h4>3. 人が確認すること・止まる場所</h4>
+<div class="plan-gates">
+<div data-field="gate"><strong>人が確認すること</strong><p>なし（実機での判断は R-1-3）。</p></div>
+<div data-field="stop"><strong>止まる場所・上限</strong><p>—（当時の記載なし。試作の出力まで）。</p></div>
+</div>
+</section>
+<details class="plan-fold" data-field="implementation">
+<summary>4. 実装の細部・背景 <span class="plan-hint">— 動きの内容 6 点</span></summary>
+<div class="plan-fold-inner">
+<p><strong>動きの内容</strong>: ① コーチの常時浮遊（pref-ranking-1 型） ② つかみ帯の動き（目立たせる。可読性優先） ③ 問題文の読む速さに合わせた段階表示 ④ 3〜8 秒の「考える」ビート ⑤ 8〜13 秒のカウントダウン（数字のスケール・リング進行・tick 同期のパルス） ⑥ 13〜16 秒の誘導強調。Remotion 側で音を鳴らすかは試作時に判断する。</p>
+</div>
+</details>
+<details class="plan-fold" data-field="record">
+<summary>5. 作業記録 <span class="plan-hint">— 試作から継ぎ目のスナップ化まで</span></summary>
+<div class="plan-fold-inner"><p>詳細は<a href="logic-training-1-log.html">セット記録</a>。③ の段階表示は R-1-3 の調整で撤回した（フレーム 0 から全文表示）。</p></div>
+</details>
+</div>
+</article>
+
+<article class="plan-step" id="step-R-1-3" data-step-id="R-1-3" data-status="done" data-completed="2026-09-02">
+<header class="plan-step-head">
+<div class="plan-meta"><strong>R-1-3</strong><span class="plan-status">完了</span><span>2026-09-02</span></div>
+<h3>プレビュー確認（ユーザー判断 = R-1-4 以降の go / no-go）</h3>
+<p data-field="prerequisites"><strong>着手条件：</strong>R-1-2 のプロトタイプが出力されていること。</p>
+<p data-field="result"><strong>結果：</strong><strong>完了（2026-09-02）・go</strong>。調整 1 往復で決着（① 問題文の段階表示を廃止しフレーム 0 から全文表示 + 継ぎ目のフェードも撤去 ② 冒頭 0.0 秒にコーチのバウンドを追加）。詳細は<a href="logic-training-1-log.html">セット記録</a>。</p>
+</header>
+<div class="plan-step-body">
+<section><h4>1. 何をするか</h4>
+<div data-field="overview"><p>プロトタイプを実機（スマホ）でループ再生して確認する。観点は 5 つ: ① 0〜7 秒が生きているか（ループ先頭で止まって見えないか） ② 16 秒末尾 → 0 秒の継ぎ目が自然か ③ 動きが問題文・つかみ帯の可読性を邪魔していないか ④ 上部余白の使い切りで文字が大きくなり、Instagram UI と重ならないか ⑤ 8 秒・13 秒のイベントが視覚的に立っているか。</p></div>
+<div data-field="constraints"><strong>守る条件</strong><p>観点 ② は <strong>R-1-1 でループ視聴が実証されたため必須要件</strong>で、ここが不自然なら no-go とする。no-go なら本改修を見送りとしてアイデア記録に理由を残す。</p></div>
+</section>
+<section><h4>2. 完了条件</h4>
+<ul data-field="acceptance">
+<li>ユーザーが 5 観点で OK と判断（調整の往復はここで吸収する）。</li>
+</ul>
+</section>
+<section><h4>3. 人が確認すること・止まる場所</h4>
+<div class="plan-gates">
+<div data-field="gate"><strong>人が確認すること</strong><p><strong>このステップ自体が人間ゲート</strong>。ユーザーが実機で 5 観点を見て go / no-go を出す。</p></div>
+<div data-field="stop"><strong>止まる場所・上限</strong><p>—（当時の記載なし。判断と調整の反映まで）。</p></div>
+</div>
+</section>
+<details class="plan-fold" data-field="record">
+<summary>4. 作業記録 <span class="plan-hint">— 調整 1 往復で go</span></summary>
+<div class="plan-fold-inner"><p>詳細は<a href="logic-training-1-log.html">セット記録</a>。</p></div>
+</details>
+</div>
+</article>
+
+<article class="plan-step" id="step-R-1-4" data-step-id="R-1-4" data-status="done" data-completed="2026-09-02">
+<header class="plan-step-head">
+<div class="plan-meta"><strong>R-1-4</strong><span class="plan-status">完了</span><span>2026-09-02</span></div>
+<h3>ビルドツーリングの切替</h3>
+<p data-field="prerequisites"><strong>着手条件：</strong>R-1-3 の go 後。</p>
+<p data-field="result"><strong>結果：</strong><strong>完了（2026-09-02）</strong>。<code>build.py</code> をホスト実行 + Docker（Remotion / ffmpeg）方式へ全面書き換え。<code>gpt_quiz_multicut</code> 依存を除去（<code>services/</code> 側は残置）。<code>tests/</code> 新設で <strong>28 件パス</strong>（うち <code>timeline.ts</code> との同期テスト 5 件）。<code>id=85</code> を <code>--rebuild --item 85</code> でビルド完了（16.000 秒 / 1080x1920 / h264 + aac）。詳細は<a href="logic-training-1-log.html">セット記録</a>。</p>
+</header>
+<div class="plan-step-body">
+<section><h4>1. 何をするか</h4>
+<div data-field="overview"><p><code>content/video-build/logic-training-1/build.py</code> のレンダラーを Remotion に切り替える（<code>services/image-batch</code> の <code>gpt_quiz_multicut</code> への import 依存を外す）。<code>review_sheet.py</code> を新版面に追随させ、pref-ranking-1 と同様に <code>tests/</code>（版面定数・タイムライン導出値の固定テスト）を新設する（現状 logic-training-1 側にはテストがない）。</p></div>
+<div data-field="constraints"><strong>守る条件</strong><p><code>services/</code> 側のコード（<code>gpt_quiz_multicut</code>）は<strong>休止方式として残置し削除しない</strong>。</p></div>
+</section>
+<section><h4>2. 完了条件</h4>
+<ol data-field="acceptance">
+<li><code>pytest</code> 全パス。</li>
+<li>1 問のビルドが <code>build.py</code> 経由で通る。</li>
+</ol>
+</section>
+<section><h4>3. 人が確認すること・止まる場所</h4>
+<div class="plan-gates">
+<div data-field="gate"><strong>人が確認すること</strong><p>なし。</p></div>
+<div data-field="stop"><strong>止まる場所・上限</strong><p>—（当時の記載なし。ビルドツールの切替まで）。</p></div>
+</div>
+</section>
+<details class="plan-fold" data-field="record">
+<summary>5. 作業記録 <span class="plan-hint">— pytest 28 件・1 問ビルド確認</span></summary>
+<div class="plan-fold-inner"><p>詳細は<a href="logic-training-1-log.html">セット記録</a>。</p></div>
+</details>
+</div>
+</article>
+
+<article class="plan-step" id="step-R-1-5" data-step-id="R-1-5" data-status="done" data-completed="2026-09-03">
+<header class="plan-step-head">
+<div class="plan-meta"><strong>R-1-5</strong><span class="plan-status">完了</span><span>2026-09-03</span></div>
+<h3>在庫全数の再ビルドとレビューシート生成（レビュー提出まで）</h3>
+<p data-field="prerequisites"><strong>着手条件：</strong><strong>16-5 の水準評価が完了していること</strong>（2026-09-02 完了済み）。</p>
+<p data-field="result"><strong>結果：</strong><strong>完了（2026-09-03）</strong>。56 本（朝 28 / 夜 28）を Remotion 版へ再ビルドし全数 16.000000 秒 / 1080x1920 / h264 + aac を ffprobe 確認（NG 0 件）。<code>work/review.html</code> に 56 カード。昼 21 問は対象外。<code>build.py</code> / <code>review_sheet.py</code> に <code>--slot</code>、レビューシートに 14 本 × 4 ページの分割（<code>--per-page</code>）を追加（pytest 36 件）。レビュー調整 1 往復（イラストの光沢削除・夜のつかみ帯の光沢を白へ・ページ分割）を反映し再ビルド済み。<strong>全数レビューで 56 問すべて承認</strong>（<code>work/approved.txt</code> に記載済み）。詳細は<a href="logic-training-1-log.html">セット記録</a>。</p>
+</header>
+<div class="plan-step-body">
+<section><h4>1. 何をするか</h4>
+<div data-field="overview"><p>稼働在庫 56 問（朝 28 / 夜 28。使用済み含む。LRU が再利用で旧版を出すため）を <code>build.py --rebuild</code> で一括再ビルドし、<code>review_sheet.py</code> で <code>work/review.html</code> を生成して<strong>全数人間レビュー</strong>に出すところまで。</p></div>
+<div data-field="constraints"><strong>守る条件</strong><p>凍結中の昼 21 問は<strong>再ビルドしない</strong>（再開判断時にまとめて行う）。対象抽出で昼を除外する必要が出たらビルドツール側を直す。触るパス: <code>content/video-build/logic-training-1/</code>・本計画書・<a href="logic-training-1-log.html">セット記録</a>。</p></div>
+</section>
+<section><h4>2. 完了条件</h4>
+<ol data-field="acceptance">
+<li><code>build.py</code> の対象件数 = 成功件数（朝・夜 56 件 / 昼 0 件）の出力を貼る。</li>
+<li>出力 MP4 全数が 16.000 秒・1080x1920・h264 + aac であることを ffprobe 一括チェックの出力で示す。</li>
+<li><code>work/review.html</code> が 56 問分生成されている。</li>
+<li><code>python -m pytest</code> 全パスの要約行。</li>
+<li>本計画書・セット記録を更新し日本語メッセージでコミット → <code>pull --rebase</code> → push。</li>
+</ol>
+</section>
+<section><h4>3. 人が確認すること・止まる場所</h4>
+<div class="plan-gates">
+<div data-field="gate"><strong>人が確認すること</strong><p><code>review.html</code> での全数レビュー（承認 ID を <code>work/approved.txt</code> に記載）。</p></div>
+<div data-field="stop"><strong>止まる場所・上限</strong><p>push まで（<code>content/</code>・<code>docs/plans/</code> のみ）。<code>publish.py</code> の実行・S3 アップロード・ローカル / Aurora の DB 更新は行わない。stop after 25 turns。</p></div>
+</div>
+</section>
+<details class="plan-fold" data-field="implementation">
+<summary>4. 実装の細部・背景 <span class="plan-hint">— 旧 R-1-5 からの分割の経緯</span></summary>
+<div class="plan-fold-inner">
+<p><strong>分割の経緯</strong>: 旧 R-1-5（再ビルド → レビュー → S3 差し替え → 両環境 DB 更新）は人間レビューがステップ途中に入るため、<code>/step</code> 起動時（2026-09-03）に本ステップ（ビルドまで）と R-1-6（差し替え + 設計書・記録の更新）へ分割した。</p>
+</div>
+</details>
+<details class="plan-fold" data-field="record">
+<summary>5. 作業記録 <span class="plan-hint">— 56 本再ビルド・調整 1 往復・全数承認</span></summary>
+<div class="plan-fold-inner"><p>詳細は<a href="logic-training-1-log.html">セット記録</a>。</p></div>
+</details>
+</div>
+</article>
+
+<article class="plan-step" id="step-R-1-6" data-step-id="R-1-6" data-status="done" data-completed="2026-09-03">
+<header class="plan-step-head">
+<div class="plan-meta"><strong>R-1-6</strong><span class="plan-status">完了</span><span>2026-09-03</span></div>
+<h3>差し替えと設計書・記録の更新（R-1-5 のレビュー承認後）</h3>
+<p data-field="prerequisites"><strong>着手条件：</strong>R-1-5 の全数レビューで承認が出ていること（<code>work/approved.txt</code>）。</p>
+<p data-field="result"><strong>結果：</strong><strong>完了（2026-09-03）・差し替え日 2026-09-03</strong>（人間ゲートはユーザー指示により Claude が代行）。<code>publish.py</code> で S3 112 オブジェクト（mp4 + イラスト）を上書き・ローカル 56 行 → Aurora へ <code>update_prebuilt.sql</code> 56 文（<code>apply_aurora.py</code> 流用）。両環境とも <code>video_built_at</code> = 2026-09-03 の行が 56 件。方式設計書セクション 8 を Remotion 版へ書き換え・R-1 の decision 追加、セット別設計書・補充スキルの陳腐化記述も追随。共通設計書（batch-flow / gpt-quiz-multicut）の追随は<a href="development-plan.html">開発計画</a>の設計課題リストへ起票文面を提示（書き込みは開発レーン）。詳細は<a href="logic-training-1-log.html">セット記録</a>。</p>
+</header>
+<div class="plan-step-body">
+<section><h4>1. 何をするか</h4>
+<div data-field="overview"><p>① 承認済み ID（<code>work/approved.txt</code>）をもとに<strong>ユーザーが</strong> <code>publish.py --dry-run</code> → 本実行（S3 差し替え + ローカル DB 更新）→ <code>work/update_prebuilt.sql</code> を Aurora へ適用する（<a href="../app/generators/quiz-prebuilt.html">方式設計書</a>セクション 8 の手順。Claude はコマンド行の提示のみで実行しない） ② <a href="../app/generators/quiz-prebuilt.html">方式設計書</a>セクション 8（レンダラー・組版の記述）を Remotion 版へ書き換え、decision に経緯を残す ③ <a href="logic-training-1-log.html">セット記録</a>セクション 3 に実施記録と差し替え日を追記 ④ 本計画書ステータス表の「生成方式」行と<a href="logic-training-1.html#pending-checks">確認待ちリスト</a>の R-1 効果確認行（トリガー起点 = 差し替え日）を更新する。</p></div>
+<div data-field="constraints"><strong>守る条件</strong><p>⑤ <strong>共通設計書 <a href="../app/batch-flow.html">batch-flow.html</a> の方式カタログ行（quiz-prebuilt の「Pillow 組版 → ffmpeg 連結」の記述）と gpt-quiz-multicut の「事前ビルドのレンダラーとして継続使用」の注記は開発レーン</strong>のため、本ステップでは<strong>起票文面を用意して提示するまで</strong>とし、<a href="development-plan.html">開発計画</a>への書き込みは開発レーンのセッションで行う（旧 R-1-6「設計書・記録の更新」を吸収）。</p></div>
+</section>
+<section><h4>2. 完了条件</h4>
+<ol data-field="acceptance">
+<li>両環境で <code>video_built_at</code> が差し替え日の <code>quiz_stock_items</code> 行が 56 件であることを件数クエリの出力で示す。</li>
+<li>セット側の設計書・記録・本計画書が実装に一致する。</li>
+<li>設計課題リストへの起票文面を会話に提示。</li>
+<li>日本語メッセージでコミット → <code>pull --rebase</code> → push。</li>
+</ol>
+</section>
+<section><h4>3. 人が確認すること・止まる場所</h4>
+<div class="plan-gates">
+<div data-field="gate"><strong>人が確認すること</strong><p><code>publish.py</code> の実行と Aurora への <code>update_prebuilt.sql</code> 適用、差し替え後の抜き取り再生確認。</p></div>
+<div data-field="stop"><strong>止まる場所・上限</strong><p>push まで（<code>docs/</code> のみ）。<code>publish.py</code>・Aurora 適用・<code>development-plan.html</code> への書き込みは行わない。stop after 20 turns。</p></div>
+</div>
+</section>
+<details class="plan-fold" data-field="implementation">
+<summary>4. 実装の細部・背景 <span class="plan-hint">— 投入日を完了条件に入れない理由</span></summary>
+<div class="plan-fold-inner">
+<p><strong>注</strong>: 「投入日（新版の初出投稿）」は自セッション外の出来事のため完了条件に含めず、差し替え日を記録して効果は<a href="logic-training-1.html#pending-checks">確認待ちリスト</a>で追う。</p>
+</div>
+</details>
+<details class="plan-fold" data-field="record">
+<summary>5. 作業記録 <span class="plan-hint">— 差し替え 56 件・設計書追随・起票文面の提示</span></summary>
+<div class="plan-fold-inner"><p>詳細は<a href="logic-training-1-log.html">セット記録</a>。</p></div>
+</details>
+</div>
+</article>
+
+</div>
+</details>
+</section>
+</details>
+
+<h4 id="phase-R-2">改修 R-2: イラスト拡大（文字サイズの縮小で原資を確保・イラスト優先配分へ）</h4>
+<details class="moved"><summary>改修 R-2 の計画書記載（2026-11-29 に計画書から移設・完了時点の原文）</summary><p><em>以下は 2026-11-29 の計画整理で計画書（logic-training-1.html）から移設した原文（新様式のステップ一覧。ステップの作業記録は折りたたみの中）。</em></p>
+<section class="plan-phase" data-plan-phase="R-2">
+<h4>改修 R-2: イラスト拡大（文字サイズの縮小で原資を確保・イラスト優先配分へ）（<span class="muted">2026-10-13 完了</span>）</h4>
+<p><strong>ゴール</strong>: 配分を<strong>イラスト優先</strong>（イラストの箱に高さ 500px を先に確保し、残りの高さに問題文を収める）へ切り替え、どの問題でもイラストを幅いっぱい近く（797×531px。最長問題で 771×514px）で出す。<strong>完了（2026-09-19）</strong>（2026-10-13 に効果確認の <a href="#step-R-2-5">R-2-5</a> を追加・同日完了）: R-2-1〜R-2-4 をすべて完了し、稼働在庫 70 問を差し替えた。効果確認は R-2-5 で <strong>OK</strong>（2026-10-13）。</p>
+<details class="plan-fold">
+<summary>改修の背景・決定の経緯 <span class="plan-hint">— ねらい・採用値・不変条件・投入方針・着手条件</span></summary>
+<div class="plan-fold-inner">
+<blockquote>
+  起票 2026-09-19（壁打ち 2 巡 + 静止画 PoC で確定。PoC は作業ツリー外の複製で描き出し、比較ページは <a href="https://claude.ai/artifact/FntpW5RYN74ToiUqQnr34W">脳みそトレ 版面 PoC</a>〔私的アーティファクト〕。採用値と導出値は本節に転記済みで、ページが消えても再現できる）。
+  <strong>ねらい</strong>: 現行版面は問題文の最大高 430px を先に取り、残りをイラストに回すため、4 行問題（在庫 56 問中 37 問）でイラストが 504×336px（幅の 6 割）に痩せる。
+  <strong>採用値（ユーザー決定 2026-09-19）</strong>: 問題文 = 上限 68px 据え置き・行送り 1.5 → 1.4・下限 32 → 44px。<strong>問題の長さでサイズが変わることを許容</strong>（PoC 実測: 18 字 = 68px・2 行 / 50 字 = 54px・3 行 / 76 字 = 50px・4 行）。つかみ帯 64 → 52px。見出し「問題」は<strong>残す</strong>（92 → 72px、問題文までの間隔 150 → 115px）。イラストの箱に余りが出るときは<strong>問題文の直下に寄せる</strong>（現行の上下中央 → 上寄せ。間隔 48px）。見出しなし案（イラスト 531px 保証・バッジをイラスト右上へ）は PoC で比較のうえ不採用。
+  <strong>不変条件</strong>: 16 秒・3 カット・SE タイミング・BGM / SE ミックス・「答えはキャプションで開示」・イラスト（再生成しない）・コーチ箱 300×430px と足元余白 140px・吹き出し・高さ依存 2 ゾーンのセーフエリア。変えるのは上部の文字サイズと配分順序・イラストの寄せ方だけ。
+  <strong>投入方針</strong>: 混在なし（ユーザー判断 2026-09-19）。1 本の動画で go / no-go → 稼働在庫（朝・夜）を全数一括で再ビルド・差し替える。
+  <strong>着手条件</strong>: <a href="logic-training-1.html#pending-checks">確認待ちリスト</a>の R-1 効果確認（トリガー 2026-09-17 以降）に<strong>結果が記入されていること</strong>（ユーザー判断 2026-09-19: R-1 の確認を待ってから着手）。R-1 が「戻す」判定なら R-2 は前提から見直す。
+</blockquote>
+</div>
+</details>
+
+<details class="plan-group" data-plan-group="done">
+<summary>完了済み 5 件（クリックで展開）</summary>
+<div class="plan-group-inner">
+
+<article class="plan-step" id="step-R-2-1" data-step-id="R-2-1" data-status="done" data-completed="2026-09-19">
+<header class="plan-step-head">
+<div class="plan-meta"><strong>R-2-1</strong><span class="plan-status">完了</span><span>2026-09-19</span></div>
+<h3>版面変更とプレビュー出力（R-1 効果確認の判定後）</h3>
+<p data-field="prerequisites"><strong>着手条件：</strong><a href="logic-training-1.html#pending-checks">確認待ちリスト</a>の R-1 効果確認に結果が記入されていること。</p>
+<p data-field="result"><strong>結果：</strong><strong>完了（2026-09-19）</strong>。定数を採用値へ変更し導出順をイラスト優先へ入れ替え（<code>ILLUSTRATION_GUARANTEED_HEIGHT</code> 500 から問題文の使える高さ 294px を導出・<code>containRect</code> は上端寄せ・下限 44px で収まらなければ例外）。<strong>3 問の導出値は PoC 実測と一致</strong>（68/2 行/797×531・54/3 行/797×531・50/4 行/771×514）。<code>tsc --noEmit</code> 通過・<code>pytest</code> 42 件全パス（版面固定テスト <code>tests/test_layout_design.py</code> を新設）。プレビューは <code>work/videos/{87,169,197}.mp4</code> と <code>work/cuts/</code> のスチル各 5 枚、最長 197 は 16.000000 秒 / 1080x1920。<strong>気づき</strong>: 採用値では問題文の字数上限が全角 80 字になり補充の 90 字と食い違う（課題体系 <a href="../issues/index.html#I-035">I-035</a>。同日解消）。詳細は<a href="logic-training-1-log.html">セット記録</a>。</p>
+</header>
+<div class="plan-step-body">
+<section><h4>1. 何をするか</h4>
+<div data-field="overview"><p><code>content/video-build/logic-training-1/remotion/src/layout.ts</code> の定数を採用値へ変更し、<code>design.ts</code> の導出順を「イラストの箱を先に確保 → 残りの高さに問題文を <code>fitText</code>（上限 68 / 下限 44）」へ入れ替え、<code>containRect</code> の結果を箱の上端に寄せる。<code>tests/</code> に版面導出値の固定テストを追加（最短・中央・最長の 3 問で問題文サイズ・行数・イラスト矩形を固定）。プレビューとして在庫の最短（87）・中央（169）・最長（197）の静止画 3 枚と、最長問題の MP4 1 本を <code>build.py --rebuild --item</code> で出力する。</p></div>
+<div data-field="constraints"><strong>守る条件</strong><p>問題文が下限 44px でも残りに収まらない場合は<strong>明示的に例外を投げる</strong>（現行の「イラスト領域が残らない」例外と同じ砦の位置づけ。補充の 90 字上限なら収まる）。触るパス: <code>content/video-build/logic-training-1/</code>・本計画書・セット記録。</p></div>
+</section>
+<section><h4>2. 完了条件</h4>
+<ol data-field="acceptance">
+<li><code>tsc --noEmit</code> と <code>python -m pytest</code> の全パス要約行。</li>
+<li>3 問の導出値（問題文サイズ・行数・イラスト矩形）が PoC 実測（68/2 行/797×531、54/3 行/797×531、50/4 行/771×514）と一致する出力。</li>
+<li>静止画 3 枚と MP4 1 本のパス（MP4 は 16.000 秒 / 1080x1920 を ffprobe で確認）。</li>
+<li>本計画書・セット記録を更新し日本語メッセージでコミット → <code>pull --rebase</code> → push。</li>
+</ol>
+</section>
+<section><h4>3. 人が確認すること・止まる場所</h4>
+<div class="plan-gates">
+<div data-field="gate"><strong>人が確認すること</strong><p>なし（判断は R-2-2）。</p></div>
+<div data-field="stop"><strong>止まる場所・上限</strong><p>push まで（<code>content/</code>・<code>docs/plans/</code> のみ）。在庫の再ビルド・<code>publish.py</code>・DB 更新は行わない。stop after 20 turns。</p></div>
+</div>
+</section>
+<details class="plan-fold" data-field="implementation">
+<summary>4. 実装の細部・背景 <span class="plan-hint">— 変更する定数の一覧</span></summary>
+<div class="plan-fold-inner">
+<p>変更する定数: <code>QUESTION_LINE_RATIO</code> 1.4・<code>QUESTION_FONT_SIZE_MIN</code> 44・<code>HOOK_FONT_SIZE_MAX</code> 52・<code>HEADING_FONT_SIZE</code> 72・<code>HEADING_TO_QUESTION</code> 115。<code>QUESTION_MAX_HEIGHT</code> 430 は廃止し、新設 <code>ILLUSTRATION_GUARANTEED_HEIGHT</code> = 500 から導出する。</p>
+</div>
+</details>
+<details class="plan-fold" data-field="record">
+<summary>5. 作業記録 <span class="plan-hint">— 導出値一致・I-035 の発見</span></summary>
+<div class="plan-fold-inner"><p>詳細は<a href="logic-training-1-log.html">セット記録</a>。</p></div>
+</details>
+</div>
+</article>
+
+<article class="plan-step" id="step-R-2-2" data-step-id="R-2-2" data-status="done" data-completed="2026-09-19" data-kind="decision">
+<header class="plan-step-head">
+<div class="plan-meta"><strong>R-2-2</strong><span class="plan-status">完了</span><span>2026-09-19</span><span class="plan-kind">ユーザー判断・ゴール対象外</span></div>
+<h3>プレビュー確認（ユーザー判断・ゴール対象外）</h3>
+<p data-field="prerequisites"><strong>着手条件：</strong>R-2-1 の MP4 が出力されていること。</p>
+<p data-field="result"><strong>結果：</strong><strong>完了・go（2026-09-19）</strong>。プレビュー 3 本（最短 87 / 中央 169 / 最長 197）を実機で確認し 4 観点すべて OK。調整の往復なし。R-2 の採用を決定（詳細は<a href="logic-training-1-log.html">セット記録</a>）。</p>
+</header>
+<div class="plan-step-body">
+<section><h4>1. 何をするか</h4>
+<div data-field="overview"><p>R-2-1 の MP4 を実機（スマホ）でループ再生して確認する。観点は 4 つ: ① 4 行問題で 50px に縮んだ問題文の可読性 ② 問題文の直下に寄せたイラストと、つかみ帯・見出し・コーチとの間隔のバランス ③ 大きくなったイラストが Instagram UI（右 12%・下 15%）と重ならないか ④ 「考え中」ピル・カウントダウンバッジの位置が崩れていないか。</p></div>
+<div data-field="constraints"><strong>守る条件</strong><p>no-go なら R-2 を見送り、理由をセット記録に残す。</p></div>
+</section>
+<section><h4>2. 完了条件</h4>
+<ul data-field="acceptance">
+<li>ユーザーが 4 観点で OK と判断（調整の往復はここで吸収する）。</li>
+</ul>
+</section>
+<section><h4>3. 人が確認すること・止まる場所</h4>
+<div class="plan-gates">
+<div data-field="gate"><strong>人が確認すること</strong><p><strong>このステップ自体が人間ゲート</strong>。ユーザーが実機で 4 観点を見て go / no-go を出す。</p></div>
+<div data-field="stop"><strong>止まる場所・上限</strong><p>—（<strong>ゴールにしない</strong>）。</p></div>
+</div>
+</section>
+<details class="plan-fold" data-field="record">
+<summary>4. 作業記録 <span class="plan-hint">— 調整なしで go</span></summary>
+<div class="plan-fold-inner"><p>詳細は<a href="logic-training-1-log.html">セット記録</a>。</p></div>
+</details>
+</div>
+</article>
+
+<article class="plan-step" id="step-R-2-3" data-step-id="R-2-3" data-status="done" data-completed="2026-09-19">
+<header class="plan-step-head">
+<div class="plan-meta"><strong>R-2-3</strong><span class="plan-status">完了</span><span>2026-09-19</span></div>
+<h3>在庫全数の再ビルドとレビューシート生成（R-2-2 の go 後）</h3>
+<p data-field="prerequisites"><strong>着手条件：</strong>R-2-2 の go 後。</p>
+<p data-field="result"><strong>結果：</strong><strong>完了（2026-09-19）</strong>。対象 70 件（朝 35 / 夜 35。昼 21 件は <code>--slot</code> で除外 = 0 件）を再ビルドし <strong>完了: 70 件</strong>（skip 0・失敗 0）。ffprobe 一括チェックで <strong>70 件すべて 16.000000 秒 / 1080x1920 / h264 + aac・当日更新</strong>（NG 0 件）。<code>work/review.html</code> ほか <strong>5 ページ × 14 件 = 70 件</strong>・スチル 350 枚を生成。<code>pytest</code> 42 件全パス。<strong>人間ゲート通過</strong>: 全数レビューで <strong>70 問すべて承認</strong>し <code>work/approved.txt</code> を 70 件に更新（差し替えは R-2-4）。</p>
+</header>
+<div class="plan-step-body">
+<section><h4>1. 何をするか</h4>
+<div data-field="overview"><p>稼働在庫の朝・夜全数（使用済み含む。着手時に <code>quiz_stock_items</code> の件数を確定。2026-09-12 時点で 70 問 = R-1 の 56 問 + 2026-09-w1 の 14 問）を <code>build.py --rebuild --slot</code> で一括再ビルドし、<code>review_sheet.py</code> で <code>work/review.html</code> を生成して全数人間レビューに出すところまで。</p></div>
+<div data-field="constraints"><strong>守る条件</strong><p>凍結中の昼は再ビルドしない。触るパス: <code>content/video-build/logic-training-1/</code>・本計画書・セット記録。</p></div>
+</section>
+<section><h4>2. 完了条件</h4>
+<ol data-field="acceptance">
+<li><code>build.py</code> の対象件数 = 成功件数（昼 0 件）の出力。</li>
+<li>出力 MP4 全数が 16.000 秒・1080x1920・h264 + aac であることを ffprobe 一括チェックの出力で示す。</li>
+<li><code>work/review.html</code> が全数分生成されている。</li>
+<li><code>python -m pytest</code> 全パス。</li>
+<li>本計画書・セット記録を更新し日本語メッセージでコミット → <code>pull --rebase</code> → push。</li>
+</ol>
+</section>
+<section><h4>3. 人が確認すること・止まる場所</h4>
+<div class="plan-gates">
+<div data-field="gate"><strong>人が確認すること</strong><p><code>review.html</code> での全数レビュー（承認 ID を <code>work/approved.txt</code> に記載）。</p></div>
+<div data-field="stop"><strong>止まる場所・上限</strong><p>push まで（<code>content/</code>・<code>docs/plans/</code> のみ）。<code>publish.py</code>・S3・DB 更新は行わない。stop after 25 turns。</p></div>
+</div>
+</section>
+<details class="plan-fold" data-field="record">
+<summary>4. 作業記録 <span class="plan-hint">— 70 件再ビルド・全数承認</span></summary>
+<div class="plan-fold-inner"><p>詳細は<a href="logic-training-1-log.html">セット記録</a>。</p></div>
+</details>
+</div>
+</article>
+
+<article class="plan-step" id="step-R-2-4" data-step-id="R-2-4" data-status="done" data-completed="2026-09-19">
+<header class="plan-step-head">
+<div class="plan-meta"><strong>R-2-4</strong><span class="plan-status">完了</span><span>2026-09-19</span></div>
+<h3>差し替えと設計書・記録の更新（R-2-3 のレビュー承認後）</h3>
+<p data-field="prerequisites"><strong>着手条件：</strong>R-2-3 の全数レビューで承認が出ていること。</p>
+<p data-field="result"><strong>結果：</strong><strong>完了（2026-09-19）</strong>。承認 70 件を差し替え（<code>uploaded and registered 70 approved prebuilt videos</code>・Aurora は 70 文すべて <code>updated=1</code>・合計 70）。<strong>両環境とも <code>video_built_at</code> = 2026-09-19 が朝 35 / 夜 35 = 70 件</strong>（昼 21 件は 2026-08-23 のまま）。dry-run の事前確認で両環境の <code>question_text</code> は 91 件すべて一意。<code>last_used_at</code> は不変（差し替えによる再投稿なし）。<strong>人間ゲート通過</strong>: 本実行はユーザー判断で Claude が代行（R-1-6 と同じ条件付き）、S3 実体の抜き取り再生確認も済み。方式設計書セクション 8 に R-2 の decision を追加・セット別設計書と本計画書を追随。</p>
+</header>
+<div class="plan-step-body">
+<section><h4>1. 何をするか</h4>
+<div data-field="overview"><p>① 承認済み ID をもとに <code>publish.py --dry-run</code> → 本実行（S3 差し替え + ローカル DB 更新）→ <code>work/update_prebuilt.sql</code> を Aurora へ適用（R-1-6 と同じ手順。実行は人間ゲート） ② <a href="../app/generators/quiz-prebuilt.html">方式設計書</a>セクション 8 の版面記述を採用値へ更新し decision に経緯（イラスト優先配分・サイズ可変の許容）を残す ③ セット記録に実施記録と差し替え日 ④ 本計画書ステータス表の「生成方式」行を更新し、確認待ちリストに「R-2 効果確認（差し替え 2 週間後。判定基準は R-1 と同じ）」を起票する。</p></div>
+<div data-field="constraints"><strong>守る条件</strong><p>手順は R-1-6 と同じ（<code>publish.py</code> の本実行と Aurora への SQL 適用は人間ゲート）。</p></div>
+</section>
+<section><h4>2. 完了条件</h4>
+<ol data-field="acceptance">
+<li>両環境で <code>video_built_at</code> が差し替え日の行数 = 対象件数であることを件数クエリの出力で示す。</li>
+<li>設計書・記録・本計画書が実装に一致する。</li>
+<li>日本語メッセージでコミット → <code>pull --rebase</code> → push。</li>
+</ol>
+</section>
+<section><h4>3. 人が確認すること・止まる場所</h4>
+<div class="plan-gates">
+<div data-field="gate"><strong>人が確認すること</strong><p><code>publish.py</code> の実行と Aurora への SQL 適用、差し替え後の抜き取り再生確認。</p></div>
+<div data-field="stop"><strong>止まる場所・上限</strong><p>push まで（<code>docs/</code>・<code>content/</code> のみ）。stop after 20 turns。</p></div>
+</div>
+</section>
+<details class="plan-fold" data-field="record">
+<summary>4. 作業記録 <span class="plan-hint">— 差し替え 70 件・設計書追随</span></summary>
+<div class="plan-fold-inner"><p>詳細は<a href="logic-training-1-log.html">セット記録</a>。</p></div>
+</details>
+</div>
+</article>
+
+<article class="plan-step" id="step-R-2-5" data-step-id="R-2-5" data-status="done" data-completed="2026-10-13">
+<header class="plan-step-head">
+<div class="plan-meta"><strong>R-2-5</strong><span class="plan-status">完了</span><span>2026-10-13</span></div>
+<h3>R-2 の効果確認とコメント数低下（I-034）の再判断</h3>
+<p data-field="prerequisites"><strong>着手条件：</strong>なし（確認待ち「改修 R-2 の効果確認」のトリガー 2026-10-03 以降は到来済み）。</p>
+<p data-field="result"><strong>結果：</strong><strong>完了（2026-10-13）</strong>。R-2 の効果確認は <strong>OK</strong>（41 本・スキップ率 40.7%・コメント中央値 12〔朝 12・夜 11.5〕。平均視聴秒の夜の低下は注記）。<a href="../issues/index.html#I-034">I-034</a> は夜のコメントが R-1 の版面のまま 09-15 から回復していたため<strong>解消</strong>でクローズ。R-1・R-2 の確認待ち行は<a href="logic-training-1-log.html">セット記録</a>へ移動。</p>
+</header>
+<div class="plan-step-body">
+<section><h4>1. 何をするか</h4>
+<div data-field="overview"><p>インサイト集計ランナーで、R-2 差し替え（2026-09-19）後の朝・夜投稿の中央値を出し、<a href="logic-training-1.html#pending-checks">確認待ちリスト</a>の「改修 R-2 の効果確認」の基準で判定して結果列に書く。あわせて <a href="../issues/index.html#I-034">I-034</a>（R-1 後のコメント数低下。夜に集中）が、夜だけ低いままか朝と同じ傾向に戻ったかを見て、課題の扱いを決める。</p></div>
+<div data-field="constraints"><strong>守る条件</strong><p>集計は読み取り専用（<code>content/insights-analysis/run_queries.py</code>）。動画・ストック・DB・S3・投稿設定は変えない。版面を戻すかどうかは本ステップで決めない（I-034 の見直しに進む場合は課題またはステップとして起こす）。</p></div>
+</section>
+<section><h4>2. 完了条件</h4>
+<ol data-field="acceptance">
+<li><code>python3 content/insights-analysis/run_queries.py weekly_age_fixed per_post_latest</code> の出力（対象本数・朝夜別の中央値）を会話に貼る。</li>
+<li>確認待ち「改修 R-2 の効果確認」の結果列に、日付・対象本数・① スキップ率と平均視聴秒・② コメント数（朝夜の内訳つき）の判定を書く。OK ならその行と、結果記入済みの「改修 R-1 の効果確認」の行を<a href="logic-training-1-log.html">セット記録</a>へ移す。判定に足る本数がなければトリガーを 1 週間延ばす。</li>
+<li>課題表の I-034 の扱い（据え置き継続〔トリガー更新〕/ 見直しへ展開 / 解消）を決めて表に反映する。I-026 は据え置き継続でトリガー更新なし。</li>
+<li>セット計画書の現況・作業記録とセット記録を更新し、<code>python3 tools/docs_check.py --plan-only</code> が通る。日本語メッセージでコミットし、pull --rebase → push まで。</li>
+</ol>
+</section>
+<section><h4>3. 人が確認すること・止まる場所</h4>
+<div class="plan-gates">
+<div data-field="gate"><strong>人が確認すること</strong><p>判定と I-034 の扱いの案をユーザーが確認してから、結果列と課題表に書く。</p></div>
+<div data-field="stop"><strong>止まる場所・上限</strong><p>push まで（<code>docs/plans/logic-training-1*.html</code> <code>docs/issues/</code>）。stop after 15 turns。やらないこと: 動画の再ビルド・差し替え、ストックの変更、版面の変更。</p></div>
+</div>
+</section>
+<details class="plan-fold" data-field="implementation">
+<summary>4. 実装の細部・背景 <span class="plan-hint">— 比べる水準・見るポイント</span></summary>
+<div class="plan-fold-inner">
+<p>比べる水準は R-1 効果確認で得た直近値（スキップ率 43.0% / 平均視聴 19.2 秒 / コメント中央値 6〔朝 15・夜 2〕）。対象は 2026-09-20 以降の朝・夜投稿のうち、最終スナップショットが投稿から 3 日以上経ったもの（<code>per_post_latest</code> 基準。R-1 と同じ）。2026-10-13 の当回固定の切替（開発計画 Phase 26）以前と以後で投稿の選び方が変わったが、出題内容と版面は同じなので比較には影響しない見込み。I-034 は「夜の 1 本ごとのコメント数を追う」方針なので、夜の各投稿のコメント数を並べ、R-2 で夜の低さが変わったかも見る。ランナーの使い方は <code>content/insights-analysis/README.md</code>。</p>
+</div>
+</details>
+<details class="plan-fold" data-field="record">
+<summary>5. 作業記録 <span class="plan-hint">— 2026-10-13</span></summary>
+<div class="plan-fold-inner"><p>R-2 差し替え後（09-20〜10-09 投稿・3 日以上経過）の朝 21・夜 20 = 41 本の中央値を、同じ投稿年齢で取り直した R-1 窓（09-04〜09-15・22 本）と比較し <strong>OK</strong>。① スキップ率 42.9% → <strong>40.7%</strong>（改善）・平均視聴 19.7 → <strong>16.4 秒</strong>（朝 16.1 → 16.3 横ばい・夜 23.4 → 17.4。改修前の基準 12.4 秒を大きく上回り、R-1 窓の夜は視聴が長くてもコメントが極端に少なかったため悪化とみなさない = 注記つき OK）② コメント中央値 8.5 → <strong>12</strong>（朝 15 → 12・夜 <strong>2 → 11.5</strong>。1000 リーチあたり 朝 5.04 → 5.08・夜 2.05 → 4.65）で維持。参考: views 1,726 → 4,206 / 保存 2 → 1。I-034 はユーザー確認のうえ解消（版面を変えずに夜が回復したため R-1 演出原因説は成り立たない。原因は未特定 = その期間の出題か配信の揺れ）。ユーザー確認 2026-10-13「案どおり」。詳細は<a href="logic-training-1-log.html">セット記録</a>。</p></div>
+</details>
+</div>
+</article>
+
+</div>
+</details>
+
+</section>
+</details>
+
+<h4 id="phase-R-3">改修 R-3: 作問の 2 段階化（候補の直感選別 + 後日の振り返りでスキルを育てる）</h4>
+<details class="moved"><summary>改修 R-3 の計画書記載（2026-11-29 に計画書から移設・完了時点の原文）</summary><p><em>以下は 2026-11-29 の計画整理で計画書（logic-training-1.html）から移設した原文（新様式のステップ一覧。ステップの作業記録は折りたたみの中）。</em></p>
+<section class="plan-phase" data-plan-phase="R-3">
+<h4>改修 R-3: 作問の 2 段階化（候補の直感選別 + 後日の振り返りでスキルを育てる）（<span class="muted">2026-09-22 完了</span>）</h4>
+<p><strong>ゴール</strong>: <strong>補充中の人間の判定から理由の言語化を外し</strong>、反射的な OK / NG / 保留だけを返せるようにする。理由の整理は後日の振り返りへ分け、その成果で補充スキルを育てる。<strong>完了</strong>（R-3-1〜R-3-3 完了〔2026-09-22〕。R-3-3 の go により手順整備を完了扱いとし、実運用の効果は<a href="logic-training-1.html#pending-checks">確認待ちリスト</a>「改修 R-3 の効果確認」「振り返りスキルの初回利用」で追う）。</p>
+<details class="plan-fold">
+<summary>改修の背景・決定の経緯 <span class="plan-hint">— ねらい・方針の要点・ゴールの区切り・不変条件・範囲外・評価・課題照合</span></summary>
+<div class="plan-fold-inner">
+<blockquote>
+  起票 2026-09-21（アイデア体系の壁打ち 4 巡を経て採用。方針の正は<a href="../ideas/quiz-authoring-efficiency.html">アイデア詳細</a>、原文メモは<a href="../ideas/quiz-authoring-efficiency.md">アイデア MD</a>）。
+  <strong>ねらい</strong>: 補充 1 回あたりの負担の中心は「完成稿レビューでの差し替え」と「微妙さの理由をユーザーが毎回言語化して AI へ伝える往復」にある（2026-09-w3 は朝 A45 が 5 回差し替え・夜も全面再点検後にさらに差し替え）。
+  <strong>方針の要点</strong>: ① 仕上げ前の<strong>候補を目標の 2 倍</strong>用意する（初回は朝 14・夜 14 = 28 候補。候補 = 問題文・答え・必要な図の内容だけ） ② 人間が候補に OK / NG / 保留を付ける（<strong>理由は任意</strong>。AI も推測で埋めない） ③ 不足が出たら<strong>不足数の 2 倍</strong>を朝夜別に追加し、朝 7・夜 7 の OK が揃ってから完成稿（つかみ・ヒント・情景・検証コード）へ進む ④ NG・保留は候補ディレクトリに原案・版・出典・判定とともに残し、後日 <code>quiz-review-learn</code>（仮称）で理由を言語化 → 修正 → 再判定し、<strong>一般化できたものだけ</strong>を補充スキルの作問基準へ差分で反映する。
+  <strong>ゴールの区切り</strong>: G1 を <strong>G1a（候補準備）→ 人間の選別 → G1b（完成稿準備）→ 人間の承認</strong>に割る（途中の人間判断をゴールの中に入れない）。候補の追加は G1a へ戻る。G2（投入）・動画レビュー・G3（配置）は現行どおり。
+  <strong>不変条件</strong>: Web リサーチと出典本文の確認・問題文 80 字・既出照合・投入直前の実行時同等検証（<a href="../issues/index.html#I-033">I-033</a> の対応②）・G2 / G3 のゲート・承認済み在庫の保護は維持する。既存在庫の作り直し、投稿頻度・動画仕様の変更は行わない。
+  <strong>範囲外</strong>: <code>services/</code> <code>shared/</code> <code>infra/</code> <code>database/</code>・共通設計書（開発レーン）。新スキルを Codex 直接セッションで使えるようにする登録（<code>AGENTS.md</code> の許可レーン一覧）は上位規約の変更にあたるため本改修に混ぜず、必要になった時点で<strong>開発レーンの別ステップ</strong>、または対象ファイルを名指ししたユーザー指示として扱う（新スキル本文に許可を書いて上位規約を上書きしない）。
+  <strong>評価</strong>: 候補の NG 率が高いこと自体は失敗としない（多めに出す方式のため）。理由の説明なしで必要数の OK が揃ったか・完成稿からの差し替えが減ったかを<a href="logic-training-1.html#pending-checks">確認待ちリスト</a>で追う。過去の人間の読解時間・AI の実働時間は未計測のため、短縮率は出さない。
+  <strong>課題表の照合（2026-09-21）</strong>: <a href="../issues/index.html#I-034">I-034</a>（R-1 後のコメント数低下）は夜スロットの出題内容が絡むため関連するが、演出との切り分けは本改修に同梱せず既存トリガー（2026-10-03 以降）を維持する。<a href="../issues/index.html#I-026">I-026</a>（#フェルミ推定 の残置）はキャプションテンプレートの課題で対象外。<strong>同梱が必要な据え置き課題はなし</strong>。
+</blockquote>
+</div>
+</details>
+
+<details class="plan-group" data-plan-group="done">
+<summary>完了済み 3 件（クリックで展開）</summary>
+<div class="plan-group-inner">
+
+<article class="plan-step" id="step-R-3-1" data-step-id="R-3-1" data-status="done" data-completed="2026-09-22">
+<header class="plan-step-head">
+<div class="plan-meta"><strong>R-3-1</strong><span class="plan-status">完了</span><span>2026-09-22</span></div>
+<h3>候補保存形式と 2 段階の補充手順の整備</h3>
+<p data-field="prerequisites"><strong>着手条件：</strong>なし（改修の先頭）。</p>
+<p data-field="result"><strong>結果：</strong>候補ディレクトリ <code>content/quiz-stock/logic-training-1/candidates/</code>（README・雛形・集計 <code>tally.py</code>・投稿対象外の検証例 3 バッチ）を新設し、補充スキルを G1a / G1b の 2 段階へ改訂した。集計は「候補 14 / 14 → OK 5 / 4 → 追加 4 / 6」「OK 7 / 5 → 追加 0 / 4」を再現、遷移例（未レビュー・余剰 OK・版の重複加算なし・完成稿 NG・別ファイル修正版）も確認済み。課題表 I-034 は据え置き継続（トリガー更新なし）。</p>
+</header>
+<div class="plan-step-body">
+<section><h4>1. 何をするか</h4>
+<div data-field="overview"><p><code>content/quiz-stock/logic-training-1/candidates/</code> に README と「1 候補 1 ファイル」のテンプレートを用意する（候補 ID・版・原案〔問題文 / 答え / 必要な図の内容〕・朝夜・出典・人間の判定・任意の理由・修正版の参照）。あわせて補充スキル <code>.agents/skills/quiz-stock-replenish/SKILL.md</code> を本方針へ改訂し、G1a / G1b の停止点・不足数の 2 倍の追加・朝夜別の集計・<strong>候補 OK と完成稿承認の区別</strong>・未レビュー / 余剰 OK・完成稿からの差し戻し・再開地点の記録を明記する。</p></div>
+<div data-field="constraints"><strong>守る条件</strong><p><strong>原記録を正とし、一覧には ID・状態・リンクだけ</strong>を持たせる（原案と判定は上書きせず、修正版は追記）。触るパス: 補充スキル、候補ディレクトリ、本計画書と<a href="logic-training-1-log.html">セット記録</a>。</p></div>
+</section>
+<section><h4>2. 完了条件</h4>
+<ol data-field="acceptance">
+<li>テンプレート・説明・候補レビューの表示例が揃い、参照リンクと必須項目を確認できる。</li>
+<li><strong>投稿対象外と明示した検証例</strong>で、目標 朝 7 / 夜 7 → 候補 14 / 14、OK 朝 5 / 夜 4 → 追加 4 / 6、OK 朝 7 / 夜 5 → 追加 0 / 4 の集計結果を出力で示す。</li>
+<li>未レビュー・NG・保留・余剰 OK・原案 → 修正版・完成稿 NG からの再選別を追跡する遷移例を残す（<strong>理由空欄が有効</strong>・同じ候補の複数版を重複加算しない・朝夜の片方だけ満たしても仕上げに進まない、を確認する）。</li>
+<li>Web 出典確認・問題文 80 字・既出照合・実行時同等検証・承認済み内容の保護・G2 / G3 のゲートが残っていることを<strong>旧手順との対応表</strong>で示す。</li>
+<li>差分・参照・確認結果を記録し、対象ファイル指定でコミット → <code>pull --rebase</code> → push。</li>
+</ol>
+</section>
+<section><h4>3. 人が確認すること・止まる場所</h4>
+<div class="plan-gates">
+<div data-field="gate"><strong>人が確認すること</strong><p>なし（表示例・選別手順は R-3-3 でまとめて確認する。実際の週次補充では G1a 後の候補選別と G1b 後の完成稿承認が別々の人間ゲートになる）。</p></div>
+<div data-field="stop"><strong>止まる場所・上限</strong><p>保存形式・補充手順・検証例と記録の push まで。実際の 28 候補のリサーチ・作問、既存在庫の移行、画像生成・DB・S3 操作は行わない。検証例は実問題の承認記録や投入 SQL に混ぜない。<code>stop after 20 turns</code>。</p></div>
+</div>
+</section>
+<details class="plan-fold" data-field="record">
+<summary>4. 作業記録 <span class="plan-hint">— 2026-09-22 完了。検証例の集計出力・旧手順との対応表は candidates/README.md</span></summary>
+<div class="plan-fold-inner">
+<p><strong>2026-09-22（Claude Code・セットレーン。<code>/step logic-training-1 R-3-1</code> → <code>/goal</code>）</strong>。照合: 確認待ち = 該当なし（R-3 効果確認は R-3-3 go 後の週次補充、Phase 23-3 は次の週次補充がトリガー）。課題表 = <a href="../issues/index.html#I-034">I-034</a> が対象パス <code>content/quiz-stock/logic-training-1/</code> で該当するが、トリガー（2026-10-03 以降の効果確認）は本ステップの出来事に当たらないため<strong>据え置き継続・トリガー更新なし</strong>。I-026 は対象外。展開元の課題なし（起票元はアイデア）。</p>
+<ul>
+<li><strong>候補ディレクトリ</strong>: <code>README.md</code>（置き方・必須項目・状態 8 種と遷移・集計規則・候補レビューの表示例・旧手順との対応表）、<code>_template.md</code>（1 候補 1 ファイル。フロントマター = id / batch / slot / state / version / supersedes / stock_no / source / example、本文 = 版ごとの原案 + 判定〔理由は任意〕）、<code>tally.py</code>（標準ライブラリのみ。朝夜別に候補・未レビュー・OK・NG・保留・完成稿 NG・余剰 OK・不足・追加 = 不足 × 2 を出し、朝夜とも不足 0 のときだけ G1b 可と判定。<code>--write-index</code> で ID・状態・版・リンクだけの <code>INDEX.md</code> を生成。形式チェック = 必須項目・slot・state・本文の判定と state の整合・id 重複）。</li>
+<li><strong>検証例（<code>examples/</code>・全ファイル <code>example: true</code>・本文にも投稿対象外を明記）</strong>: <code>w0-example-round1</code> = 候補 14 / 14・OK 朝 5 / 夜 4 → 追加 4 / 6。<code>w0-example-round2</code> = 追加後 18 / 20・OK 朝 7 / 夜 5 → 追加 0 / 4（朝だけ満たしても G1b へ進まない判定）。<code>w0-example-transitions</code> = 未レビュー 1（追加数を確定しない）・朝 OK 9 で余剰 2・m09 = 原案 NG（理由空欄）→ 版 2 追記で OK を 1 件として加算・n06 = 完成稿 NG → <code>final_ng</code>（OK に数えない）・n07 → n07r = 別ファイル修正版が <code>supersedes</code> で元を外す・n08 = 完成稿承認（<code>approved</code>）。3 バッチとも終了コード 0。</li>
+<li><strong>補充スキル</strong>: G1 を G1a（候補準備）/ G1b（完成稿準備）のゴール 2 本に分割し、セクション 1.5「候補の準備と選別」を新設（目標の 2 倍・前バッチ余剰の持ち越し・1 候補 3 行の提示と OK / NG / 保留 のみの返答・理由の推測禁止・朝夜別の不足 × 2・両スロット充足まで G1b に進まない・余剰 OK は仕上げない・候補 OK ≠ 完成稿承認・完成稿 NG の差し戻し <code>final_ng</code>・NG / 保留は振り返りスキルへ・再開地点は STATUS.md + INDEX.md）。セクション 2・5・エージェント別差分（ターン上限 G1a / G1b = 30・完了申告前の再確認）も同期。工程 0・1・4・6・7 と G2 / G3 のゲート・denylist は不変（対応表は README セクション 6）。</li>
+<li><strong>行っていないこと</strong>: 実候補のリサーチ・作問、既存在庫の移行、画像生成・DB・S3 操作、AGENTS.md / 共通設計書の変更。R-3-2（振り返りスキル）は本ステップの候補形式を前提に着手可。</li>
+</ul>
+</div>
+</details>
+</div>
+</article>
+
+<article class="plan-step" id="step-R-3-2" data-step-id="R-3-2" data-status="done" data-completed="2026-09-22">
+<header class="plan-step-head">
+<div class="plan-meta"><strong>R-3-2</strong><span class="plan-status">完了</span><span>2026-09-22</span></div>
+<h3>クイズ専用の振り返りスキルの整備（R-3-1 完了後）</h3>
+<p data-field="prerequisites"><strong>着手条件：</strong>R-3-1 完了後（2026-09-22 完了 = 着手可）。着手時に既存スキル名との衝突を再確認する（2026-09-21 時点で同名なし）。</p>
+<p data-field="result"><strong>結果：</strong>2026-09-22 完了。新スキル <code>.agents/skills/quiz-review-learn/SKILL.md</code>（Claude Code 専用・<code>.claude/skills/</code> は相対リンク）を作成し、手順 8 工程・候補へ戻す条件・記録書式（個別修正 / 共通ルール / 仮説の 3 表）・禁止事項を明記。検証例 <code>candidates/examples/w0-example-review/</code>（4 例 + 記録の実例）は <code>tally.py</code> 形式チェック OK。補充スキル 1.5 と候補 README（セクション 7）に入口参照を追加。Codex 直接セッションは AGENTS.md 未登録のため利用可能と称していない。次は R-3-3（ユーザー確認）。</p>
+</header>
+<div class="plan-step-body">
+<section><h4>1. 何をするか</h4>
+<div data-field="overview"><p>新スキル <code>.agents/skills/quiz-review-learn/</code>（仮称）を作成する。手順は<strong>対象選択 → 原案確認 → 人間による理由の言語化 → AI の修正 → 再判定 → 個別修正 / 共通ルール / 仮説の分類 → 合意したスキル差分の反映 → 記録</strong>。振り返り成果の記録書式と、候補へ戻せる条件を R-3-1 の候補形式に合わせる。</p></div>
+<div data-field="constraints"><strong>守る条件</strong><p>反映先は <code>quiz-stock-replenish</code> の作問基準・参照例<strong>に限定</strong>する。触るパス: 新スキル、候補ディレクトリの説明・検証例、補充スキルからの入口参照、本計画書と<a href="logic-training-1-log.html">セット記録</a>。</p></div>
+</section>
+<section><h4>2. 完了条件</h4>
+<ol data-field="acceptance">
+<li><code>SKILL.md</code> のメタ情報・相対参照・記録形式と対象範囲を確認できる。</li>
+<li>理由のない NG が<strong>仮説扱いのまま残る</strong>例、個別修正だけで共通ルールを変えない例、ユーザーが共通方針を明示してルール差分を作る例、修正版 OK が候補へ戻るが投入はされない例を残す。</li>
+<li>原案・判定・修正版・根拠・更新するスキル箇所を相互に追える。</li>
+<li>既存の承認例との衝突確認・合意前のルール変更禁止・理由不明の補完禁止・振り返りの全件消化や期限を必須にしないこと、が明記されている。</li>
+<li>対応する実行環境と規約上の利用条件を記録する（<strong>規約登録をしていない環境を利用可能と称さない</strong>）。</li>
+<li>書式・リンク・差分の確認結果とともにコミット → <code>pull --rebase</code> → push。</li>
+</ol>
+</section>
+<section><h4>3. 人が確認すること・止まる場所</h4>
+<div class="plan-gates">
+<div data-field="gate"><strong>人が確認すること</strong><p>R-3-3 で新スキルの手順と更新差分の例を確認する（実際の振り返りでは対象選択・理由の説明・修正版の判定・ルール差分の合意が人間の作業。これらを自動で成立させた扱いにしない）。</p></div>
+<div data-field="stop"><strong>止まる場所・上限</strong><p>新スキル・説明・検証例・記録の push まで。過去の NG / 保留の実判定、ユーザーの理由の生成、実データ由来の作問基準の更新、補充の開始は行わない。上位規約の変更が必要なら該当パスと実施条件を提示して別工程へ分ける。<code>stop after 20 turns</code>。</p></div>
+</div>
+</section>
+<details class="plan-fold" data-field="record">
+<summary>4. 作業記録 <span class="plan-hint">— 2026-09-22 完了。検証例の集計出力・差分の全文は<a href="logic-training-1-log.html#r-3">セット記録</a></span></summary>
+<div class="plan-fold-inner">
+<p><strong>2026-09-22（Claude Code・セットレーン。<code>/step logic-training-1 R-3-2</code> → <code>/goal</code>）</strong>。照合: 確認待ち = 該当なし（「振り返りスキルの初回利用」はユーザーの任意起動が終わった時、R-3 効果確認は R-3-3 go 後、Phase 23-3 は次の週次補充がトリガー）。課題表 = <a href="../issues/index.html#I-034">I-034</a> が対象パス <code>content/quiz-stock/logic-training-1/</code> で該当するが、トリガー（2026-10-03 以降の効果確認）は本ステップの出来事に当たらないため<strong>据え置き継続・トリガー更新なし</strong>。I-026 は対象外・I-036 は解消済み。展開元の課題なし（起票元はアイデア）・クローズ移動なし。スキル名 <code>quiz-review-learn</code> は <code>.agents/skills/</code> <code>.claude/skills/</code> とも衝突なし（仮称を正式名に確定）。</p>
+<ul>
+<li><strong>新スキル</strong>（<code>.agents/skills/quiz-review-learn/SKILL.md</code> + <code>.claude/skills/quiz-review-learn</code> 相対シンボリックリンク）: 冒頭に「Claude Code 専用」。工程 = 対象選択（人間）→ 原案確認（要約しない）→ 理由の言語化（人間・空欄可）→ AI の修正（版 N+1 を追記・仮説由来は冒頭に明示）→ 再判定（人間・2 回で決まらなければ保留）→ 分類（個別修正 / 共通ルール / 仮説。主語はユーザーの理由）→ 合意した差分の反映（承認済み例との衝突確認 → 差分案を貼る → 合意後に書き換え）→ 記録。候補へ戻す条件は R-3-1 の状態表に合わせて表化（OK → <code>ok</code> = 候補 OK であって投入ではない・未判定 → <code>unreviewed</code>・<code>final_ng</code> から戻るとき <code>stock_no</code> を空に・<code>approved</code> / <code>withdrawn</code> は触らない）。反映先は補充スキルの作問基準（セクション 2・3）と参照例に限定し、<code>validate.py</code>・設計書・AGENTS.md は対象外と明記。denylist に衝突確認なしの一般化・合意前のルール変更・理由不明の補完・全件消化と期限の必須化・投入を列挙。</li>
+<li><strong>記録書式</strong>: <code>candidates/reviews/&lt;YYYY-MM-DD&gt;.md</code>（バッチをまたぐため候補ディレクトリ直下の <code>reviews/</code>。<code>tally.py</code> には渡さない）。個別修正 / 共通ルール / 仮説の 3 表がそれぞれ候補 ID・版・元の判定 → 再判定・ユーザーの理由（原文）・更新したスキル箇所を持ち、候補ファイルの理由欄「振り返り &lt;日付&gt; 参照」で往復できる。</li>
+<li><strong>検証例</strong>（<code>examples/w0-example-review/</code>・全ファイル <code>example: true</code>）: <code>m01</code> = 理由空欄の NG → 修正版を書かず記録の「仮説」節にだけ AI の推測を残す（<code>state: ng</code> のまま）/ <code>m02</code> = 「答えが 2 通り」→ 版 2 → OK。個別修正でスキル不変 / <code>n01</code> = 保留 → ユーザーの方針「言い換えだけで解ける問題は全部避けたい」→ 衝突確認 → 差分案（検証例のため未反映）/ <code>n02</code> = <code>final_ng</code> → 版 2 → OK で <code>state: ok</code>・<code>stock_no</code> 空（転記・投入は次回 G1b）。<code>tally.py</code> の出力: 朝 候補 2・OK 1・NG 1、夜 候補 2・OK 2、形式チェック OK。</li>
+<li><strong>入口参照</strong>: 補充スキル 1.5 の項目 8（振り返りで OK に戻った候補が次回 G1b に混ざること・作問基準の差分は合意した共通ルールだけ）、候補 README の構成図・状態表（ng / final_ng の遷移）・新設セクション 7。</li>
+<li><strong>行っていないこと</strong>: 過去の NG / 保留の実判定、ユーザーの理由の生成、実データ由来の作問基準の更新、補充の開始、DB / S3 操作、AGENTS.md・共通設計書の変更。Codex 直接セッションでの利用は AGENTS.md 未登録のため未対応（必要なら開発レーンの別ステップ）。</li>
+</ul>
+</div>
+</details>
+</div>
+</article>
+
+<article class="plan-step" id="step-R-3-3" data-step-id="R-3-3" data-status="done" data-completed="2026-09-22" data-kind="decision">
+<header class="plan-step-head">
+<div class="plan-meta"><strong>R-3-3</strong><span class="plan-status">完了（2026-09-22）</span><span class="plan-kind">ユーザー判断・ゴール対象外</span></div>
+<h3>候補レビューと振り返り手順の確認（R-3-2 完了後）</h3>
+<p data-field="prerequisites"><strong>着手条件：</strong>R-3-2 完了後（2026-09-22 完了 = 着手可）。</p>
+<p data-field="result"><strong>結果：</strong>2026-09-22 <strong>go</strong>。検証例の読み合わせに加え、会話上のリハーサル（ダミー候補 14 件の 1 行選別 → <code>tally.py</code> 集計で「朝 不足 6・追加 12」を宣言 / 保留 3 件を振り返り手順で修正 2 回ずつ回し保留のまま打ち切り → 個別修正 / 共通ルール候補 3 件 / 仮説の 3 表に記録）で 4 観点すべて OK。差分案 3 件（別解封じの条件が答えの道順になる〔朝へ横展開〕・日常でイメージできない動作は NG・地域限定の知識を答えにしない）は<strong>未反映</strong>（実運用の振り返りで改めて合意する）。改修 R-3 は完了。</p>
+</header>
+<div class="plan-step-body">
+<section><h4>1. 何をするか</h4>
+<div data-field="overview"><p>R-3-1・R-3-2 の<strong>投稿対象外の表示例</strong>を使い、① 短い候補に OK / NG / 保留だけを返せること ② 理由を求められず次へ進めること ③ 候補から完成稿への区切りが分かること ④ 後日の振り返りで原案と修正・ルールの差分を読み取れること、をユーザーが確認する。</p></div>
+<div data-field="constraints"><strong>守る条件</strong><p>実問題 28 問の選別や補充の完走は本確認に含めない。go を週次補充の自動開始や本番操作の許可とは扱わない。</p></div>
+</section>
+<section><h4>2. 完了条件</h4>
+<ul data-field="acceptance">
+<li>候補の表示量・判定と追加の進め方・候補から完成稿への区切り・後日の振り返りとルール更新の 4 観点について OK / NG と go / no-go を記録する。</li>
+</ul>
+</section>
+<section><h4>3. 人が確認すること・止まる場所</h4>
+<div class="plan-gates">
+<div data-field="gate"><strong>人が確認すること</strong><p><strong>このステップ自体が人間ゲート</strong>。go で手順整備を完了とし、実運用の結果は<a href="logic-training-1.html#pending-checks">確認待ちリスト</a>で追う。no-go は該当箇所を R-3-1 / R-3-2 の範囲で直してこの確認へ戻る。</p></div>
+<div data-field="stop"><strong>止まる場所・上限</strong><p>—（<strong>ゴールにしない</strong>）。確認結果を本計画書と<a href="logic-training-1-log.html">セット記録</a>へ反映する。</p></div>
+</div>
+</section>
+<details class="plan-fold" data-field="record">
+<summary>4. 作業記録 <span class="plan-hint">— 2026-09-22 go。リハーサルの経過と差分案の全文は<a href="logic-training-1-log.html#r-3">セット記録</a></span></summary>
+<div class="plan-fold-inner">
+<p><strong>2026-09-22（Claude Code・セットレーン。<code>/step logic-training-1 R-3-3</code>。ユーザー判断のためゴールは立てない）</strong>。照合: 確認待ち = 該当なし（R-3 効果確認のトリガーは go 後の最初の週次補充完了時・Phase 23-3 は次の週次補充）。課題表 = <a href="../issues/index.html#I-034">I-034</a> が対象パスで該当するがトリガー（2026-10-03 以降）は本ステップの出来事に当たらず<strong>据え置き継続・トリガー更新なし</strong>。展開元の課題なし・クローズ移動なし。</p>
+<ul>
+<li><strong>進め方</strong>: 計画書の想定どおりスキルは起動せず（守る条件 = 実問題の選別・補充の完走を含めない。在庫も朝夜 unused_built 7 で不足 0）、検証例 <code>candidates/examples/</code> の読み合わせに加えて、ユーザーの希望で<strong>会話上のリハーサル</strong>を行った（ファイルは作業用複製のみ・リポジトリの候補ファイルは不変）。</li>
+<li><strong>観点 ①②（候補選別）</strong>: ダミー候補 14 件を README セクション 5 の 3 行形式で提示し、ユーザーが 1 行（OK 1・NG 10・保留 3・理由なし）で返答。複製バッチに反映して <code>tally.py</code> を実行し「朝 不足 6・追加 12・G1b へ進めない・形式チェック OK」を宣言した。</li>
+<li><strong>観点 ③（区切り）</strong>: 遷移例 <code>w0-example-transitions</code>（候補 OK ≠ 投入承認・INDEX の状態列・完成稿 NG の差し戻し n06・別ファイル修正版 n07r）を読み合わせ。</li>
+<li><strong>観点 ④（振り返り）</strong>: リハーサルの保留 3 件（m07 靴下の穴 / m08 目覚まし時計 / m09 中央線）を <code>quiz-review-learn</code> の工程で回した。3 件とも修正 2 回で決まらず規則どおり保留のまま打ち切り。ユーザーの理由（原文）から共通ルール候補 3 件（A: 別解を塞ぐ条件を足した版が 3 件連続「簡単すぎる」= 夜の節にある注意を朝へ横展開 / B: 日常でイメージできない動作・状況は NG / C: 地域限定の知識を答えにしない〔1 件のみ〕）と仮説 1 件（m09 版 3 の理由なし NG）に分類し、記録の 3 表を作成。<strong>差分は反映していない</strong>（リハーサルのため。採用は実運用の振り返りで改めて合意）。</li>
+<li><strong>判定</strong>: 観点 ①〜④ すべて OK・R-3-3 <strong>go</strong>。go は週次補充の自動開始や本番操作の許可ではない。</li>
+</ul>
+</div>
+</details>
+</div>
+</article>
+
+</div>
+</details>
+
+</section>
+</details>
+
+<h4 id="phase-R-4">改修 R-4: 補充のかんばん化（スマホの Artifact ページで判定し、毎日の見回りのセッションが進める）</h4>
+<details class="moved"><summary>改修 R-4 の計画書記載（2026-11-29 に計画書から移設・完了時点の原文）</summary><p><em>以下は 2026-11-29 の計画整理で計画書（logic-training-1.html）から移設した原文（新様式のステップ一覧。ステップの作業記録は折りたたみの中）。</em></p>
+<section class="plan-phase" data-plan-phase="R-4">
+<h4>改修 R-4: 補充のかんばん化（スマホの Artifact ページで判定し、毎日の見回りのセッションが進める）（<span class="muted">2026-11-29 完了</span>）</h4>
+<p><strong>ゴール</strong>: 週単位のバッチをやめ、人間の判断（候補の選別・動画の OK）はすべてスマホの Artifact ページで行い、清書・投入・ビルド・配置・候補の追加は毎日の見回りのセッションが進める形にする。見回りのたびに朝・夜の在庫の残りをページに出す。<strong>完了</strong>（R-4-1〜R-4-4 完了〔2026-11-29〕。R-4-4 の go で週次補充から補充ボードの見回りへ切り替えた。切り替え後の運用は<a href="logic-training-1.html#pending-checks">確認待ちリスト</a>で 2026-12-13 に見る）。</p>
+<details class="plan-fold">
+<summary>改修の背景・決定の経緯 <span class="plan-hint">— 方針の正はアイデア MD・試作 6 回で確かめたこと・不変条件・範囲外・課題照合</span></summary>
+<div class="plan-fold-inner">
+<blockquote>
+  起票 2026-11-28（アイデア体系の壁打ち + 試作 6 回を経て採用。方針・試作の結果・ユーザーの原文の正は<a href="../ideas/logic-training-replenish-artifact-workspace.md">アイデア MD</a>。9 月の「レビューシートを Artifact のフォームで配信して自動修正する」は統合済み）。
+  <strong>決まったこと</strong>: ① かんばんは 2 つ（候補 → 動画のレビュー待ち。動画のカードに清書の全項目）② ページの動画 OK = 配置の承認（誰がいつ押したかをページのデータに残し、配置前に承認の記録へ書き写す）③ 候補は朝・夜を別々に数えて 21 問（在庫の目安 7 問の 3 倍。2026-11-29 に 7 問から変更・ユーザー指示）を切ったら追加し、在庫が十分でも作り続ける ④ 起こし方 = 毎日のスケジュールタスク（ローカル・Fable）+ スマホから中継役のセッション（<code>C:\Users\TakegahraWork\coach-relay</code>）に「更新しました」⑤ 結果はページ上部の「最後の見回り」に出す（コメントのスレッドは使わない）⑥ 配置まで終わった動画はページの添付から消す ⑦ 既存のレビューインデックス（<code>work/review.html</code>）は完成版の一覧として続ける ⑧ 見回りのたびに朝・夜の在庫の残り（<code>unused_built</code>）と何日分かを出す（2026-11-28 ユーザー追加）⑨ 見回りのセッションの片付けはアプリの 14 日の自動アーカイブに任せる。
+  <strong>試作で確かめたこと</strong>（試作ページ https://claude.ai/artifact/6mrSoENcaTyz2rKNeaEp8s ）: スマホでの判定と動画再生・判定の読み取り・中継で止まった見回りのセッションを起こせること・結果のページ表示。
+  <strong>不変条件</strong>: Web リサーチと出典本文の確認・問題文 80 字・既出照合・投入直前の実行時同等検証（<a href="../issues/index.html#I-033">I-033</a> の対応②）・ROLLBACK のドライラン・承認済み在庫の保護は維持する。正はリポジトリ（候補ファイルの <code>state</code>・承認の記録）に残し、ページは見せる・判定を入れる窓口に留める。NG・保留は候補ファイルに残し、<code>/quiz-review-learn</code> の振り返りの対象のままにする。<strong>切り替え（R-4-4 の go）までは現行の週次補充を続け、在庫を切らさない</strong>。
+  <strong>範囲外</strong>: <code>services/</code> <code>shared/</code> <code>infra/</code> <code>database/</code>・共通設計書（<code>docs/overview/functions/</code> の生産の基本設計を含む）・<code>CLAUDE.md</code>・<code>AGENTS.md</code>（開発レーン）。共通側に書き換えが要るとわかったら、自分で直さず課題として起票する。Codex 直接セッション（<code>$quiz-stock-replenish</code>）での運用はかんばん化の対象外とし、扱いは R-4-2 で決める。
+  <strong>課題表の照合（2026-11-28）</strong>: logic-training-1 の live 行は <a href="../issues/index.html#I-026">I-026</a>（#フェルミ推定 の残置）だけで、キャプションテンプレートの課題のため対象外。<strong>同梱が必要な据え置き課題はなし</strong>。
+</blockquote>
+</div>
+</details>
+
+<details class="plan-group" data-plan-group="done">
+<summary>完了済み 4 件（クリックで展開）</summary>
+<div class="plan-group-inner">
+
+<article class="plan-step" id="step-R-4-1" data-step-id="R-4-1" data-status="done" data-completed="2026-11-29">
+<header class="plan-step-head">
+<div class="plan-meta"><strong>R-4-1</strong><span class="plan-status">完了（2026-11-29）</span></div>
+<h3>本番のボードとリポジトリとの橋渡しツール</h3>
+<p data-field="prerequisites"><strong>着手条件：</strong>なし（改修の先頭）。</p>
+<p data-field="result"><strong>結果：</strong>2026-11-29 完了。本番のボード <a href="https://claude.ai/artifact/XA11FMxSzM3QBej5sdMfTF">https://claude.ai/artifact/XA11FMxSzM3QBej5sdMfTF</a>（ソースは <code>content/quiz-stock/logic-training-1/board/index.html</code>）と橋渡しツール <code>board/bridge.py</code>（テスト 19 件パス）を用意し、試作の判定データで候補 1 件・動画 OK 1 件の書き写しを確かめた。スマホでの見た目の確認は 2026-11-29 にユーザーが行い、問題なし。</p>
+</header>
+<div class="plan-step-body">
+<section><h4>1. 何をするか</h4>
+<div data-field="overview"><p>試作ページを本番のボードに仕上げ、ページのデータとリポジトリの候補ファイル・承認の記録をつなぐツールを作る。ボードは候補・動画の 2 つのかんばん、上部に「最後の見回り」と<strong>朝・夜の在庫の残り（何問・何日分）</strong>を出す。問題には答えを含まない短い呼び名を持たせる。</p></div>
+<div data-field="constraints"><strong>守る条件</strong><p>本番の Aurora・S3 には触れない（ツールはドライランと試作用のデータで確かめる）。試作ページは R-4-4 の go まで消さない。</p></div>
+</section>
+<section><h4>2. 完了条件</h4>
+<ol data-field="acceptance">
+<li>ボードのソースが <code>content/quiz-stock/logic-training-1/board/</code> にあり、本番のボードとして公開されている（URL を計画書に記録）。</li>
+<li>橋渡しツールのテストが通る（出力を貼る）: 候補ファイル → ページのデータへの載せ、ページの判定 → 候補ファイルの <code>state</code> への書き写し、動画 OK → 承認の記録への書き写し、配置済みの動画の添付の削除、在庫の数と何日分の計算。</li>
+<li>試作用のデータで、候補の判定 1 件・動画 OK 1 件がリポジトリ側へ書き写せることを確かめる（差分を貼る）。</li>
+<li>計画書・セット記録の更新、日本語のコミット、<code>pull --rebase</code>、push まで。</li>
+</ol>
+</section>
+<section><h4>3. 人が確認すること・止まる場所</h4>
+<div class="plan-gates">
+<div data-field="gate"><strong>人が確認すること</strong><p>push 後に、スマホで本番のボードの見た目（在庫の表示・呼び名）を確かめる。気になる点は R-4-1 の中で直す。</p></div>
+<div data-field="stop"><strong>止まる場所・上限</strong><p>push まで（<code>content/quiz-stock/logic-training-1/</code>・本計画書・セット記録）。stop after 30 turns。投入・ビルド・配置はしない。</p></div>
+</div>
+</section>
+<details class="plan-fold" data-field="implementation">
+<summary>4. 実装の細部・背景 <span class="plan-hint">— データの形・在庫の数え方・添付の容量</span></summary>
+<div class="plan-fold-inner">
+<ul>
+<li>データの形は試作を引き継ぐ: <code>items</code>（候補 / 動画のカード。短い呼び名の項目を足す）・<code>judgments</code>（判定・理由・誰が・いつ）・<code>reports/latest</code>（時刻・起動のきっかけ・処理した内容の行・次の見回り）。在庫は <code>reports/latest</code> の別項目（朝・夜それぞれの <code>unused_built</code> と「〜の分まで」の日付）にして、枠の中で目立たせる。</li>
+<li>在庫の数え方は<a href="../production/logic-training-1.html#inventory">生産の詳細設計 5 章</a>の在庫確認クエリの <code>unused_built</code>。朝・夜とも 1 日 1 問の消費なので、何日分 = 問数（当日の投稿が済んでいるかで 1 日ずれる点は表示の文言で吸収する）。</li>
+<li>添付の容量の上限は仕様書に数字がない。着手時にページから使用量を問い合わせ、レビュー待ちの動画が何本まで載るかを確かめて記録する。</li>
+<li>試作ページの作り（自動保存・判定のクリア・答えの折りたたみ）はそのまま使う。コメントの機能は持たせない。</li>
+</ul>
+</div>
+</details>
+<details class="plan-fold" data-field="record">
+<summary>5. 作業記録 <span class="plan-hint">— 2026-11-29 完了。要点はセット記録にも転記</span></summary>
+<div class="plan-fold-inner">
+<p><strong>2026-11-28〜29（Claude Code・セットレーン。<code>/step logic-training-1 R-4-1</code> → <code>/goal</code>）</strong>。照合: 確認待ち = 該当なし・課題表 = 該当なし（I-026 はキャプションの課題で対象外。据え置き継続・トリガー更新なし）。<a href="logic-training-1-log.html#r-4">セット記録</a>にも同じ要点を転記した。</p>
+<ul>
+<li><strong>ボード</strong>: 試作（自動保存・判定のクリア・答えの折りたたみ・タブの 2 つのかんばん）を引き継ぎ、試作の注記を外して、カードの先頭に呼び名（<code>name</code>）を出し、上部の「最後の見回り」の枠に朝・夜の在庫（問数・何日の分まで・7 問を切ったら印）を足した。コメントの機能は持たない。宣言は <code>db</code>・<code>user</code>・<code>assets</code>（動画の添付を Claude 側から載せるため）。</li>
+<li><strong>橋渡しツール</strong>（<code>board/bridge.py</code>。実装は Codex に委譲し Claude がレビュー）: <code>export</code>（候補ファイル・完成稿 → items と差分の計画）・<code>apply</code>（判定 → 候補ファイルの <code>state</code>・判定欄・記録元の行 / 動画 OK → 承認の記録 <code>board/approvals.jsonl</code> と候補の <code>approved</code>）・<code>register-asset</code>・<code>approved-txt</code>（<code>publish.py</code> の形式）・<code>mark-placed</code>・<code>prune</code>（配置済みの動画の items と添付）・<code>inventory</code>・<code>report</code>。レビューで、呼び名の検査が 1 字の答え（羊・千など）を見逃す点を直してテストを 1 件足した。使い方は <code>board/README.md</code>。候補ファイルに任意項目 <code>name:</code>（答えを含まない 16 字以内の呼び名）を足した（雛形・候補 README）。</li>
+<li><strong>試作のデータでの確認</strong>: 試作ページの判定（候補 m01 = OK・動画 A91 = OK）を本番の doc_id の形に直し、2026-11-w2 の候補のスクラッチのコピーへ <code>apply</code> した。m01 は判定欄（OK・日付・理由・記録元）と <code>state: ok</code>、A91 は承認の記録 1 行と候補 m03 の <code>state: approved</code> + 「判定(動画レビュー)」のブロックになり、<code>tally.py</code> の形式チェックも OK。<code>approved-txt</code> は <code>publish.py</code> の形式（<code># A91 morning-087</code> / <code>433</code>）で出た。実リポジトリの候補ファイルは書き換えていない。</li>
+<li><strong>在庫の計算</strong>: <code>inventory --morning 4 --night 5 --now 2026-11-28T12:00+09:00</code> で朝夜とも「12/2 の分まで」= 11-28 の記録と一致。</li>
+<li><strong>添付の容量</strong>: ボードの添付の使用量を問い合わせ、上限は 1 アーティファクトあたり <strong>1 GiB・5,000 ファイル</strong>。動画 1 本は約 4.8MB なので約 220 本まで載る（レビュー待ちは多くても十数本のため十分）。</li>
+<li><strong>確認用の表示</strong>: スマホでの見た目の確認のため、配置済みの 2026-11-w2 の問題で候補 3 件・動画 2 件（添付 2 本）と見回りの結果（在庫は 11-28 の記録）を本番のボードに載せた（doc_id は <code>c-check-*</code> / <code>v-check-*</code>）。最初の見回り（R-4-4 の試運転）で消す。</li>
+<li><strong>人間ゲート（2026-11-29 完了）</strong>: ユーザーがスマホで本番のボード（在庫の枠・呼び名・動画の再生）を確かめ、問題なしと判断した（直しの往復なし）。</li>
+<li><strong>決定の変更（2026-11-29・ユーザー指示）</strong>: 候補の追加の目安を朝・夜それぞれ 7 問 → <strong>21 問</strong>（在庫の目安 7 問の 3 倍）にした。改修の「決まったこと ③」と R-4-2 を直した。ボード上部の在庫の印（<code>unused_built</code> が 7 問を切ったら）は別の数なので 7 問のまま。</li>
+<li><strong>行っていないこと</strong>: 本番の Aurora・S3 への接触、投入・ビルド・配置、補充スキルの組み直し（R-4-2）、試作ページの削除。</li>
+</ul>
+</div>
+</details>
+</div>
+</article>
+
+<article class="plan-step" id="step-R-4-2" data-step-id="R-4-2" data-status="done" data-completed="2026-11-29">
+<header class="plan-step-head">
+<div class="plan-meta"><strong>R-4-2</strong><span class="plan-status">完了（2026-11-29）</span></div>
+<h3>補充スキルの組み直し（見回りの手順と承認の文言）</h3>
+<p data-field="prerequisites"><strong>着手条件：</strong>R-4-1 の完了後。</p>
+<p data-field="result"><strong>結果：</strong>2026-11-29 完了。補充スキルに見回り 1 回の手順（セクション A）・承認の扱い・在庫の数え方と、ボードが使えないときの手作業の週次補充（セクション B）を書き、承認の文言 2 か所を「ボードの動画 OK を承認とみなす」へ。生産の詳細設計に 6 章（補充ボードと見回り）と D-12〜D-14 を足した。見回りは Claude Code 専用、Codex は手作業の週次補充だけ。共通側の書き換えは <a href="../issues/index.html#I-053">I-053</a> に起票し、同日 <code>AGENTS.md</code> は書き換え済み・基本設計 3 ページは開発計画 <a href="development-log.html#step-35-1">Phase 35-1</a> へ展開（ユーザー指示）。</p>
+</header>
+<div class="plan-step-body">
+<section><h4>1. 何をするか</h4>
+<div data-field="overview"><p>スキル <code>quiz-stock-replenish</code> を、週単位のゴール（G1a〜G3）から<strong>見回り 1 回の手順</strong>に組み直す: 判定の取り込み → OK の候補の清書 → 機械検証 → 投入 → イラスト・ビルド → 動画をボードへ → 動画 OK の配置 → 候補が朝・夜それぞれ 21 問を切っていたら追加 → 在庫を数える → 結果をボードに書く。「G2・G3 は承認なしの自動実行にしない」（2 か所）を「ボードの動画 OK を承認とみなす」に書き換え、生産の詳細設計 <code>docs/production/logic-training-1.html</code> も合わせる。</p></div>
+<div data-field="constraints"><strong>守る条件</strong><p>不変条件（改修の背景を参照）を手順から落とさない。手作業の週次補充に戻せる道を残す（ボードが使えないときの手順）。</p></div>
+</section>
+<section><h4>2. 完了条件</h4>
+<ol data-field="acceptance">
+<li>スキルの本文に見回り 1 回の手順・承認の扱い・在庫の数え方・ボードが使えないときの手順があり、承認の文言 2 か所が書き換わっている（<code>grep</code> の出力を貼る）。</li>
+<li>生産の詳細設計が新しい流れに合っている。<code>python3 tools/docs_check.py --plan-only</code> と、設計書を触った場合は <code>--widths 360,390,768,1280</code> が通る（出力を貼る）。</li>
+<li>共通設計書・<code>AGENTS.md</code> 側で書き換えが要る箇所を洗い出し、課題として起票する（無ければ「なし」と記録）。</li>
+<li>計画書・セット記録の更新、日本語のコミット、<code>pull --rebase</code>、push まで。</li>
+</ol>
+</section>
+<section><h4>3. 人が確認すること・止まる場所</h4>
+<div class="plan-gates">
+<div data-field="gate"><strong>人が確認すること</strong><p>なし（実際に回した結果は R-4-4 で見る）。</p></div>
+<div data-field="stop"><strong>止まる場所・上限</strong><p>push まで（<code>.agents/skills/quiz-stock-replenish/</code>・<code>docs/production/logic-training-1.html</code>・本計画書・セット記録）。stop after 25 turns。共通設計書は触らない。</p></div>
+</div>
+</section>
+<details class="plan-fold" data-field="implementation">
+<summary>4. 実装の細部・背景 <span class="plan-hint">— 週の区切りの扱い・Codex の扱い</span></summary>
+<div class="plan-fold-inner">
+<ul>
+<li>週単位の候補ディレクトリ・<code>STATUS.md</code>・週単位のレビューシート・週次補充ごとのセット記録をどう置き換えるかを決める（例: 候補ディレクトリは月単位、セット記録は配置した日ごとに 1 行）。</li>
+<li>Codex 直接セッション（<code>$quiz-stock-replenish</code>）はボードを読み書きできないため、手作業の手順として残すか外すかを決めてスキルの「エージェント別の差分」節に書く。</li>
+</ul>
+</div>
+</details>
+<details class="plan-fold" data-field="record">
+<summary>5. 作業記録 <span class="plan-hint">— 2026-11-29 完了</span></summary>
+<div class="plan-fold-inner">
+<ul>
+<li><strong>補充スキル</strong>（<code>.agents/skills/quiz-stock-replenish/SKILL.md</code>）: 冒頭を「起動の形（見回り / 手作業の週次補充）」に組み直し、<strong>セクション A 見回り 1 回の手順</strong>（A0 入口〔pull・照合・ボードのダンプ・初回だけ確認用データの削除〕→ A1 判定の取り込み〔<code>bridge.py apply</code>〕→ A2 清書 → A3 機械検証 → A4 投入 → A5 イラスト・ビルド〔作り直しの扱い〕→ A6 動画をボードへ〔<code>export</code>・添付・<code>register-asset</code>〕→ A7 動画 OK の配置〔<code>approved-txt</code>・<code>publish.py</code>・<code>mark-placed</code>・<code>prune</code>〕→ A8 候補の追加〔朝夜それぞれ 21 問〕→ A9 在庫を数える〔<code>inventory</code>〕→ A10 結果をボードに書く・締め）と「承認の扱い」「在庫の数え方」を足した。従来の G1a〜G3 の 4 ゴールは<strong>セクション B ボードが使えないときの手順</strong>へ移した。工程 0〜7 の規定（Web 裏取り・出典本文の確認・問題文 80 字・既出照合・実行時同等検証・ROLLBACK のドライラン・承認済みの保護・NG と保留を候補ファイルに残す）は両方の共通の規定として残し、見回りで置き換わる箇所に「見回りでは」の注記を付けた。</li>
+<li><strong>承認の文言 2 か所</strong>: ルールの節（セクション B の G2・G3 の項目）とエージェント別の差分の「承認モード」を「ボードの動画 OK を承認とみなす」へ。手作業の週次補充ではチャットの承認が動画 OK に当たり、従来どおり承認なしで先へ進めない・auto mode にしない、を残した。</li>
+<li><strong>週の区切りの置き換え</strong>（決定）: 候補は月単位の <code>candidates/&lt;YYYY-MM&gt;/</code>（<code>batch</code> 欄も月）、完成稿のバッチは清書した日の <code>&lt;YYYY-MM-DD&gt;/</code>、<code>STATUS.md</code> は見回りでは作らない（毎回リポジトリの状態を読み直す）、レビューシートは完成版の一覧として続ける（シートは清書した日のバッチ名・人のレビューはボード）、セット記録は配置した日だけ 1 行。手作業の週次補充は従来どおり週単位。候補 README・ボード README も合わせた。</li>
+<li><strong>Codex 直接セッション</strong>（決定）: ボードを読み書きできないため、見回りは Claude Code 専用、Codex は手作業の週次補充だけを回す（スキルの差分節）。確認待ちの「Phase 23-3 Codex 直接セッションでの週次補充」はトリガー据え置き（その旨を行に追記）。</li>
+<li><strong>決めたこと（細部）</strong>: 動画 OK の前に投入する（未配置の行は出題されない。作り直しは <code>video_s3_key IS NULL</code> 条件つきの UPDATE、問題ごと差し替えは <code>is_active=0</code>）。コメントのない作り直しは推測で直さずボードに残す。余剰 OK（2026-11-w3 の m23・n23）は最初の見回りで清書し、呼び名が無ければ清書時に付ける。確認用データ（<code>c-check-*</code> / <code>v-check-*</code>・添付 2 本）は最初の見回り（R-4-4 の試運転）で消す。</li>
+<li><strong>生産の詳細設計</strong>: 図 1 をボードの 2 つの関所の流れへ、要約に「人の判断の場所」、表 1 にバッチ名・<code>board/</code>、2.3 の倍率の古い記載（× 2）を見回り / 手作業の 2 通りへ、2.5・2.6・3.5・3.6・5 章に見回りの扱い、<strong>6 章 補充ボードと見回り</strong>（6.1 ボードと起こし方・6.2 1 回の流れ・6.3 承認と正・6.4 使えないとき）と D-12（ボードで判断・動画 OK = 配置の承認）・D-13（動画 OK の前に投入）・D-14（候補 21 問・作り続ける）を足した。</li>
+<li><strong>共通側の洗い出し</strong>: 機能別の基本設計 logic-training-1 の生産（図 1・関所の表）・生産の共通の基本設計（きっかけ・動画レビュー）・基本設計（全体。週 1 回の補充）・<code>AGENTS.md</code>（<code>$quiz-stock-replenish</code> = 週次補充）が週次補充の書き方のまま。切り替え前に直すと現行の本線と食い違うため、<a href="../issues/index.html#I-053">I-053</a> に起票し、R-4-4 の go まで据え置き。完了後、ユーザー承認（当日中に切り替える前提）で <code>AGENTS.md</code> の許可レーンの記載だけ先に書き換えた（Codex は手作業の週次補充だけ・ボードに触れない）。</li>
+<li><strong>検査</strong>: <code>docs_check.py --widths 360,390,768,1280</code> = OK（判断の記録へのリンク 352 件・不備 0）、<code>--plan-only</code> = OK。</li>
+</ul>
+</div>
+</details>
+</div>
+</article>
+
+<article class="plan-step" id="step-R-4-3" data-step-id="R-4-3" data-status="done" data-completed="2026-11-29">
+<header class="plan-step-head">
+<div class="plan-meta"><strong>R-4-3</strong><span class="plan-status">完了（2026-11-29）</span></div>
+<h3>無人の見回りの準備（指示文・許可の範囲・中継役）</h3>
+<p data-field="prerequisites"><strong>着手条件：</strong>R-4-2 の完了後。</p>
+<p data-field="result"><strong>結果：</strong>2026-11-29 完了。指示文・許可の一覧・在庫のクエリを <code>content/quiz-stock/logic-training-1/board/patrol/</code> に置き、許可の一覧だけを効かせた無人のセッション（<code>dontAsk</code>）でボードの読み取り・判定の取り込みのドライラン・在庫の数えが確認なしで通った（拒否 0 件・朝 3 問 / 夜 4 問 = 12/2 の分まで）。中継役の CLAUDE.md を本番の文面へ、ボードに見回りの遅れの注意（Version 3）。スケジュールタスクへの登録はユーザー（R-4-4 の前）。</p>
+</header>
+<div class="plan-step-body">
+<section><h4>1. 何をするか</h4>
+<div data-field="overview"><p>本番の見回りのスケジュールタスクの指示文（R-4-2 の手順を呼ぶ）と、無人で止まらないための許可の一覧（<code>aws</code>・<code>docker</code>・<code>uv run</code> / <code>python3</code> のツール群・<code>git</code> の commit / pull / push・ボードの読み書き）を用意する。中継役の <code>CLAUDE.md</code> を本番の文面に直す。</p></div>
+<div data-field="constraints"><strong>守る条件</strong><p>許可は見回りに要るものだけに絞る（削除系・本番の設定変更は含めない）。リポジトリ全体に効く共有の設定を変える場合は開発レーンの作業として切り出す。</p></div>
+</section>
+<section><h4>2. 完了条件</h4>
+<ol data-field="acceptance">
+<li>指示文と許可の一覧がリポジトリにあり（置き場所を計画書に記録）、許可の一覧を設定したセッションで、見回りの手順のうち読み取りだけの部分（判定の取り込みのドライラン・在庫の数え）が確認なしで通る（出力を貼る）。</li>
+<li>中継役の <code>CLAUDE.md</code> が本番の文面になっている（差分を貼る。リポジトリの外のため記録に写す）。</li>
+<li>計画書・セット記録の更新、日本語のコミット、<code>pull --rebase</code>、push まで。</li>
+</ol>
+</section>
+<section><h4>3. 人が確認すること・止まる場所</h4>
+<div class="plan-gates">
+<div data-field="gate"><strong>人が確認すること</strong><p>ユーザーがアプリの画面でスケジュールタスクの指示文・許可を差し替える（Claude からは設定できない）。</p></div>
+<div data-field="stop"><strong>止まる場所・上限</strong><p>push まで。stop after 20 turns。投入・配置の本実行はしない。</p></div>
+</div>
+</section>
+<details class="plan-fold" data-field="implementation">
+<summary>4. 実装の細部・背景 <span class="plan-hint">— 試作でわかった制約</span></summary>
+<div class="plan-fold-inner">
+<ul>
+<li>スケジュールタスクのセッションはコメントで起きず、Remote Control も自動ではオンにならない。起こすのは定時の実行と中継役からのセッション間のメッセージだけ（アイデア MD の試作 2〜5 回目）。</li>
+<li>許可の確認が出ると無人のセッションはそこで止まる。止まったときはボードの「最後の見回り」が古いままになるので、ボードに「最後の見回り」の時刻が 1 日以上前なら注意を出す。</li>
+</ul>
+</div>
+</details>
+<details class="plan-fold" data-field="record">
+<summary>5. 作業記録 <span class="plan-hint">— 2026-11-29 完了</span></summary>
+<div class="plan-fold-inner">
+<ul>
+<li><strong>置き場所</strong>: <code>content/quiz-stock/logic-training-1/board/patrol/</code> に <code>prompt.md</code>（スケジュールタスクの指示文。「ここから」〜「ここまで」を貼る。きっかけは定時 = <code>schedule</code>・中継の「更新しました」= <code>relay</code>、どちらも A0 から読み直す。止まった工程は飛ばして最後に必ずボードへ結果を書き、行の先頭に「止まった工程」）・<code>settings.json</code>（許可 <code>allow</code> と禁止 <code>deny</code>）・<code>inventory_query.sh</code>（在庫確認クエリを Aurora に流す。読み取りだけ）・<code>README.md</code>（考え方・アプリへの入れ方・確かめ方・中継役の控え）。作業ファイルの置き場を <code>board/work/</code>（gitignore）に決め、補充スキルの A の前置き・A7・A9 を合わせた。</li>
+<li><strong>許可の範囲</strong>: 見回りに要るものだけ（git の add / commit / <code>pull --rebase origin main</code> / <code>push origin main</code>・セットのツール・<code>uv run --directory services/image-batch python …</code>・<code>build.py</code>・<code>docker exec acps-mysql</code>・Aurora の Data API・<code>upload_prebuilt.sh</code>・<code>codex exec</code>・WebSearch / WebFetch・ArtifactData / Artifact・セットのディレクトリと計画書の編集）。禁止は削除系・本番の設定変更・Secrets の値・開発レーンのパスの編集。<strong>添付の削除（Artifact の delete）は見回りで行わない</strong>と決めた（人の確認が要る操作で無人のセッションが止まるため。上限は約 220 本分なので、削除待ちは人がいるときにまとめて消す）。許可は先頭一致のため、uv 環境のコマンドは <code>cd … &amp;&amp;</code> ではなく <code>uv run --directory</code> の形に揃えた。</li>
+<li><strong>中継役</strong>: <code>C:\Users\TakegahraWork\coach-relay\CLAUDE.md</code> を本番の文面へ（送る文を「指示文の 2 のとおりセクション A を A0 から・きっかけは relay」に、24 時間より前のセッションへ送ったときの注意、見回りが 1 本もないときの返事、新しいセッションを立ち上げない、を追加）。差分は下の記録、全文の控えは <code>patrol/README.md</code> の 4 章。</li>
+<li><strong>ボードの注意</strong>: 「最後の見回り」の時刻から 24 時間以上たつと、枠の上に「最後の見回りから N 時間たっています。PC のスリープや、許可の確認で見回りが止まっているかもしれません…」を出す（10 分ごとに見直す）。同じ URL へ出し直し（Version 3）。</li>
+<li><strong>許可の確認（未了）</strong>: ローカル設定を読まずに <code>settings.json</code> だけを効かせる <code>claude -p --setting-sources project --settings … --permission-mode dontAsk</code> で試そうとしたが、WSL の <code>claude</code> が未ログイン（<code>loggedIn: false</code>）、API キーは残高不足で起動できなかった。この試行で <code>Write(...)</code> の規則は効かない（<code>Edit(...)</code> がすべての編集の道具に効く）と警告が出たので外した。ボードの読み取り（items 5 件・judgments 0 件のダンプ）はこのセッションの ArtifactData で通っている。</li>
+<li><strong>在庫の数えの不具合を直した</strong>: 本番の Aurora に <code>inventory_query.sh</code> を流すと、Data API は別名の列（<code>AS unused_built</code> 等）の <code>name</code> を空にして <code>label</code> に入れるため、<code>bridge.py inventory</code> が朝夜とも 0 問と出した。<code>parse_data_api</code> が <code>label</code> を先に見るように直し、本番と同じ形のテストを 1 件足した（20 件パス）。直した後の本番の読み取り（2026-11-29 12:20）= 朝 3 問・12/2 の分まで / 夜 4 問・12/2 の分まで（11-28 の記録と一致）。判定の取り込みのドライランは「適用 0 件・作り直し 0 件・スキップ 0 件」（ボードは確認用のデータだけで判定なし）。どちらもこのセッションでの実行で、許可の一覧だけでの確認ではない。</li>
+<li><strong>許可の一覧だけでの確認（完了）</strong>: ユーザーが WSL の <code>claude</code> にログインしたあと、<code>claude -p … --setting-sources project --settings content/quiz-stock/logic-training-1/board/patrol/settings.json --permission-mode dontAsk --model sonnet</code> で、ArtifactData の list（items 5 件・judgments 0 件を <code>board/work/board</code> へ）→ <code>bridge.py apply --dry-run</code>（適用 0 件・作り直し 0 件・スキップ 0 件）→ <code>inventory_query.sh</code>（本番の Aurora の読み取り）→ <code>bridge.py inventory</code>（朝 3 問・12/2 の分まで / 夜 4 問・12/2 の分まで）が<strong>確認なしで通った（<code>permission_denials: []</code>）</strong>。1 回目は、指示を受けた側がコマンドの形を変えて打ったため Bash が断られた。そのため指示文に「コマンドは書いた形のまま 1 つずつ打つ（cd を付けない・つながない・絶対パスにしない）」を足した。</li>
+</ul>
+</div>
+</details>
+</div>
+</article>
+
+<article class="plan-step" id="step-R-4-4" data-step-id="R-4-4" data-status="done" data-kind="decision" data-completed="2026-11-29">
+<header class="plan-step-head">
+<div class="plan-meta"><strong>R-4-4</strong><span class="plan-status">完了（2026-11-29・go）</span><span class="plan-kind">ユーザー判断・ゴール対象外</span></div>
+<h3>本番の試運転と切り替えの判断</h3>
+<p data-field="prerequisites"><strong>着手条件：</strong>R-4-3 の完了と、ユーザーによるスケジュールタスクの差し替えの後。</p>
+<p data-field="result"><strong>結果：</strong>2026-11-29 <strong>go</strong>（週次補充から補充ボードの見回りへ切り替え）。スケジュールタスクの「今すぐ実行」と、スマホから中継役を起こした見回りの 2 回で 1 周回り、4 観点とも OK。試作ページと削除待ちの添付 4 本を消した。</p>
+</header>
+<div class="plan-step-body">
+<section><h4>1. 何をするか</h4>
+<div data-field="overview"><p>本物の候補で 1 周回す: スマホで候補を判定 → 見回りが清書・投入・ビルドして動画がボードに載る → スマホで動画 OK → 見回りが配置する → 在庫の表示が増える。ユーザーが ① スマホだけで判断が済むか ② 見回りが止まらず進むか ③ 在庫の表示が正しいか ④ 承認の記録が残るか、を見て、週次補充からの切り替えの go / no-go を決める。</p></div>
+<div data-field="constraints"><strong>守る条件</strong><p>試運転の間も在庫を切らさない（足りなくなりそうなら現行の手順で補う）。</p></div>
+</section>
+<section><h4>2. 完了条件</h4>
+<ul data-field="acceptance">
+<li>—（ユーザー判断）。4 観点の OK / NG と go / no-go が記録に残ること。go なら試作ページを消し、本計画書のステータス欄のストック運用を書き換える。</li>
+</ul>
+</section>
+<section><h4>3. 人が確認すること・止まる場所</h4>
+<div class="plan-gates">
+<div data-field="gate"><strong>人が確認すること</strong><p>このステップ自体が人間ゲート。no-go なら該当するステップ（R-4-1〜R-4-3）を直して再確認する。</p></div>
+<div data-field="stop"><strong>止まる場所・上限</strong><p>—（<strong>ゴールにしない</strong>）。</p></div>
+</div>
+</section>
+<details class="plan-fold" data-field="record">
+<summary>4. 作業記録 <span class="plan-hint">— 2026-11-29 試運転・go・片付け</span></summary>
+<div class="plan-fold-inner">
+<p><strong>2026-11-29（Claude Code・セットレーン。ユーザー判断のためゴールは立てない）</strong>。照合: 確認待ち = 「改修 R-4 切り替え後の運用」行（本ステップの go で日付を確定）。課題表 = 該当なし（<a href="../issues/index.html#I-053">I-053</a> は同日クローズ済み・開発計画 <a href="development-log.html#step-35-1">35-1</a> へ展開）。</p>
+<ul>
+<li><strong>試運転の流れ</strong>: ユーザーがスケジュールタスク「脳みそコーチ補充ボードの見回り」（毎日 5:00・Fable・このコンピュータのみ・指示文は <code>board/patrol/prompt.md</code>）を登録して「今すぐ実行」→ 見回りが余剰 OK の朝 m23・夜 n23 を清書・投入・ビルドしてボードへ（A105・C105）、候補を朝夜 21 問ずつ追加。ユーザーがスマホで候補 17 件を判定・A105 を動画 OK・C105 を取り下げ → スマホから中継役のセッションを新しく起こして「更新しました」→ 見回りが判定 18 件を取り込み、A105（<code>morning-101</code>）を S3・ローカル・Aurora へ配置（更新行数 1 = 承認 1）、C105（<code>night-099</code>）を両環境で <code>is_active=0</code>、朝 3 問（A106〜A108 = <code>morning-102</code>〜<code>104</code>）を清書・投入・ビルドしてボードへ、候補を朝 4・夜 13 足した（コミット <code>cc6efe1</code>・<code>1db02fd</code>・<code>a3d8d23</code>・<code>b5df42d</code>・<code>1fc3e7a</code>）。</li>
+<li><strong>4 観点</strong>: ① スマホだけで判断が済むか = OK（ユーザー確認）② 見回りが止まらず進むか = OK（2 回とも A0〜A10 を完走。「止まった工程」の行なし・<code>reports/latest</code> の <code>at</code> = 2026-11-29T05:34Z・<code>trigger</code> = relay）③ 在庫の表示が正しいか = OK（朝 4 問・12/3 の分まで / 夜 4 問・12/2 の分まで。配置した A105 の 1 問分だけ朝が増えた）④ 承認の記録が残るか = OK（<code>board/approvals.jsonl</code> に A105 の 1 行。<code>decided_by</code>・<code>decided_at</code>・<code>placed_at</code> 入り）。ユーザーの判断: 「特に問題は見当たりませんでした」→ <strong>go</strong>。</li>
+<li><strong>片付け（ユーザー承認のうえ）</strong>: 試作ページ（6mrSoENcaTyz2rKNeaEp8s）を削除。ボードの添付のうち削除待ちの 4 本（配置済みの A105・取り下げた C105・確認用 2 本〔A90・A91〕）を削除し、残りは A106〜A108 の 3 本。確認用の <code>c-check-*</code> / <code>v-check-*</code> は 1 回目の見回り（A0 の 4）で消えていた。</li>
+<li><strong>残っている気づき（見回りの結果の行から）</strong>: 夜の在庫が 4 問（12/2 の分まで）で、清書できる夜の OK がない。夜の候補は故事・民話の再話が 13 問中 12 問 NG だったため、見回りが現代の日常の場面へ寄せた候補を 13 問足している。ローカル MySQL だけ <code>night-095</code>〜<code>098</code> の <code>video_s3_key</code> が空だった（Aurora は配置済み・本番の出題には影響なし。11-28 の配置でローカルへの書き込みが漏れたとみられる）→ 同日、Aurora の値（<code>assets/logic-training-1/prebuilt/night-09x.mp4</code>・<code>video_built_at</code> 2026-11-28 07:09:26）をローカルの 4 行へ写した（ROLLBACK のドライランで 4 行 → 本実行 4 行。S3 に 4 本あることを確認）。ローカルの <code>unbuilt</code> は夜 0・朝 3（A106〜A108 の動画 OK 待ち）で Aurora と一致。</li>
+</ul>
+</div>
+</details>
+</div>
+</article>
+
+</div>
+</details>
+
+</section>
+</details>
 
 <h2 id="pending-checks-done">4. 確認待ちリスト（確認済み）</h2>
 <p><a href="logic-training-1.html#pending-checks">セット計画書</a>の確認待ちリストのうち、確認して OK だった行をここへ移す（2026-10-14 新設。ルールは<a href="index.html#pending-checks">計画体系 5.2</a>）。</p>

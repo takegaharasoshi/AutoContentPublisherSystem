@@ -213,7 +213,7 @@ flowchart TB
   <li><strong>TTS のアダプタ</strong>: Irodori が既定（ビルド時にローカル GPU で動かし、API キー・AWS の Secret は要らない）。Gemini 版（日次の上限のため本番では使わない）・Polly 版（Takumi 125%。21-5a・21-5b の初版 14 本で使った）は <code>build.py --tts</code> で選べる形で残してある。VOICEVOX 版（<code>scripts/narration.py</code>）は PoC 用の CLI として残してあり、<code>build.py</code> からは選べない。声と設定の正はセットの資産 <code>assets/design.json</code> と参照音声 <code>assets/voice/kamerock-g4/</code>（<a href="../app/sets/umigame-soup-1.html#tts">セット別設計書 8 節</a>）</li>
 </ul>
 <div class="drilldown"><span class="drilldown-title">さらに詳しく</span><ul>
-  <li>導入シーンの決め方（静止画の比較と動画の確認の経緯）→ <a href="../plans/umigame-soup-1.html#step-R-1-1">セット計画書 R-1-1・R-1-2</a></li>
+  <li>導入シーンの決め方（静止画の比較と動画の確認の経緯）→ <a href="../plans/umigame-soup-1-log.html#step-R-1-1">セット計画書 R-1-1・R-1-2</a></li>
   <li>TTS の比較と決定の経緯 → <code>content/video-build/umigame-soup-1/poc/irodori-tts/README.md</code></li>
 </ul></div>
 
@@ -252,7 +252,7 @@ flowchart TB
 <dl>
   <dt>決めたこと</dt><dd>先頭に 5 秒の導入シーンを足し、継ぎ目の作り（末尾 = フレーム 0・周期を尺の約数にする・継ぎ目のビート・ビルド後の継ぎ目の差分検査）をやめた。ビルドの検査は 24.0±0.2 秒 + 継ぎ目の差分から、29.0±0.2 秒・30 秒未満に替えた</dd>
   <dt>理由</dt><dd>スキップ率（2026-10-12・10-13 の投稿で 83.9%・83.5%）を下げるため。Instagram の評価の中心は再生回数ではなく視聴時間と反応で、ループで再生回数を稼ぐ必要はない。導入の長さは 2.5 秒で試して「切り替わりが早い」で 5.0 秒に延ばし、29 秒に収めるため Jr. の締めを 5.5 → 5.0 秒に縮めた。版面と文言は R-1-2 でユーザーが静止画の比較（5 巡）と動画の確認（第 2〜8 稿）で決め、第 1 バッチ 14 問の <code>hook</code> も全件見直した（「〜の謎」「謎の〜」の形）。吹き出しのスナップは、クロスフェードが二重露光に見えた R-1 の実測による</dd>
-  <dt>日付・出典</dt><dd>2026-10-17（セット改修 R-1）。<a href="../ideas/umigame-opening-hook.md">アイデア umigame-opening-hook</a>・<a href="../plans/umigame-soup-1.html#step-R-1-1">セット計画書 R-1-1・R-1-2</a></dd>
+  <dt>日付・出典</dt><dd>2026-10-17（セット改修 R-1）。<a href="../ideas/umigame-opening-hook.md">アイデア umigame-opening-hook</a>・<a href="../plans/umigame-soup-1-log.html#step-R-1-1">セット計画書 R-1-1・R-1-2</a></dd>
 </dl>
 </article>
 <article id="d-03">

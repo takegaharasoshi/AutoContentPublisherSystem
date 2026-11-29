@@ -7453,6 +7453,90 @@ details.moved > summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
 </section>
 </details>
 
+<h3 id="phase-35">Phase 35: logic-training-1 の補充ボード化に合わせて共通設計書を直す</h3>
+<p>logic-training-1 の補充ボード化（セット計画書の改修 R-4）に合わせ、基本設計 3 ページ（<a href="../overview/system-overview.html">基本設計（全体）</a>・<a href="../overview/functions/production.html">生産ライン（共通）</a>・<a href="../overview/functions/production-logic-training-1.html">logic-training-1 の生産</a>）の補充の流れを、補充ボードと毎日の見回りへ書き換えた（35-1）。関所は候補の判定と動画の OK の 2 つになり、手作業の週次補充は「ボードが使えないときの手順」として残した。コードの変更はない。2026-11-29 完了（<a href="../issues/index.html#I-053">I-053</a> の展開）。</p>
+
+<details class="moved"><summary>Phase 35 の計画書記載（2026-11-29 に計画書から移設・完了時点の原文）</summary><p><em>以下は 2026-11-29 の完了フェーズ整理で計画書（development-plan.html）から移設した原文（新様式のステップ一覧。ステップの作業記録は折りたたみの中）。</em></p>
+<section class="plan-phase" data-plan-phase="35">
+<h4>Phase 35: logic-training-1 の補充ボード化に合わせて共通設計書を直す（<span class="muted">2026-11-29 完了</span>）</h4>
+<p><strong>ゴール</strong>: 基本設計（全体）と機能別の基本設計（生産の共通・logic-training-1 の生産）に残る「週次補充・チャットの関所」の書き方を、補充ボードと毎日の見回りの流れ（セット計画書の<a href="logic-training-1.html#r-4">改修 R-4</a>）へ書き換える。</p>
+<details class="plan-fold">
+<summary>フェーズの背景・決定の経緯 <span class="plan-hint">— I-053 の展開・切り替えを待たずに着手してよい</span></summary>
+<div class="plan-fold-inner">
+<blockquote>起票 2026-11-29。セット計画書の改修 R-4-2（<a href="logic-training-1-log.html#step-R-4-2">補充スキルの組み直し</a>）で、補充を「スマホの補充ボードで判定 → 毎日の見回りのセッションが清書・投入・ビルド・配置・候補の追加まで進める」形に組み直し、詳細設計（<a href="../production/logic-training-1.html#board">生産の詳細設計 6 章</a>）と補充スキルは書き換えた。共通側の書き換えは課題 <a href="../issues/index.html#I-053">I-053</a> として洗い出し、R-4-4 の go まで据え置く予定だったが、ユーザーが当日中に切り替える前提で「今やってよい」と判断した（2026-11-29）。<code>AGENTS.md</code> の許可レーンの記載は R-4-2 の追補で書き換え済み。I-053 は本フェーズへの展開をもってクローズした（ユーザー指示）。
+<strong>対象外</strong>: <code>services/</code> <code>shared/</code> <code>infra/</code> <code>database/</code>（コードの変更はない）・セットの詳細設計とスキル（R-4 で済み）。<strong>課題表の照合（2026-11-29）</strong>: 対象の 3 ページ・<code>CLAUDE.md</code> を対象パスに持つ live 行はない（基本設計のレビューの改善提案 <a href="../issues/index.html#I-042">I-042</a> はクローズ済み）。同梱する据え置き課題はなし。</blockquote>
+</div>
+</details>
+
+<details class="plan-group" data-plan-group="done">
+<summary>完了済み 1 件（クリックで展開）</summary>
+<div class="plan-group-inner">
+
+<article class="plan-step" id="step-35-1" data-step-id="35-1" data-status="done" data-completed="2026-11-29">
+<header class="plan-step-head">
+<div class="plan-meta"><strong>35-1</strong><span class="plan-status">完了</span><span>2026-11-29</span></div>
+<h3>基本設計 3 ページの補充の流れを補充ボードと見回りへ書き換える</h3>
+<p data-field="prerequisites"><strong>着手条件：</strong>セット計画書の R-4-2 の完了後（済み）。R-4-4 の go を待たずに着手してよい（ユーザー判断 2026-11-29: 当日中に切り替える前提）。</p>
+<p data-field="result"><strong>結果：</strong><strong>完了（2026-11-29）</strong>。基本設計 3 ページで、logic-training-1 の補充を補充ボードと毎日の見回りの流れに書き換え、関所を 2 つ（候補の判定・動画の OK）にした。手作業の週次補充は「ボードが使えないときの手順」としてだけ残した。</p>
+</header>
+<div class="plan-step-body">
+<section><h4>1. 何をするか</h4>
+<div data-field="overview"><p>次の 3 ページを、見回り = 本線・手作業の週次補充 = ボードが使えないときの手順、の形に書き換える。① <a href="../overview/functions/production-logic-training-1.html">機能別の基本設計 logic-training-1 の生産</a>（図 1・関所の表・各関所の節・候補「目標の 2 倍」の古い記載・振り返りのループ）② <a href="../overview/functions/production.html">機能別の基本設計 生産（共通）</a>（「きっかけ = 人がスキルを起動する〔週次補充〕」の行・動画の全数レビューの行・スキル一覧の行）③ <a href="../overview/system-overview.html">基本設計（全体）</a>（生産面の「セットごとに週 1 回の補充が目安」・スキル一覧の行）。あわせて <code>CLAUDE.md</code> のドキュメント参照ガイドのクイズストックの行に補充ボードの README を足す。</p></div>
+<div data-field="constraints"><strong>守る条件</strong><p>設計書の書式（冒頭の要約・本文は事実だけ・理由は判断の記録 D-xx・図は Mermaid）を守り、理由は詳細設計の D-12〜D-14 へリンクする（同じ説明を二重に書かない）。基本設計には工程の細部（コマンド・A0〜A10 の段）を書かない（細部は補充スキルと生産の詳細設計 6 章が正）。他の 2 セット（pref-ranking-1・umigame-soup-1）の週次補充の記載は変えない。</p></div>
+</section>
+<section><h4>2. 完了条件</h4>
+<ol data-field="acceptance">
+<li>3 ページで logic-training-1 の補充が補充ボードと見回りの流れで書かれ、週次補充・G1a〜G3・チャットの関所は「ボードが使えないときの手順」としてだけ残っている（<code>grep -n "G1a\|G1b\|週次補充\|週 1 回" </code> の出力を貼り、残った行がすべて手作業の手順か他セットの記載であることを示す）。</li>
+<li><code>python3 tools/docs_check.py --widths 360,390,768,1280</code> と <code>--plan-only</code> が通る（出力を貼る）。</li>
+<li>開発計画（状態・完了日・結果・作業記録）を更新し、日本語のコミット、<code>pull --rebase</code>、push まで（docs と <code>CLAUDE.md</code> だけなのでパイプラインは動かない）。</li>
+</ol>
+</section>
+<section><h4>3. 人が確認すること・止まる場所</h4>
+<div class="plan-gates">
+<div data-field="gate"><strong>人が確認すること</strong><p>なし（書き換えの内容はセット計画書の R-4 で決まったことの反映。実際の運用は R-4-4 で見る）。</p></div>
+<div data-field="stop"><strong>止まる場所・上限</strong><p>push まで（<code>docs/overview/</code> の 3 ページ・<code>CLAUDE.md</code>・開発計画）。stop after 20 turns。<code>services/</code> 等のコード・セットの詳細設計・スキルは触らない。</p></div>
+</div>
+</section>
+<details class="plan-fold" data-field="implementation">
+<summary>4. 実装の細部・背景 <span class="plan-hint">— 書き換える箇所の当たり（2026-11-29 の grep）</span></summary>
+<div class="plan-fold-inner">
+<ul>
+<li><code>production-logic-training-1.html</code>: 図 1（G1a → 選別 → G1b → 完成稿の 1 問ずつのレビュー → … ）・セクション 3 の関所の表（① 候補の選別 = チャット・目標の 2 倍 / ② 完成稿のレビュー = チャット / ③ 動画の全数レビュー = <code>work/review.html</code>）と各関所の「AI が出すもの・返した後」の節・振り返りのループの「週次補充とは別に」。関所は「候補の判定（ボード）」「動画の OK = 配置の承認（ボード）」の 2 つになり、清書だけの関所はなくなる（詳細設計 D-12）。</li>
+<li><code>production.html</code>: 「きっかけ」の行（人がスキルを起動 → logic-training-1 は毎日の見回り + 中継役。他セットは従来どおり）・動画の全数レビューの行・スキル一覧の <code>quiz-stock-replenish</code> の説明。</li>
+<li><code>system-overview.html</code>: 生産面の行（「セットごとに週 1 回の補充が目安」）とスキル一覧の行。</li>
+<li>新しい流れの正: 補充スキル <code>.agents/skills/quiz-stock-replenish/SKILL.md</code>（セクション A・B）、<a href="../production/logic-training-1.html#board">生産の詳細設計 6 章</a>、<code>content/quiz-stock/logic-training-1/board/README.md</code>。</li>
+</ul>
+</div>
+</details>
+<details class="plan-fold" data-field="record">
+<summary>5. 作業記録 <span class="plan-hint">— 2026-11-29 完了</span></summary>
+<div class="plan-fold-inner">
+<ul>
+<li><strong>logic-training-1 の生産</strong>（<code>production-logic-training-1.html</code>）: 要約・図 1・要約の表を見回りの形に描き直した。2 章に「週の区切りがない」「判断はボードで受ける」「投入が動画の OK より前」「正はリポジトリ」を足し、3 章を 2 つの関所（3.1 候補の判定・3.2 動画の OK）と 3.3 ボードが使えないとき（手作業の週次補充。ゴールの区切りとチャットでのやり取りは SKILL.md セクション B が正）に組み直した。チャットの関所の文例は外した。判断の記録に D-02〜D-04 を足し、理由の全文は生産の詳細設計 D-12〜D-14 へリンクした。</li>
+<li><strong>生産ライン（共通）</strong>（<code>production.html</code>）: 目的・きっかけの行、関所の表の logic-training-1 の欄（候補の選別 = 補充ボード・素材のレビュー = なし・動画の全数レビュー = 補充ボード）、許可のプロンプトの段落、スキル一覧の行を直した。D-04（ボードの動画の OK を配置の承認にする）を足し、D-03 に見回りでは倍率を使わないことを追記した。</li>
+<li><strong>基本設計（全体）</strong>（<code>system-overview.html</code>）: 1 章の生産面の行、2 章の図 2 の説明（週次補充の代表の形とし、logic-training-1 は見回りで進むと書いた）、セットの表・ビルドの段取り・6.3 のスキルの行を直し、D-09 を足した。図 2 そのものは変えていない。</li>
+<li><strong><code>CLAUDE.md</code></strong>: 参照ガイドのクイズストックの行に補充ボードの README を足した。</li>
+<li><strong>変えていないもの</strong>: pref-ranking-1・umigame-soup-1 の記載、セットの詳細設計、スキル。</li>
+<li><strong>検査</strong>: <code>python3 tools/docs_check.py --widths 360,390,768,1280</code> と <code>--plan-only</code> がどちらも OK。3 ページへの <code>grep -n "G1a\|G1b\|週次補充\|週 1 回"</code> で残った行は、手作業の手順（logic-training-1 の生産 3.3 と更新履歴）・他セットを含む共通の週次補充の記載・配信面のトークン更新（週 1 回）だけ。</li>
+<li><strong>確認待ち・課題表</strong>: どちらも該当なし。展開元の <a href="../issues/index.html#I-053">I-053</a> は起票の時点でクローズ済み。</li>
+</ul>
+</div>
+</details>
+</div>
+</article>
+
+</div>
+</details>
+
+<div class="plan-group" data-plan-group="active">
+
+
+
+</div>
+</section>
+</details>
+
+
 <details class="phase" id="incidents" open><summary>事象記録（横断・基盤のトラブル）</summary>
 <p>横断・基盤起因のトラブルの<strong>事象</strong>（起きたこと・復旧・解決策）を記録する（22-2〔2026-09-19〕で開発計画の旧「トラブルシューティングログ」3 行を移設。切り分けのルールは<a href="../issues/index.html#rule-incident">課題体系 4.7</a>）。セット固有の事象は各セット記録（<code>docs/plans/&lt;set_code&gt;-log.html</code>）へ。これから変えるべきこと（恒久対策）は本節に書かず<a href="../issues/index.html">課題体系</a>へ起票する。</p>
 <div class="table-wrap"><table>

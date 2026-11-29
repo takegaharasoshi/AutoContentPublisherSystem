@@ -13,7 +13,7 @@
 <h1>logic-training-1 の生産の詳細（問題ストックと事前ビルド）</h1>
 <div class="page-meta">
   <span class="badge badge-fixed">現行版</span>
-  <span>最終更新: 2026-11-29（改修 R-4-2: 補充ボードと毎日の見回りの流れへ。6 章と D-12〜D-14 を追加）。新設: 2026-10-18（Phase 30-5 で新設。<a href="../app/operation.html">運用設計</a> 3 節の問題ストックと <a href="../app/generators/quiz-prebuilt.html">quiz-prebuilt</a> 8 節を移した）</span>
+  <span>最終更新: 2026-11-29（6 章の冒頭を切り替え後の書き方へ: 見回りが本線。同日の改修 R-4-2: 補充ボードと毎日の見回りの流れへ。6 章と D-12〜D-14 を追加）。新設: 2026-10-18（Phase 30-5 で新設。<a href="../app/operation.html">運用設計</a> 3 節の問題ストックと <a href="../app/generators/quiz-prebuilt.html">quiz-prebuilt</a> 8 節を移した）</span>
   <span>1 段上: <a href="../overview/functions/production-logic-training-1.html">機能別の基本設計 logic-training-1 の生産</a></span>
 </div>
 
@@ -232,12 +232,12 @@ GROUP BY quiz_type, difficulty;</code></pre></li>
 </ul></div>
 
 <h2 id="board">6. 補充ボードと見回り</h2>
-<p class="lead">この章は、改修 R-4 の補充の回し方（人はスマホの補充ボードで判定し、毎日の見回りのセッションが機械の工程を進める）を書く。1 回の見回りの手順とコマンドは <a href="../../.agents/skills/quiz-stock-replenish/SKILL.md">SKILL.md</a> のセクション A、ボードのデータの形と橋渡しツールは <a href="../../content/quiz-stock/logic-training-1/board/README.md">board/README.md</a> が正。切り替え（<a href="../plans/logic-training-1.html#step-R-4-4">R-4-4</a> の go）までは手作業の週次補充が本線で、見回りは試運転。</p>
+<p class="lead">この章は、改修 R-4 の補充の回し方（人はスマホの補充ボードで判定し、毎日の見回りのセッションが機械の工程を進める）を書く。1 回の見回りの手順とコマンドは <a href="../../.agents/skills/quiz-stock-replenish/SKILL.md">SKILL.md</a> のセクション A、ボードのデータの形と橋渡しツールは <a href="../../content/quiz-stock/logic-training-1/board/README.md">board/README.md</a> が正。2026-11-29 の切り替え（<a href="../plans/logic-training-1-log.html#step-R-4-4">R-4-4</a> の go）から見回りが本線で、手作業の週次補充はボードが使えないときの手順（<a href="#board-fallback">6.4</a>）。</p>
 
 <h3 id="board-page">6.1 ボードと起こし方</h3>
 <ul>
   <li><strong>ボード</strong>: <a href="https://claude.ai/artifact/XA11FMxSzM3QBej5sdMfTF">脳みそコーチ補充ボード</a>（Artifact。ソースは <code>board/index.html</code>）。かんばんは候補（OK / NG / 保留。答えは折りたたみ）と動画のレビュー待ち（動画 + 清書の全項目。OK / 作り直し）の 2 つ。カードの見出しは答えを含まない呼び名。上部に「最後の見回り」と朝・夜の在庫の残り（何問・何日の分まで）を出す</li>
-  <li><strong>起こし方</strong>: 毎日のスケジュールタスク（ローカルの Claude Code）と、スマホから中継役のセッションへ送る「更新しました」の 2 つ。ボードの書き込みでセッションは起きない。指示文と許可の範囲は <a href="../plans/logic-training-1.html#step-R-4-3">R-4-3</a> で決める</li>
+  <li><strong>起こし方</strong>: 毎日のスケジュールタスク（ローカルの Claude Code）と、スマホから中継役のセッションへ送る「更新しました」の 2 つ。ボードの書き込みでセッションは起きない。指示文と許可の範囲は <a href="../plans/logic-training-1-log.html#step-R-4-3">R-4-3</a> で決める</li>
   <li><strong>結果の返し方</strong>: 見回りはボードの <code>reports/latest</code> に処理した内容と在庫を書き、ページ上部に出す。コメントのスレッドやチャットには返さない</li>
 </ul>
 
