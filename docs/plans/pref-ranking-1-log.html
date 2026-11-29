@@ -13,7 +13,7 @@
 <h1>セット記録: 表彰台五郎の都道府県ランキング（pref-ranking-1）</h1>
 <div class="page-meta">
   <span class="badge badge-fixed">セットレーン</span>
-  <span>最終更新: 2026-08-29（改修 R-1 の記録を追記）</span>
+  <span>最終更新: 2026-11-30（確認待ち「テスト投稿・初速確認」を<a href="#pending-checks-done">4 章</a>へ移した。③ は定常運用に決定）。前回: 2026-08-29（改修 R-1 の記録を追記）</span>
 </div>
 
 <div class="note">
@@ -54,6 +54,14 @@
   <li><strong>BGM は全件 <code>audio_asset_id=74</code>（track01）を引き継ぎ</strong>、LRU を消費していない（1 曲運用の維持）</li>
   <li><strong><code>video_s3_key_30s</code> の値は変わらない</strong>（同一キーへの上書きのため）。DB 側の実質的な更新は <code>video_built_at</code></li>
 </ul>
+
+<h2 id="pending-checks-done">4. 確認待ちリスト（確認済み）</h2>
+<p><a href="pref-ranking-1.html#pending-checks">セット計画書</a>の確認待ちリストのうち、確認が済んだ行を結果つきでここへ移す（2026-11-30 新設。ルールは<a href="index.html#pending-checks">計画体系 5.2</a>）。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>日付 / 対象</th><th>トリガー</th><th>確認内容・判定基準</th><th>NG 時の扱い</th><th>結果</th></tr></thead>
+<tbody>
+<tr><td>2026-08-24 / テスト投稿・初速確認（旧 17-6。Phase 18 で開発レーンから移管、22-2 でバックログから移設）</td><td>日付型: 2026-10-04 以降の月次 KPI 転記（2026-09 分 = 初の月次値。<a href="../app/operation.html#insights-analysis">運用設計 6.3</a>）</td><td>① 稼働開始（2026-08-27）以降の自動投稿に欠番がない ② インサイト自動収集が毎日入っている ③ 完走率（スキップ率・平均視聴秒）・保存・フォロワー初速を KPI 欄へ転記し、定常運用への移行 / 増便（1 日 2 回）/ 20 秒尺の再検討を判断する（20 秒版は実装済み・休眠。ビルドと <code>parameters</code> へのスロット追加だけで再開できる。尺 30 秒確定に伴う 2 尺比較は中止済み）</td><td>欠番・収集漏れ → 課題体系へ起票。増便・尺の再検討 → 改修としてセット計画書に起票</td><td><strong>2026-11-15: ① OK・② OK・③ 定常運用（2026-11-30 決定）</strong>。① 9 月 30 本・10 月 31 本で日数と一致（欠番なし）。② インサイトの収集日数は 9 月 30 日・10 月 31 日で欠けなし。③ は KPI 欄へ 2026-09・10 を転記済み（10 月はスキップ率 55.6%・平均視聴 7.8 秒・保存 0・月末フォロワー 14。11 月前半は views 中央値 1,894 と立ち上がり）。<strong>2026-11-30: ③ は定常運用に決定</strong>（ユーザー判断。増便と 20 秒尺の再検討は行わず、夜 20:00 の 1 日 1 回・30 秒単尺のまま続ける。20 秒版は休眠のまま残す）</td></tr>
+</tbody></table></div>
 
 </div>
 </body>
