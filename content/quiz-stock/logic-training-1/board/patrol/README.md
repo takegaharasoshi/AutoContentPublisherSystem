@@ -19,7 +19,7 @@
 
 1. Code タブの「スケジュール済みタスク」で新しいタスクを作る。名前は `脳みそコーチ補充ボードの見回り`、フォルダはこのリポジトリ(WSL)、モデルは Fable、時刻は毎日 5:00、詳細設定の「このコンピュータのみ」をオン
 2. 指示文の欄に `prompt.md` の「ここから」〜「ここまで」を貼る
-3. 許可: アプリのタスクの設定に許可の一覧を入れる欄があれば `settings.json` の `allow` を入れる。無ければ、リポジトリの `.claude/settings.local.json`(この PC だけに効き、git に入らない)の `permissions.allow` に `settings.json` の `allow` を足す(`deny` は手作業の開発でも効いてしまうので足さない。足すかどうかはユーザーが決める)。リポジトリ全体に効く `.claude/settings.json` には入れない
+3. 許可: アプリのタスクの設定には許可の一覧を入れる欄がない(2026-11-29 にユーザー確認)。そこで、リポジトリの `.claude/settings.local.json`(この PC だけに効き、git に入らない)の `permissions.allow` に `settings.json` の `allow` を足す(`deny` は手作業の開発でも効いてしまうので足さない。足すかどうかはユーザーが決める)。リポジトリ全体に効く `.claude/settings.json` には入れない。**2026-11-29 に `allow` の 54 件を `.claude/settings.local.json` へ足し済み**で、同じ読み方(`--setting-sources user,project,local --permission-mode dontAsk`)で読み取りの工程が確認なしで通った。`settings.json` を直したら、同じ規則を `settings.local.json` にも足し直す
 4. 「今すぐ実行」で 1 回動かし、ボードの「最後の見回り」が更新されること・セッションが許可の確認で止まっていないことを見る(R-4-4 の試運転)
 
 ## 3. 確かめ方(CLI で許可の一覧だけを効かせる)
