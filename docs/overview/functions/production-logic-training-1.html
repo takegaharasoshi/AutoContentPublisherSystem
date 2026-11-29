@@ -13,7 +13,7 @@
 <h1>logic-training-1 の生産（なぞなぞ・とんち）</h1>
 <div class="page-meta">
   <span class="badge badge-fixed">現行版</span>
-  <span>最終更新: 2026-11-29（Phase 35-1: 補充の流れを補充ボードと毎日の見回りへ書き換え、関所を 2 つにした。手作業の週次補充は 3.3 のボードが使えないときの手順へ）。前回: 2026-10-18（Phase 30-3c で新設。30-5 で「さらに詳しく」を生産の詳細設計へ向け、3 章 レビューのやり方を追加）</span>
+  <span>最終更新: 2026-11-30（補充スキルを Claude Code 専用にした〔Codex 直接セッションでは回さない〕のに合わせて記載を直した）。前回: 2026-11-29（Phase 35-1: 補充の流れを補充ボードと毎日の見回りへ書き換え、関所を 2 つにした。手作業の週次補充は 3.3 のボードが使えないときの手順へ）。前回: 2026-10-18（Phase 30-3c で新設。30-5 で「さらに詳しく」を生産の詳細設計へ向け、3 章 レビューのやり方を追加）</span>
   <span>1 段上: <a href="production.html">生産ライン（共通）</a>。ここには共通との違いだけを書く</span>
 </div>
 
@@ -41,7 +41,7 @@ flowchart TB
   <tbody>
     <tr><td>作るもの</td><td>朝 = なぞなぞ、夜 = とんち・水平思考の 1 問 1 本のリール（昼のフェルミ推定は停止中 <a class="decision-ref" href="#d-01">→ 理由 D-01</a>）</td></tr>
     <tr><td>進め方</td><td>人は補充ボードで判定し、毎日の見回りのセッションが機械の工程を進める <a class="decision-ref" href="#d-02">→ 理由 D-02</a></td></tr>
-    <tr><td>補充スキル</td><td><a href="../../../.agents/skills/quiz-stock-replenish/SKILL.md">quiz-stock-replenish</a>（見回りは Claude Code だけ。ボードが使えないときの手作業の手順は Claude Code・Codex の両方）+ 振り返り <a href="../../../.agents/skills/quiz-review-learn/SKILL.md">quiz-review-learn</a></td></tr>
+    <tr><td>補充スキル</td><td><a href="../../../.agents/skills/quiz-stock-replenish/SKILL.md">quiz-stock-replenish</a>（Claude Code 専用）+ 振り返り <a href="../../../.agents/skills/quiz-review-learn/SKILL.md">quiz-review-learn</a></td></tr>
     <tr><td>在庫テーブル</td><td><code>quiz_stock_items</code></td></tr>
     <tr><td>関所</td><td>候補の判定・動画の OK の 2 つ。どちらも補充ボードで受ける（やり方は <a href="#reviews">3 章</a>）</td></tr>
     <tr><td>音</td><td>ナレーションなし。BGM（時間帯に合わせて選ぶ）と効果音</td></tr>
@@ -73,7 +73,7 @@ flowchart TB
   <li><strong>投入が動画の OK より前</strong>: 機械検証が通った清書は、その見回りでローカル DB と Aurora の両方へ投入し、その後に挿絵を生成して動画をビルドする。動画キーが入っていない行は配信面に選ばれない <a class="decision-ref" href="#d-03">→ 理由 D-03</a></li>
   <li><strong>正はリポジトリ</strong>: 判定の正は候補ファイルの状態と承認の記録で、補充ボードは見せる・判定を入れる窓口。ボードのデータが消えても在庫は壊れない</li>
   <li><strong>振り返りのループ</strong>: NG・保留になった候補は候補ファイルに残り、補充とは別に <code>quiz-review-learn</code> で振り返る。人が理由を言葉にし、OK になれば候補へ戻し、合意した共通ルールだけを補充スキルの作問基準へ反映する</li>
-  <li><strong>挿絵</strong>: 問題ごとに挿絵を 1 枚生成する（Claude Code では Codex に生成を任せ、Codex の直接セッションでは自分で生成する）</li>
+  <li><strong>挿絵</strong>: 問題ごとに挿絵を 1 枚生成する（Claude Code が Codex に生成を任せる）</li>
 </ul>
 <div class="drilldown"><span class="drilldown-title">さらに詳しく</span><ul>
   <li>手順（見回り 1 回の進め方・コマンド・作問の勘所）→ <a href="../../../.agents/skills/quiz-stock-replenish/SKILL.md">quiz-stock-replenish の SKILL.md</a></li>
@@ -115,7 +115,7 @@ flowchart TB
 <p><strong>返した後</strong>: OK の分は、次の見回りが「誰がいつ押したか」を承認の記録へ書き写し、その記録にある分だけを配置する。配置した動画はボードから消える。作り直しの分は、コメントのある分だけを直してビルドし直し、ボードに載せ直す（コメントがなければ推測で直さない）。見回りの結果と朝・夜の在庫の残りは、ボードの上部に出る。</p>
 
 <h3 id="review-fallback">3.3 ボードが使えないとき（手作業の週次補充）</h3>
-<p class="lead">ボードが開けない・読み書きできないとき、または Codex の直接セッションで回すときは、手作業の週次補充に戻す。</p>
+<p class="lead">ボードが開けない・読み書きできないときは、手作業の週次補充に戻す。</p>
 <ul>
   <li>人がスキルを起動し、週単位でまとめて作る。関所は、候補の選別（チャット）・完成稿のレビュー（チャット・1 問ずつ）・動画の全数レビュー（レビューシート <code>content/video-build/logic-training-1/work/review.html</code>）の 3 つで、判断はチャットで受ける</li>
   <li>ゴールの区切り（G1a / G1b / G2 / G3）と各関所でのやり取りは、SKILL.md のセクション B が正</li>

@@ -2,7 +2,7 @@
 name: umigame-problem-writer
 description: umigame-soup-1（探偵カメロックのウミガメのスープ）の問題を作る作問スキル。週次補充では候補段階（工程 0〜3 を目標の 2 倍まとめて行い、1 案 3 行で一括選別に出す。セクション 1.5）と、OK になった案を 1 問ずつ素材にする工程 4〜9 を umigame-stock-replenish の G1a・G1b から使う。1 問だけの書き直しは従来どおり 1 問 2 ゴールで行う。起動時に型（story = 物語復元型 / misdirection = 意味誤誘導型）を宣言し、ランダム語のモチーフ → 連想 → 型別の工程（story.md / misdirection.md）でコア宣言 → 不思議にする → 動線・現実性・既存問題との照合の自己検査 → 素材化（stock_items.py の 1 問）まで。「ウミガメの問題を作る」「U0x を書き直す」「第 N バッチの作問」「物語復元型で 1 問」で使う。投入・ビルドは扱わない（運用ラッパーは umigame-stock-replenish）。
 ---
-> **Claude Code 専用(Codex は起動しない)**。Codex 直接セッションの対象スキルは idea / issue / quiz-stock-replenish の 3 本(Phase 23-2・AGENTS.md「直接セッションのルール」)。
+> **Claude Code 専用(Codex は起動しない)**。Codex 直接セッションの対象スキルは idea / issue の 2 本(Phase 23-2。quiz-stock-replenish は 2026-11-30 に対象から外した・AGENTS.md「直接セッションのルール」)。
 
 # ウミガメのスープ作問スキル（umigame-problem-writer）
 

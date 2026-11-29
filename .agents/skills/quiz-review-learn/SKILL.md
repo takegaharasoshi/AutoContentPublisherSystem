@@ -3,7 +3,7 @@ name: quiz-review-learn
 description: logic-training-1 の候補ディレクトリ(content/quiz-stock/logic-training-1/candidates/)に残った NG・保留・完成稿 NG の候補を後日振り返り、人間が理由を言語化 → AI が修正版を書く → 再判定 → 個別修正 / 共通ルール / 仮説に分類 → 合意した差分だけを補充スキル quiz-stock-replenish の作問基準・参照例へ反映するスキル(改修 R-3-2)。週次補充とは独立に任意のタイミングで起動する。「候補の振り返り」「NG の理由を整理したい」「作問基準を育てたい」で使う。全件消化・期限は課さない。
 ---
 
-> **Claude Code 専用(Codex は起動しない)**。Codex 直接セッションの対象スキルは idea / issue / quiz-stock-replenish の 3 本(Phase 23-2・`AGENTS.md`「直接セッションのルール」)で、本スキルは 2026-09-22 時点で未登録。登録が必要になったら `AGENTS.md` の対象一覧への追記を開発レーンの別ステップ(またはユーザーがファイルを名指しした指示)で行う。**本文に許可を書いて上位規約を上書きしない**。
+> **Claude Code 専用(Codex は起動しない)**。Codex 直接セッションの対象スキルは idea / issue の 2 本(Phase 23-2。quiz-stock-replenish は 2026-11-30 に対象から外した・`AGENTS.md`「直接セッションのルール」)で、本スキルは 2026-09-22 時点で未登録。登録が必要になったら `AGENTS.md` の対象一覧への追記を開発レーンの別ステップ(またはユーザーがファイルを名指しした指示)で行う。**本文に許可を書いて上位規約を上書きしない**。
 
 # 候補の振り返りスキル(quiz-review-learn)
 

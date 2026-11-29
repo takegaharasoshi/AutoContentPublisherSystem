@@ -55,7 +55,7 @@ AutoContentPublisherSystem — AWS 上で動作する画像生成・SNS 自動�
 
 `docs/` 配下への書き込みは、次の**どちらか**を満たすときだけ許可する。どちらでもなければ `docs/` は読み取り専用。
 
-1. **スキル起動時**: 起動したスキルの SKILL.md がそのファイルの更新を手順に含めている（例: `$idea` の `docs/ideas/`、`$issue` の `docs/issues/`、`$quiz-stock-replenish` の `docs/plans/logic-training-1*.html`）
+1. **スキル起動時**: 起動したスキルの SKILL.md がそのファイルの更新を手順に含めている（例: `$idea` の `docs/ideas/`、`$issue` の `docs/issues/`）
 2. **指示文で明示**: 指示文が更新対象の docs ファイルを名指ししている
 
 いずれの場合も、下記「直接セッションの許可パス / 禁止パス」の禁止パスには書き込まない。
@@ -69,13 +69,13 @@ AutoContentPublisherSystem — AWS 上で動作する画像生成・SNS 自動�
 
 ### 許可レーン
 
-直接セッションで扱えるのは**常に並行可のレーン**の定型作業だけ（レーンの定義は `docs/plans/index.html` セクション 2）。
+直接セッションで扱えるのは**アイデアレーンと課題レーン**の定型作業だけ（レーンの定義は `docs/plans/index.html` セクション 2）。
 
 - **アイデアレーン**: `$idea`（アイデアの捕捉・壁打ち・棚卸し）
 - **課題レーン**: `$issue`（課題の起票・壁打ち・棚卸し）
-- **セットレーン**: `$quiz-stock-replenish`（logic-training-1 の**手作業の週次補充**だけ = SKILL.md のセクション B。補充ボードの見回り〔セクション A〕は Claude Code 専用で、Codex は回さず、ボードのデータ・添付にも触れない。始める前に、見回りのスケジュールタスクが止まっていてボードの判定が取り込み済みであることをユーザーに確かめる。2026-11-29 改修 R-4-2）。他セットの補充スキルは Codex 対応が済むまで対象外
+- **セットレーンは対象外**（2026-11-30 に `$quiz-stock-replenish` を対象から外した。logic-training-1 の補充は補充ボードと毎日の見回りに移り、手作業の週次補充も含めて Claude Code だけが回す。補充スキルはすべて Claude Code 専用）
 
-**開発レーンは直接セッション禁止**（`services/` `shared/` `infra/` `database/`・共通設計書・開発計画に触れる作業。Claude Code 側の「開発レーンは常に 1 セッション」の制約はそのまま）。開発レーンに触れる必要が出たら、作業を止めて `$issue` で課題として起票し、ユーザーに報告する。
+**開発レーンとセットレーンは直接セッション禁止**（開発レーン = `services/` `shared/` `infra/` `database/`・共通設計書・開発計画に触れる作業。Claude Code 側の「開発レーンは常に 1 セッション」の制約はそのまま）。開発レーンに触れる必要が出たら、作業を止めて `$issue` で課題として起票し、ユーザーに報告する。
 
 ### 許可パス / 禁止パス
 
@@ -83,14 +83,13 @@ AutoContentPublisherSystem — AWS 上で動作する画像生成・SNS 自動�
 
 - `docs/ideas/`
 - `docs/issues/`
-- `docs/plans/<set_code>.html` と `docs/plans/<set_code>-log.html`（セット計画書・記録。set_code は `logic-training-1` 等）
-- `content/<set>/`
 - `.agents/skills/`（スキル自体の修正は、スキルの手順が「スキルへ反映する」と定めた範囲に限る）
 
 **禁止パス**（読むのはよいが書き込まない）:
 
 - `docs/app/` `docs/infra/` `docs/strategy/` `docs/overview/` `docs/index.html`
-- `docs/plans/development-plan.html` `docs/plans/development-log.html` `docs/plans/index.html`
+- `docs/plans/`（開発計画・開発記録・`index.html`・セット計画書・セット記録のすべて）
+- `content/`（セットの資材。2026-11-30 にセットレーンを対象から外したため）
 - `services/` `shared/` `infra/` `database/`
 - `CLAUDE.md` `AGENTS.md` `.claude/` `.mcp.json`
 
@@ -100,8 +99,8 @@ AutoContentPublisherSystem — AWS 上で動作する画像生成・SNS 自動�
 
 ### スキルの起動と実行
 
-- スキルは `$<name>` で起動する（例: `$idea`、`$issue`、`$quiz-stock-replenish`）。手順・終了規律・ゴール行は各 `.agents/skills/<name>/SKILL.md` に従う。SKILL.md 冒頭に「Claude Code 専用」とあるスキルは起動しない
-- SKILL.md の `/goal` 行は Codex でもそのまま使う。エージェント別の差分（`or stop after N turns` 句の扱い・完了申告前の再確認・リサーチとイラスト生成の手段）は各 SKILL.md 末尾の「エージェント別の差分」節に従う（23-2 で整備）
+- スキルは `$<name>` で起動する（例: `$idea`、`$issue`）。手順・終了規律・ゴール行は各 `.agents/skills/<name>/SKILL.md` に従う。SKILL.md 冒頭に「Claude Code 専用」とあるスキルは起動しない
+- SKILL.md の `/goal` 行は Codex でもそのまま使う。エージェント別の差分（`or stop after N turns` 句の扱い・完了申告前の再確認など）は各 SKILL.md 末尾の「エージェント別の差分」節に従う（23-2 で整備）
 - スキルの終了規律（表の更新・コミット・push）まで完走してから終了する。途中で止める場合は、どこまで進んだかと未了の手順を報告する
 
 ### Git 運用ルール

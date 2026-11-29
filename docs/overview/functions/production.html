@@ -13,13 +13,13 @@
 <h1>生産ライン（共通）</h1>
 <div class="page-meta">
   <span class="badge badge-fixed">現行版</span>
-  <span>最終更新: 2026-11-29（Phase 35-1: logic-training-1 の補充ボードと毎日の見回りを、きっかけ・関所・スキルの表に反映）。前回: 2026-10-18（Phase 30-3c で新設）</span>
+  <span>最終更新: 2026-11-30（補充スキルを Claude Code 専用にした〔Codex 直接セッションでは回さない〕のに合わせて記載を直した）。前回: 2026-11-29（Phase 35-1: logic-training-1 の補充ボードと毎日の見回りを、きっかけ・関所・スキルの表に反映）。前回: 2026-10-18（Phase 30-3c で新設）</span>
   <span>1 段上: <a href="../system-overview.html#production">基本設計（全体）2 章 生産面</a></span>
 </div>
 
 <section class="page-summary" id="summary">
 <h2>要約</h2>
-<p class="lead">生産ラインは、投稿する動画をあらかじめ作って在庫に積む機能である。人が Claude Code や Codex の<strong>スキル</strong>（作業の手順書）を起動し、AI と一緒に、素材の企画 → 執筆 → 検証 → 動画のビルド → 配置までを進める。途中には人が中身を確かめて止める<strong>関所</strong>があり、OK になったものだけが先へ進む。最後に、全数を人が見た動画だけが S3 と在庫テーブルに置かれ、配信面の<a href="post.html">投稿</a>がそこから選ぶ。</p>
+<p class="lead">生産ラインは、投稿する動画をあらかじめ作って在庫に積む機能である。人が Claude Code の<strong>スキル</strong>（作業の手順書）を起動し、AI と一緒に、素材の企画 → 執筆 → 検証 → 動画のビルド → 配置までを進める。途中には人が中身を確かめて止める<strong>関所</strong>があり、OK になったものだけが先へ進む。最後に、全数を人が見た動画だけが S3 と在庫テーブルに置かれ、配信面の<a href="post.html">投稿</a>がそこから選ぶ。</p>
 <p class="lead">このページは 3 セットに共通する骨組みを書く。セットごとの違い（何を作るか・素材の集め方・工程の差）は、セット別の 3 ページ（<a href="production-logic-training-1.html">logic-training-1</a> / <a href="production-pref-ranking-1.html">pref-ranking-1</a> / <a href="production-umigame-soup-1.html">umigame-soup-1</a>）に書く。図 1 は共通の骨組みで、四角が AI と人が一緒に進める工程、ひし形が人だけが判断する関所。</p>
 <figure class="diagram">
 <pre class="mermaid">
@@ -97,7 +97,7 @@ flowchart TB
 <p>行どうしの照合には、環境で変わる ID ではなく <code>content_key</code> を使う。動画キーが入っていない行は、配信面に選ばれない。</p>
 
 <h2 id="skills">4. スキル</h2>
-<p class="lead">生産ラインを進めるスキル（<code>.agents/skills/</code>）の一覧。Claude Code では <code>/名前</code>、Codex では <code>$名前</code> で起動する。補充スキルは 1 セットに 1 本で、作問や振り返りのように切り出したスキルを補充スキルの中から使う。</p>
+<p class="lead">生産ラインを進めるスキル（<code>.agents/skills/</code>）の一覧。Claude Code で <code>/名前</code> と打って起動する（生産ラインのスキルはすべて Claude Code 専用）。補充スキルは 1 セットに 1 本で、作問や振り返りのように切り出したスキルを補充スキルの中から使う。</p>
 <div class="table-wrap">
 <table>
   <thead><tr><th>スキル</th><th>役割</th><th>セット</th><th>起動できる場所</th><th>できるもの</th></tr></thead>

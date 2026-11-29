@@ -13,7 +13,7 @@
 <h1>logic-training-1 の生産の詳細（問題ストックと事前ビルド）</h1>
 <div class="page-meta">
   <span class="badge badge-fixed">現行版</span>
-  <span>最終更新: 2026-11-29（6 章の冒頭を切り替え後の書き方へ: 見回りが本線。同日の改修 R-4-2: 補充ボードと毎日の見回りの流れへ。6 章と D-12〜D-14 を追加）。新設: 2026-10-18（Phase 30-5 で新設。<a href="../app/operation.html">運用設計</a> 3 節の問題ストックと <a href="../app/generators/quiz-prebuilt.html">quiz-prebuilt</a> 8 節を移した）</span>
+  <span>最終更新: 2026-11-30（補充スキルを Claude Code 専用にした〔Codex 直接セッションでは回さない〕のに合わせて記載を直した）。前回: 2026-11-29（6 章の冒頭を切り替え後の書き方へ: 見回りが本線。同日の改修 R-4-2: 補充ボードと毎日の見回りの流れへ。6 章と D-12〜D-14 を追加）。新設: 2026-10-18（Phase 30-5 で新設。<a href="../app/operation.html">運用設計</a> 3 節の問題ストックと <a href="../app/generators/quiz-prebuilt.html">quiz-prebuilt</a> 8 節を移した）</span>
   <span>1 段上: <a href="../overview/functions/production-logic-training-1.html">機能別の基本設計 logic-training-1 の生産</a></span>
 </div>
 
@@ -265,9 +265,9 @@ GROUP BY quiz_type, difficulty;</code></pre></li>
 
 <h3 id="board-fallback">6.4 ボードが使えないとき</h3>
 <ul>
-  <li>ボードが開けない・読み書きできない・Codex 直接セッションで回すときは、手作業の週次補充（SKILL.md セクション B。G1a / G1b / G2 / G3）に戻す。2〜5 章の規定は同じで、判断はチャットで受ける</li>
+  <li>ボードが開けない・読み書きできないときは、手作業の週次補充（SKILL.md セクション B。G1a / G1b / G2 / G3）に戻す。2〜5 章の規定は同じで、判断はチャットで受ける</li>
   <li>見回りと手作業を同時に回さない。手作業へ移る前に見回りのスケジュールタスクを止め、ボードの判定を一度取り込む。見回りへ戻すときは、次の見回りがリポジトリに合わせてボードを載せ直す</li>
-  <li>見回りは Claude Code だけが回す（Codex 直接セッションはボードを読み書きできない）</li>
+  <li>見回りも手作業の週次補充も Claude Code だけが回す（補充スキルは Claude Code 専用）</li>
 </ul>
 <div class="drilldown"><span class="drilldown-title">さらに詳しく</span><ul>
   <li>見回り 1 回の手順・コマンド → <a href="../../.agents/skills/quiz-stock-replenish/SKILL.md">quiz-stock-replenish の SKILL.md</a>（セクション A）</li>

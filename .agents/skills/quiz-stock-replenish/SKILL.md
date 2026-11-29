@@ -1,7 +1,9 @@
 ---
 name: quiz-stock-replenish
-description: logic-training-1 の問題ストック(quiz_stock_items)を補充する。改修 R-4 からは補充ボード(スマホの Artifact ページ)で人が候補の OK / NG / 保留と動画の OK / 作り直しを付け、毎日の見回りのセッションが判定の取り込み → 清書 → 機械検証 → 投入 → イラスト・ビルド → 動画をボードへ → 動画 OK の配置 → 候補の追加 → 在庫の数え → 結果をボードに書く、を 1 回の手順で進める。ボードが使えないとき・Codex 直接セッションでは、従来の手作業の週次補充(G1a / G1b / G2 / G3)で回す。リサーチ・作問・検証・投入・ビルドの勘所と、朝(なぞなぞ)/夜(とんち・水平思考)のスロット別執筆勘所は両方に共通。昼(フェルミ推定)は 16-4d(2026-08-24)で当分停止中のため補充しない。
+description: logic-training-1 の問題ストック(quiz_stock_items)を補充する。改修 R-4 からは補充ボード(スマホの Artifact ページ)で人が候補の OK / NG / 保留と動画の OK / 作り直しを付け、毎日の見回りのセッションが判定の取り込み → 清書 → 機械検証 → 投入 → イラスト・ビルド → 動画をボードへ → 動画 OK の配置 → 候補の追加 → 在庫の数え → 結果をボードに書く、を 1 回の手順で進める。ボードが使えないときは、従来の手作業の週次補充(G1a / G1b / G2 / G3)で回す。リサーチ・作問・検証・投入・ビルドの勘所と、朝(なぞなぞ)/夜(とんち・水平思考)のスロット別執筆勘所は両方に共通。昼(フェルミ推定)は 16-4d(2026-08-24)で当分停止中のため補充しない。
 ---
+
+> **Claude Code 専用(Codex は起動しない)**。Codex 直接セッションの対象スキルは idea / issue の 2 本(本スキルは 2026-11-30 に対象から外した。補充は補充ボードと見回りに移り、Codex では回さないと決めたため・AGENTS.md「直接セッションのルール」)。
 
 # 問題ストック補充スキル(quiz-stock-replenish)
 
@@ -15,7 +17,7 @@ logic-training-1 セットの問題ストック(`quiz_stock_items`)を、16-2 �
 | 形 | 使うとき | 人の判断の場所 | 手順 |
 |---|---|---|---|
 | **見回り**(ボード運用・本線) | 毎日のスケジュールタスク(ローカル・Claude Code)か、中継役のセッションから「更新しました」で起こされたとき | 補充ボード https://claude.ai/artifact/XA11FMxSzM3QBej5sdMfTF (候補の OK / NG / 保留・動画の OK / 作り直し) | セクション A(1 回で溜まった分を進めて終わる。`/goal` は立てない) |
-| **手作業の週次補充**(戻す道) | ボードが使えないとき・Codex 直接セッション・ユーザーが手作業を選んだとき | チャット(候補の一覧・完成稿の 1 問ずつ・`work/review.html`) | セクション B(G1a / G1b / G2 / G3 の 4 ゴール) |
+| **手作業の週次補充**(戻す道) | ボードが使えないとき・ユーザーが手作業を選んだとき | チャット(候補の一覧・完成稿の 1 問ずつ・`work/review.html`) | セクション B(G1a / G1b / G2 / G3 の 4 ゴール) |
 
 - **切り替え(R-4-4 の go)までは手作業の週次補充が本線**で、見回りは試運転として回す。試運転の間も在庫を切らさない(足りなくなりそうなら手作業で補う)
 - **2 つの形を同時に回さない**: 見回りのスケジュールタスクが動いている間に手作業の週次補充を始めるときは、先にスケジュールタスクを止め(ユーザーがアプリで操作)、ボードの判定を一度 `bridge.py apply` で取り込んでから始める。手作業から見回りへ戻すときは、手作業で付けた判定がリポジトリに入っていれば、次の見回りの `export` がボードを合わせる(リポジトリが正)
@@ -100,7 +102,7 @@ logic-training-1 セットの問題ストック(`quiz_stock_items`)を、16-2 �
 
 ## 1. リサーチ(Web 裏取り)
 
-- 類型の候補出しと流布の裏取りを Web で行う。手段はエージェント別(差分節): Claude Code は WebSearch / WebFetch(まとまった裏取りは委譲ワーカーの Codex に curl で行わせてもよい)、Codex 直接セッションは組み込みの web_search(デスクトップアプリでは既定で有効。CLI なら `codex --search`)か curl で自分で行う。DuckDuckGo は bot challenge が出ることが多いので、検索は web_search か既知の流布サイトへの直接アクセスを優先する
+- 類型の候補出しと流布の裏取りを Web で行う。手段は WebSearch / WebFetch(まとまった裏取りは委譲ワーカーの Codex に curl で行わせてもよい)。DuckDuckGo は bot challenge が出ることが多いので、検索は WebSearch か既知の流布サイトへの直接アクセスを優先する
 - 成果物は「類型・解法構造の要約・出典 URL」のみ。**問題文の転載は禁止**(著作権: アイデア・解法構造は保護されず、表現は保護される)
 - **裏取りの基準を取り違えない**: 16-2 では「Wikipedia 級のページで古典と明記」に偏り、folklore 級なぞなぞをほぼ全部『未確認』にする実績があった。採用可否の基準は **作者不詳 + 複数の独立サイトに流布 = folklore 級 = 安全側**。流布例 URL を 1 件以上直接確認し、それを証跡として `research*.md` に残す(裏取りを別のワーカーに任せた場合も、採用判断は本スキルを回しているエージェントが行う)
 - 除外するもの: 特定サイト・書籍固有の創作問題(アイデア自体に強い独自性があり出所が特定できるもの)、実在企業名を冠した断定(「〇〇社の入社試験」)、解釈が割れて炎上しうる問題(男女パラドックス等)
@@ -289,7 +291,7 @@ python3 content/quiz-stock/logic-training-1/<batch>/generate.py
 - **`content_key`(`{slot_code}-{3 桁連番}`。V007 = 16-3d 決定)は generate.py の SQL がスロット内の既存最大連番 + 1 を適用時に解決する**。手動採番しない・両環境へ同じ SQL を適用する(NOT NULL のため採番漏れは投入時に必ずエラー)
 - 事前に Aurora の `quiz_items.summary` 全件と突合し、既出題と解法構造・題材が重複しないことを最終確認
 - ローカル: `docker exec -i acps-mysql mysql --default-character-set=utf8mb4 ...`(utf8mb4 指定必須)。事前にトランザクション + ROLLBACK でドライランする
-- Aurora: Data API(`aws rds-data execute-statement`)。承認プロンプトでブロックされる場合はユーザーに許可を求める(Codex 直接セッションはネットワーク許可の設定が前提。差分節)
+- Aurora: Data API(`aws rds-data execute-statement`)。承認プロンプトでブロックされる場合はユーザーに許可を求める
 - 投入後: 在庫確認クエリで件数・内訳を確認し、セット記録 `docs/plans/logic-training-1-log.html` の「週次補充の記録」へ要約を追記する(**見回りでは**配置した日だけ 1 行。A10 の 3)（Phase 18 の 2 レーン化で記録先を変更。セット計画書 `docs/plans/logic-training-1.html` のステータス欄の在庫情報も更新する）
 - **計画書の様式**(25-5〔2026-09-22〕で更新): `docs/plans/logic-training-1.html` は **Phase 25 の新様式へ移行済み**で構造検査の対象。改修 R-x を `section.plan-phase`、ステップ R-x-n を `article.plan-step` で書き(枠は `docs/plans/_templates/step.html`、様式の正は `docs/plans/index.html` セクション 5.0)、**ステータス欄・確認待ちリストは表のまま**更新する。**記録ファイル `logic-training-1-log.html` は未移行**(従来どおり)。計画書を書き換えたら**コミット前に `python3 tools/docs_check.py --plan-only` を実行し出力を会話に貼る**(確認待ちリストの結果列だけを直した場合も同じ)。**各セットの補充工程・在庫検査・人間ゲートは変更しない**
 
@@ -298,7 +300,7 @@ python3 content/quiz-stock/logic-training-1/<batch>/generate.py
 投入しただけの行(`video_s3_key IS NULL`)は出題候補にならない。技術設計・運用ルールの正は `docs/production/logic-training-1.html` の 3・4 章(生産の詳細設計)。ツーリングは `content/video-build/logic-training-1/`(使い方は同ディレクトリの README.md。生成物は `work/` で gitignore)。
 
 1. **プロンプト書き出し**: `export_prompts.py`(実行は `cd services/image-batch && uv run python ../../content/video-build/logic-training-1/export_prompts.py`。以下の Python 実行も同じ uv 環境)
-2. **イラスト生成(imagegen)**: `work/prompts/<id>.txt` の全文をプロンプトにして imagegen で生成し、`work/illustrations_raw/<id>.png` へ保存する。生成の手段はエージェント別(差分節): Claude Code は委譲ワーカーの Codex に生成させる(`codex exec` の image_gen も可)、Codex 直接セッションは組み込みの imagegen で自分で生成する。どちらでも **生成した側が「情景で指定されていない文字・数字・記号の混入」を確認し、混入時は再生成する**(1 問通し確認でも初回混入 → 再生成が実際に発生した)。提示物問題(情景文に文字を明示した問題)は逆に**指定した文字が字形どおり正確に描かれているか**を確認する。プロンプト末尾に **3:2(1536x1024)の明示行**が入っている(16-5 追加)。imagegen は指定しないと 16:9 前後で出力が揺れ、3:2 以外は次の intake で左右が捨てられるため、**保存されたファイルのサイズが 1536x1024 か(`python3 -c "from PIL import Image; print(Image.open('<path>').size)"` 等)を生成した側が確認し、違えば再生成する**
+2. **イラスト生成(imagegen)**: `work/prompts/<id>.txt` の全文をプロンプトにして imagegen で生成し、`work/illustrations_raw/<id>.png` へ保存する。生成は委譲ワーカーの Codex に行わせる(`codex exec` の image_gen も可。手順・確認項目は指示文に含める)。**生成した側が「情景で指定されていない文字・数字・記号の混入」を確認し、混入時は再生成する**(1 問通し確認でも初回混入 → 再生成が実際に発生した)。提示物問題(情景文に文字を明示した問題)は逆に**指定した文字が字形どおり正確に描かれているか**を確認する。プロンプト末尾に **3:2(1536x1024)の明示行**が入っている(16-5 追加)。imagegen は指定しないと 16:9 前後で出力が揺れ、3:2 以外は次の intake で左右が捨てられるため、**保存されたファイルのサイズが 1536x1024 か(`python3 -c "from PIL import Image; print(Image.open('<path>').size)"` 等)を生成した側が確認し、違えば再生成する**
 3. **取り込み → ビルド**: `intake.py` → `build.py`。build.py は**ホスト(WSL)で実行**し(`S3_BUCKET_NAME=<bucket> python3 build.py`。依存は pymysql のみ)、Remotion レンダリングと ffmpeg 処理だけを Docker に委譲する(改修 R-1〔2026-09-03〕で Pillow 組版から Remotion へ載せ替え。事前に `remotion-render` / `image-batch:ffmpeg-check` の 2 イメージをビルドしておく。README 参照)。イラスト未配置の行は自動スキップされるので部分ビルドでよい
    - `intake.py` は 3:2 でない素材を **WARNING + 切り捨て率**で報告する。被写体が端にある問題(操作パネル等)は切り捨てで見切れるため、警告が出たら該当問題のイラストだけ再生成する
    - レンダラー変更を既ビルド分へ反映する場合は **`build.py --rebuild`**(ビルド済み行を対象・BGM は `video_audio_asset_id` を引き継ぎ LRU を消費しない)
@@ -309,9 +311,9 @@ python3 content/quiz-stock/logic-training-1/<batch>/generate.py
 5. **配置**: 承認 id を `approved.txt` に列挙(**見回りでは** `bridge.py approved-txt` が承認の記録から書く。A7)→ `publish.py --dry-run` で `upload_prebuilt.sh` / `update_prebuilt.sql` を確認 → 本実行(S3 アップロード + ローカル MySQL 反映)→ Aurora へ `work/update_prebuilt.sql` を Data API で適用。**Aurora SQL は安定キー(set_code + question_text・BGM は s3_key)で解決する形式・S3 ファイル名も id ではなく `content_key`**(ローカルと Aurora で AUTO_INCREMENT id が一致しないため。id 直指定の SQL・id 入りの S3 キーを作らない)。適用後は更新行数 = 承認件数を確認
 6. **締め**: 在庫確認クエリ拡張版で `unbuilt` = 0 を確認し、ツール・台帳の変更をコミット
 
-## B. ボードが使えないときの手順(手作業の週次補充。Claude Code・Codex 共通)
+## B. ボードが使えないときの手順(手作業の週次補充)
 
-補充ボードが開けない・ArtifactData でボードを読み書きできない・Codex 直接セッションで回す・ユーザーが手作業を選んだときは、改修 R-4 の前の週次補充に戻す。工程 0〜7 の規定は同じで、人の判断はチャット(候補の一覧・完成稿の 1 問ずつ・`work/review.html`)で受け、進捗と再開地点はバッチの `STATUS.md` に書く。バッチ名は従来どおり週単位(`2026-12-w1` 等)、候補は `candidates/<batch>/`(月単位のディレクトリに残っている判定待ち・OK の候補もそのまま数えてよい)。始める前と戻す前の扱いは「起動の形」の 2 つ目の項目。
+補充ボードが開けない・ArtifactData でボードを読み書きできない・ユーザーが手作業を選んだときは、改修 R-4 の前の週次補充に戻す。工程 0〜7 の規定は同じで、人の判断はチャット(候補の一覧・完成稿の 1 問ずつ・`work/review.html`)で受け、進捗と再開地点はバッチの `STATUS.md` に書く。バッチ名は従来どおり週単位(`2026-12-w1` 等)、候補は `candidates/<batch>/`(月単位のディレクトリに残っている判定待ち・OK の候補もそのまま数えてよい)。始める前と戻す前の扱いは「起動の形」の 2 つ目の項目。
 
 ### 起動時の /goal(工程に入る前に必ず。Phase 19-3 で導入)
 
@@ -335,35 +337,16 @@ python3 content/quiz-stock/logic-training-1/<batch>/generate.py
 
 - **人間の判断はゴールに含めない**: G1a と G1b の間(候補の選別 = OK / NG / 保留)・G1b と G2 の間(完成稿の 1 問ずつチャットレビュー)・G2 と G3 の間(review.html の全数レビュー)は人間の作業。ゴール到達 = 判断を開始できる状態、まで。**候補の選別で不足が出たら G1a の行をもう一度立てて追加する**(追加数 = 不足 × 4。朝夜別。セクション 1.5)
 - **証跡は会話に貼る**: 在庫クエリ・検証・更新行数・unbuilt=0 の出力は省略せずそのまま貼る(/goal の evaluator は会話ログしか見ない)
-- G2・G3(投入・配置)の承認は、見回りでは**ボードの動画 OK を承認とみなす**(承認の記録 `approvals.jsonl` に誰がいつ押したかが残り、配置はその分だけ行う。「承認の扱い」の節)。この手作業の週次補充では動画 OK に当たるのがチャットでの承認(完成稿の 1 問ずつ・`work/review.html`)なので、投入・配置はユーザーがその承認を返してから行い、承認なしで先へ進めない(Claude Code は auto mode で走らせない・Codex は `--full-auto` / `--yolo` にせず承認ポリシーを既定のままにする)
+- G2・G3(投入・配置)の承認は、見回りでは**ボードの動画 OK を承認とみなす**(承認の記録 `approvals.jsonl` に誰がいつ押したかが残り、配置はその分だけ行う。「承認の扱い」の節)。この手作業の週次補充では動画 OK に当たるのがチャットでの承認(完成稿の 1 問ずつ・`work/review.html`)なので、投入・配置はユーザーがその承認を返してから行い、承認なしで先へ進めない(auto mode で走らせない)
 - **確認待ちリストの照合**(Phase 19-5 で導入): G1a の行を提示する前に `docs/plans/logic-training-1.html` の「確認待ちリスト」を読み、トリガー列が**「次の週次補充」**の行があれば、今回の補充で確認する。該当行の「確認内容・判定基準」を該当するゴール(G1a〜G3 のうち確認が起きる工程)の完了条件に「確認待ちリストの『<対象>』を確認し結果列に記入」として足し、確認したら結果列に日付 + 結果を書く(OK なら行を `logic-training-1-log.html` へ移す。NG なら「NG 時の扱い」列に従う)。該当なしなら「確認待ち: 該当なし」と一言宣言して進む。ルールは `docs/plans/index.html` セクション 5.2
 - **課題表の照合(セット名)**(Phase 22-4 で導入。ルールは `docs/issues/index.html` セクション 4.8): 同じく G1a の行を提示する前に `grep -n "logic-training-1" docs/issues/index.html` で課題体系の live 表(logic-training-1 の節 + 開発レーンの節でセット名を含む行)を引き、トリガー列が**「logic-training-1 の次の週次補充」**(セット型)の行を拾う。該当行があれば、今回の補充で「同梱する(該当するゴールの完了条件に足す)/ トリガーを更新して据え置き継続 / 受容」を決めて表を更新する(黙って通り過ぎない。2026-09-12 の w1 補充で照合されなかった持ち越しが `I-033` にある)。該当なしなら「課題表: 該当なし」と一言宣言して進む
 
 
-## エージェント別の差分(Phase 23-2 で追加)
+## ゴールと承認の扱い(Claude Code 専用)
 
-本スキルは Claude Code と Codex 直接セッションで共用する(実体は `.agents/skills/quiz-stock-replenish/SKILL.md`、`.claude/skills/quiz-stock-replenish` はシンボリックリンク)。工程 0〜7 の規定とセクション B(手作業の週次補充)の G1a〜G3 の切り方は共通で、違うのは次の点だけ。
+本スキルは Claude Code だけが回す(実体は `.agents/skills/quiz-stock-replenish/SKILL.md`、`.claude/skills/quiz-stock-replenish` はシンボリックリンク)。Phase 23-2 で Codex 直接セッション(`$quiz-stock-replenish`)と共用にしていたが、2026-11-30 に対象から外し、Codex 向けの差分(実行環境・サンドボックスの設定・完了申告前の再確認)はこの節から削った。経緯は `docs/plans/logic-training-1-log.html` の確認待ちリスト(確認済み)。
 
-- **見回り(セクション A)は Claude Code 専用**(改修 R-4-2〔2026-11-29〕で決定): 見回りは補充ボードの読み書き(ArtifactData)と添付の上げ下ろし(Artifact)を使うが、Codex 直接セッションにはその道具がないため。**Codex 直接セッション(`$quiz-stock-replenish`)はセクション B の手作業の週次補充だけを回す**(ボードが使えないときの手順として残す)。Codex で回す前に、見回りのスケジュールタスクが止まっていること・ボードの判定が取り込まれていること(Claude Code の `bridge.py apply`)をユーザーに確かめる(「起動の形」の 2 つ目の項目)。Codex がボードのデータ・添付を触ることはない
-
-- **起動**: Claude Code は `/quiz-stock-replenish`、Codex は `$quiz-stock-replenish`。どちらも起動 = セットレーン logic-training-1 の宣言。Codex 直接セッションが触ってよいのは `content/quiz-stock/logic-training-1/` `content/video-build/logic-training-1/` `docs/plans/logic-training-1.html` `docs/plans/logic-training-1-log.html` `docs/issues/`(課題表の照合結果の反映)のみ(AGENTS.md「直接セッションのルール」)。`services/` `shared/` `database/` や共通設計書に触る必要が出たら手を止めて報告する(Claude Code の開発レーン行き。Codex では `$issue` で起票して終える)
-- **`/goal` の要否(23-4〔2026-09-21〕で追加)**: **手作業の週次補充では、Claude Code は G1a〜G3 をゴールとして立てる**(見回りはゴールを立てない。スケジュールタスクの無人のセッションでは人がゴール行を打てず、1 回の見回りが溜まった分を進めて終わる形のため。評価役が会話ログから完了を判定し、`or stop after N turns` のターン上限が効くため)。**Codex 直接セッションではゴールを必須にしない** — 23-3 の試行では 3 セッションとも `/goal` を使わずに工程が回り、Codex 側は完了が自己申告でターン上限も効かないため、ゴールを立てる利得が小さい(立てたい場合は下の行を使ってよい)。ただし **G1a〜G3 の工程の区切りと停止点は維持する**(G1a の後の候補選別、G1b の後の完成稿レビュー、G2・G3 の前後の承認ゲートを飛ばさない)。ゴールを立てない代わりに、**進捗と再開地点をバッチディレクトリの `STATUS.md`(`content/quiz-stock/logic-training-1/<batch>/STATUS.md`)へ都度書く** — 最終更新日・いまどの工程か(G1a / 候補選別待ち / G1b / 完成稿レビュー中 / G2 / G3)・朝夜別の候補 OK 数と不足・次に何をするか(再開地点)・承認済み / 未承認の内訳。候補の状態は `candidates/<batch>/INDEX.md`(`tally.py --write-index` の生成物)と各候補ファイルの `state` が正。セッションが切れても、別のセッションがここだけ読んで再開できる状態に保つ(2026-09-w3 のバッチが実例)
-- **`/goal` 行(G1a〜G3。ゴールを立てる場合)**: 文面は上のコードブロックで共通。**Claude Code は行末に `or stop after N turns` を足して打つ**(N は G1a = 30・G1b = 30・G2 = 30・G3 = 15)。**Codex はその句を付けない**(Codex では無視される構文)。Codex にはターン上限がなく自動継続するため、代わりに行末へ「3 ターン進捗がなければ blocked を申告して止まる」を足す。停止は `/goal pause` / `/goal clear`(ユーザー操作)。ゴールが `complete` にならないまま利用枠に達したら `usage_limited` で止まるので、再開時はどこまで進んだかを `STATUS.md`(あれば正)・`git status`・`work/` の中身から復元する
-- **完了申告前の再確認(Codex)**: Codex の `/goal` は自己申告で完了になるため、各ゴールの完了を申告する前に実コマンドで状態を確かめ、出力を会話に貼る — G1a: `tally.py <batch dir>` の再実行(形式チェック OK・候補数が目標の 4 倍)・G1b: `tally.py` で朝夜とも不足 0 + `validate.py` / `verify_logic.py` の再実行(全問パスの出力)・G2: `ls work/review.html work/review/<バッチ名>.html` と `ls work/illustrations_raw | wc -l`(承認件数と一致)・G3: 在庫確認クエリの再実行(`unbuilt = 0`)と `git log origin/main..HEAD --oneline`(push 済みなら空)。「〜したはず」で申告しない
-- **リサーチ(工程 1)**: Claude Code は WebSearch / WebFetch(まとまった裏取りは委譲ワーカーの Codex に curl で行わせてもよい)。Codex 直接セッションは組み込みの web_search(デスクトップアプリでは既定で有効。CLI なら `codex --search` で起動)か curl で**自分で**行う(Claude との委譲の往復はしない)。採用判断の基準(folklore 級 = 安全側)は共通
-- **イラスト生成(工程 7-2)**: Claude Code は委譲ワーカーの Codex に imagegen で生成させる(手順・確認項目は 7-2 のとおり指示文に含める)。Codex 直接セッションは**組み込みの imagegen で自分で生成**し、文字混入・1536x1024 の確認も自分で行う
-- **承認モード**: 見回り(Claude Code)では**ボードの動画 OK を承認とみなす**。配置は承認の記録 `approvals.jsonl` にある分だけ行い、無人のセッションが止まらないよう、見回りに要るコマンドだけを事前に許可しておく(許可の範囲は R-4-3 で決める。削除系・本番の設定変更は許可しない)。手作業の週次補充(セクション B)では、動画 OK に当たるのはチャットでの承認なので、Claude Code は auto mode で走らせない、Codex は `--full-auto` / `--yolo` を使わず承認ポリシーを既定のままにする(サンドボックス外の実行やネットワーク到達の承認プロンプトが、投入・配置の前のゲートを兼ねる)
-- **Codex 直接セッションの実行環境(デスクトップアプリ。Phase 23 の運用形)**: ユーザーは Windows の Codex デスクトップアプリからこのリポジトリ(WSL 上の `/home/takegaharawork/projects/AutoContentPublisherSystem`)を開く。工程が使う `docker` `uv` `python` `aws` `mysql` はすべて WSL 側にあるため、**アプリの Settings でエージェントの実行環境を Windows native から WSL に切り替え、アプリを再起動してから起動する**(Windows native = PowerShell のままだとコマンドごとに `wsl -d Ubuntu-20.04 --` を挟むことになり、サンドボックスも Windows 側になる。この状態で週次補充を回さない)。WSL モードでもアプリが読む設定ファイルは **Windows 側の `%USERPROFILE%\.codex\config.toml`**(= `C:\Users\<user>\.codex\config.toml`)で、WSL の CLI が読む `~/.codex/config.toml` とは別物(公式ドキュメントの Windows アプリの節)。承認・サンドボックスの強さはアプリの設定画面で選ぶ(承認なしの「フルアクセス」にしない)
-- **Aurora / S3 到達の設定(ユーザーが反映。本スキルは編集しない)**: Codex のサンドボックスは既定でネットワークを遮断するため、G3 の `aws rds-data` / S3 アップロード / `git push`、G1a の Web 裏取り(curl)は workspace-write サンドボックスにネットワーク許可を与えないと通らない。Windows 側の `%USERPROFILE%\.codex\config.toml` に次を足す(既存の `[projects.'...']` 節や `[windows]` 節はそのまま。WSL のプロジェクトはアプリで開いて「信頼する」を選ぶと `[projects.'\\wsl.localhost\...']` 節が自動で追加される):
-
-  ```toml
-  # %USERPROFILE%\.codex\config.toml(抜粋・追記分)
-  # workspace-write サンドボックスからのネットワーク到達を許可(aws rds-data・S3・git push・curl)
-  [sandbox_workspace_write]
-  network_access = true
-
-  # Web 検索は既定で有効(cached)。裏取りで最新ページが要るなら live にする(任意)
-  web_search = "live"
-  ```
-
-  CLI(`codex` を WSL で直接起動)で回す場合は WSL 側の `~/.codex/config.toml` に同じ `[sandbox_workspace_write]` 節を足すか、起動時に `codex --search -c 'sandbox_workspace_write.network_access=true'` を付ける(プロファイルは `~/.codex/<name>.config.toml` の別ファイル形式で `--profile <name>`。`[profiles.<name>]` の表形式は現行の Codex では使わない)。`~/.aws` の認証情報はサンドボックスから読める(書き込みが cwd 外へ閉じるだけ)。ローカル MySQL への `docker exec` は Docker ソケットへの接続がサンドボックスで拒まれることがあるため、拒まれたらその 1 コマンドだけサンドボックス外実行の承認を求める(フルアクセスに切り替えない)
+- **起動**: `/quiz-stock-replenish`。起動 = セットレーン logic-training-1 の宣言。`services/` `shared/` `database/` や共通設計書に触る必要が出たら手を止めて報告する(開発レーン行き)
+- **`/goal` の要否**: **手作業の週次補充(セクション B)では G1a〜G3 をゴールとして立てる**(評価役が会話ログから完了を判定し、`or stop after N turns` のターン上限が効くため)。**見回り(セクション A)はゴールを立てない**(スケジュールタスクの無人のセッションでは人がゴール行を打てず、1 回の見回りが溜まった分を進めて終わる形のため)
+- **`/goal` 行(G1a〜G3)**: 文面はセクション B のコードブロックのとおりで、行末に `or stop after N turns` を足して打つ(N は G1a = 30・G1b = 30・G2 = 30・G3 = 15)。途中で止まったら、どこまで進んだかを `STATUS.md`(あれば正)・`git status`・`work/` の中身から復元する
+- **承認モード**: 見回りでは**ボードの動画 OK を承認とみなす**。配置は承認の記録 `approvals.jsonl` にある分だけ行い、無人のセッションが止まらないよう、見回りに要るコマンドだけを事前に許可しておく(許可の範囲は R-4-3 で決めた。削除系・本番の設定変更は許可しない)。手作業の週次補充(セクション B)では、動画 OK に当たるのはチャットでの承認なので auto mode で走らせない(承認プロンプトが、投入・配置の前のゲートを兼ねる)

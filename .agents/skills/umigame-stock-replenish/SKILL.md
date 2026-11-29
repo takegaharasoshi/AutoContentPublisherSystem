@@ -2,7 +2,7 @@
 name: umigame-stock-replenish
 description: umigame-soup-1（探偵カメロックのウミガメのスープ）の問題ストック(umigame_stock_items)を補充する運用スキル。照合と在庫確認 → G1a 候補(目標の 2 倍のコア宣言を一括)→ 人間の一括選別(OK / NG / 保留)→ G1b 素材の仕上げ → 素材のまとめレビュー → G2 プローブ用コメントの準備 → コメントレビュー → G3 機械プローブ → 結果確認・人間プローブ(必要時)・GO → G4 動画ビルド → 動画レビュー → G5 本番へ一括アップロード(投入 + 配置 + 記録)。週 4 問・在庫水位 8 問以上。「ウミガメの週次補充」「umigame の在庫を足す」「第 N バッチ」で使う。1 問だけの書き直しは umigame-problem-writer を直接使う。
 ---
-> **Claude Code 専用(Codex は起動しない)**。Codex 直接セッションの対象スキルは idea / issue / quiz-stock-replenish の 3 本(Phase 23-2・AGENTS.md「直接セッションのルール」)。
+> **Claude Code 専用(Codex は起動しない)**。Codex 直接セッションの対象スキルは idea / issue の 2 本(Phase 23-2。quiz-stock-replenish は 2026-11-30 に対象から外した・AGENTS.md「直接セッションのルール」)。
 
 # ウミガメストック補充スキル（umigame-stock-replenish）
 

@@ -13,7 +13,7 @@
 <h1>基本設計（システムの全体像）</h1>
 <div class="page-meta">
   <span class="badge badge-fixed">現行版</span>
-  <span>最終更新: 2026-11-29（35-1: 生産面に logic-training-1 の補充ボードと毎日の見回りを反映し、D-09 を足した）。前回: 2026-10-24（31-2: 配信面に ⑤ 脳みそコーチの正解返信を足して 5 系統にした）。前回: 2026-10-19（30-9b: 課題 I-042 の ①②④ を直した〔1 章にコメント返信のステージング面と D-08、図 5 に記録の保持期限、2 章・6.3 のスキルの表に起動できる場所〕）。前回: 2026-10-18（30-3c で 2 章の「さらに詳しく」を生産の機能別の基本設計へ向けた。30-3b で 3 章の「さらに詳しく」を機能別の基本設計へ向けた。Phase 30-3 で旧「システム概要」を基本設計として作り直し、生産面と配信面の 2 面で描いた）</span>
+  <span>最終更新: 2026-11-30（補充スキルを Claude Code 専用にした〔Codex 直接セッションでは回さない〕のに合わせて記載を直した）。前回: 2026-11-29（35-1: 生産面に logic-training-1 の補充ボードと毎日の見回りを反映し、D-09 を足した）。前回: 2026-10-24（31-2: 配信面に ⑤ 脳みそコーチの正解返信を足して 5 系統にした）。前回: 2026-10-19（30-9b: 課題 I-042 の ①②④ を直した〔1 章にコメント返信のステージング面と D-08、図 5 に記録の保持期限、2 章・6.3 のスキルの表に起動できる場所〕）。前回: 2026-10-18（30-3c で 2 章の「さらに詳しく」を生産の機能別の基本設計へ向けた。30-3b で 3 章の「さらに詳しく」を機能別の基本設計へ向けた。Phase 30-3 で旧「システム概要」を基本設計として作り直し、生産面と配信面の 2 面で描いた）</span>
   <span>設計書の 3 段の構成（基本設計 → 層の概要 → 詳細設計）は<a href="../index.html#levels">設計書体系ガイド 2.1</a></span>
 </div>
 
@@ -58,7 +58,7 @@ flowchart TB
   <thead><tr><th>項目</th><th>要点</th></tr></thead>
   <tbody>
     <tr><td>何をするシステムか</td><td>ショート動画（リール）を Instagram に定時投稿し、反応を集める。テーマ単位の「セット」を足し替えて運用する（稼働中は logic-training-1・pref-ranking-1・umigame-soup-1 の 3 セット）。事業の目的・KPI は<a href="../strategy/business-strategy.html">事業戦略書</a></td></tr>
-    <tr><td>生産面</td><td>スキル（Claude Code / Codex）と <code>content/</code> のツールで、問題・ランキングなどの素材と動画を<strong>事前に</strong>作る。人が全数を見てから配置する <a class="decision-ref" href="#d-01">→ 理由 D-01</a></td></tr>
+    <tr><td>生産面</td><td>スキル（Claude Code）と <code>content/</code> のツールで、問題・ランキングなどの素材と動画を<strong>事前に</strong>作る。人が全数を見てから配置する <a class="decision-ref" href="#d-01">→ 理由 D-01</a></td></tr>
     <tr><td>受け渡し</td><td>ビルド済み動画を S3 の <code>assets/{set_code}/prebuilt/</code> に、素材の行を Aurora の在庫テーブル（<code>quiz_stock_items</code> / <code>ranking_stock_items</code> / <code>umigame_stock_items</code>）に置く。2 面はこの 2 つだけでつながる <a class="decision-ref" href="#d-02">→ 理由 D-02</a></td></tr>
     <tr><td>配信面</td><td>5 系統: ①投稿（Scheduler → SFN → ECS） ②インサイト収集（同）③コメント自動返信（Lambda）④トークン更新（Lambda）⑤脳みそコーチの正解返信（Scheduler → Lambda。2026-10-25 稼働開始）。動画は投稿時に生成しない（AI を呼ぶのはコメントの判定と返信文だけ）</td></tr>
     <tr><td>主な技術</td><td>Python・AWS CDK（TypeScript）・ECS Fargate RunTask・Step Functions・EventBridge Scheduler・Aurora Serverless v2・S3・Lambda・SQS。ローカルは Docker（Remotion・ffmpeg）とローカル TTS</td></tr>
@@ -88,7 +88,7 @@ flowchart TB
 </ul></div>
 
 <h2 id="production">2. 生産面</h2>
-<p class="lead">この章は、<a href="#faces">1 章</a>の生産面を「どんな工程を、どこで人が止めながら進むか」の単位まで詳しくしたもの。生産面は、Claude Code や Codex のスキル（作業手順書）に沿って、素材の企画から動画の配置までを進める。途中に人が中身を確かめて止める「関所」を置き（数と中身はセットにより 2〜5 か所）、OK になったものだけが次の工程へ進む。</p>
+<p class="lead">この章は、<a href="#faces">1 章</a>の生産面を「どんな工程を、どこで人が止めながら進むか」の単位まで詳しくしたもの。生産面は、Claude Code のスキル（作業手順書）に沿って、素材の企画から動画の配置までを進める。途中に人が中身を確かめて止める「関所」を置き（数と中身はセットにより 2〜5 か所）、OK になったものだけが次の工程へ進む。</p>
 <p class="lead">図 2 は、人がスキルを起動して進める週次補充の工程の流れの代表を表す。四角が工程、ひし形が関所（人の判断）で、上から順に、候補づくり → 選別 → 完成稿 → 検証 → レビュー → 画像と動画のビルド → 全数レビュー → 配置と進む。セットにより、候補の選別がない（pref-ranking-1）・判定の試行が入り投入が最後になる（umigame-soup-1）などの違いがある。logic-training-1 は、人の判断をスマホの補充ボードで受け、毎日の見回りのセッションが工程を進める（関所は候補の判定と動画の OK の 2 つ。図 2 の形はボードが使えないときの手順として残る）<a class="decision-ref" href="#d-09">→ 理由 D-09</a>。</p>
 <figure class="diagram">
 <pre class="mermaid">
@@ -112,7 +112,7 @@ flowchart TB
 <table>
   <thead><tr><th>セット</th><th>補充スキル</th><th>起動できる場所</th><th>素材のソース</th><th>動画ビルド</th><th>ナレーション</th></tr></thead>
   <tbody>
-    <tr><td>logic-training-1（なぞなぞ・とんち）</td><td><a href="../../.agents/skills/quiz-stock-replenish/SKILL.md">quiz-stock-replenish</a>（振り返りは <a href="../../.agents/skills/quiz-review-learn/SKILL.md">quiz-review-learn</a>）</td><td>見回りは Claude Code だけ。ボードが使えないときの手作業の手順は Claude Code・Codex の両方。振り返りは Claude Code だけ</td><td><code>content/quiz-stock/logic-training-1/&lt;バッチ&gt;/stock_items.py</code></td><td><code>content/video-build/logic-training-1/</code></td><td>なし（BGM・効果音のみ）</td></tr>
+    <tr><td>logic-training-1（なぞなぞ・とんち）</td><td><a href="../../.agents/skills/quiz-stock-replenish/SKILL.md">quiz-stock-replenish</a>（振り返りは <a href="../../.agents/skills/quiz-review-learn/SKILL.md">quiz-review-learn</a>）</td><td>補充も振り返りも Claude Code だけ</td><td><code>content/quiz-stock/logic-training-1/&lt;バッチ&gt;/stock_items.py</code></td><td><code>content/video-build/logic-training-1/</code></td><td>なし（BGM・効果音のみ）</td></tr>
     <tr><td>pref-ranking-1（都道府県ランキング）</td><td><a href="../../.agents/skills/ranking-stock-replenish/SKILL.md">ranking-stock-replenish</a></td><td>Claude Code だけ</td><td><code>content/ranking-stock/pref-ranking-1/&lt;バッチ&gt;/stock_items.py</code>（一次データは政府統計をパース）</td><td><code>content/video-build/pref-ranking-1/</code></td><td>VOICEVOX Engine</td></tr>
     <tr><td>umigame-soup-1（ウミガメのスープ）</td><td><a href="../../.agents/skills/umigame-stock-replenish/SKILL.md">umigame-stock-replenish</a>（作問は <a href="../../.agents/skills/umigame-problem-writer/SKILL.md">umigame-problem-writer</a>）</td><td>どちらも Claude Code だけ</td><td><code>content/umigame-stock/umigame-soup-1/&lt;バッチ&gt;/stock_items.py</code></td><td><code>content/video-build/umigame-soup-1/</code></td><td>Irodori-TTS（ローカル）</td></tr>
   </tbody>
@@ -318,7 +318,7 @@ sequenceDiagram
 </ul></div>
 
 <h3 id="components-skills">6.3 スキル（<code>.agents/skills/</code>）</h3>
-<p class="lead"><a href="#production">2 章</a>の生産面を進めるための手順書（スキル）の一覧。Claude Code では <code>/名前</code>、Codex では <code>$名前</code> で呼び出す（Codex で起動できるのは <code>idea</code>・<code>issue</code>・<code>quiz-stock-replenish</code> の 3 本。正は <a href="../../AGENTS.md">AGENTS.md</a> の「直接セッションのルール」）。生産ラインのスキルのほか、開発や運用の進め方のスキルもここにある。工程の細部はそれぞれの SKILL.md が正。</p>
+<p class="lead"><a href="#production">2 章</a>の生産面を進めるための手順書（スキル）の一覧。Claude Code では <code>/名前</code>、Codex では <code>$名前</code> で呼び出す（Codex で起動できるのは <code>idea</code>・<code>issue</code> の 2 本で、生産ラインのスキルは Claude Code 専用。正は <a href="../../AGENTS.md">AGENTS.md</a> の「直接セッションのルール」）。生産ラインのスキルのほか、開発や運用の進め方のスキルもここにある。工程の細部はそれぞれの SKILL.md が正。</p>
 <div class="table-wrap">
 <table>
   <thead><tr><th>分類</th><th>スキル</th><th>役割</th><th>起動できる場所</th></tr></thead>
