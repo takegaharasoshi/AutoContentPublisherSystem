@@ -96,7 +96,7 @@ AutoContentPublisherSystem/
 | アプリ設計の大枠（全体方針・骨子）を確認する | `docs/app/design-outline.html`（親ページ）+ 分冊 `batch-flow.html` / `data-model.html` / `operation.html` |
 | セットを追加・廃止する | `docs/app/operation.html` セクション 2 + `docs/app/design-outline.html` セクション 1.1（セット別設計書ルール） |
 | 生成方式を追加・変更する | `docs/app/batch-flow.html` セクション 2.1（契約・方式カタログ）+ `docs/app/generators/` の該当方式設計書 |
-| クイズストック（`logic-training-1`）を補充する | スキル `/quiz-stock-replenish`（運用の正）+ `docs/production/logic-training-1.html`（生産の詳細設計）+ `docs/app/sets/logic-training-1.html`（セット別設計書） |
+| クイズストック（`logic-training-1`）を補充する | スキル `/quiz-stock-replenish`（運用の正。補充ボードと毎日の見回り）+ `content/quiz-stock/logic-training-1/board/README.md`（補充ボードのデータの形・橋渡しツール）+ `docs/production/logic-training-1.html`（生産の詳細設計。補充ボードと見回りは 6 章）+ `docs/app/sets/logic-training-1.html`（セット別設計書） |
 | ランキングストック（`pref-ranking-1`）を執筆・レビュー・投入する | `content/ranking-stock/pref-ranking-1/WRITING-NOTES.md`（実務の勘所）+ `docs/production/pref-ranking-1.html`（生産の詳細設計。手順の正） |
 | ウミガメのストック（`umigame-soup-1`）を補充する（作問・投入・ビルド・配置） | スキル `/umigame-stock-replenish`（運用の正。作問は `/umigame-problem-writer`）+ `docs/app/sets/umigame-soup-1.html` セクション 4（素材仕様。判定用の項目の基準はコメント返信の分冊 2 章）+ `docs/production/umigame-soup-1.html`（生産の詳細設計。補充ペース・事前ビルド）+ `docs/plans/umigame-soup-1.html`（セット計画書） |
 | 開発の次ステップを確認する（開発レーン） | `docs/plans/development-plan.html` |

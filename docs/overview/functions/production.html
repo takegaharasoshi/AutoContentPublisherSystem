@@ -13,7 +13,7 @@
 <h1>生産ライン（共通）</h1>
 <div class="page-meta">
   <span class="badge badge-fixed">現行版</span>
-  <span>最終更新: 2026-10-18（Phase 30-3c で新設）</span>
+  <span>最終更新: 2026-11-29（Phase 35-1: logic-training-1 の補充ボードと毎日の見回りを、きっかけ・関所・スキルの表に反映）。前回: 2026-10-18（Phase 30-3c で新設）</span>
   <span>1 段上: <a href="../system-overview.html#production">基本設計（全体）2 章 生産面</a></span>
 </div>
 
@@ -40,8 +40,8 @@ flowchart TB
 <table>
   <thead><tr><th>項目</th><th>要点</th></tr></thead>
   <tbody>
-    <tr><td>目的</td><td>配信面の在庫が尽きないよう、レビュー済みの動画を週単位で補充する</td></tr>
-    <tr><td>きっかけ</td><td>人がスキルを起動する（週次補充。在庫の水位が目安を下回ったら）</td></tr>
+    <tr><td>目的</td><td>配信面の在庫が尽きないよう、レビュー済みの動画を補充し続ける（週単位。logic-training-1 は毎日）</td></tr>
+    <tr><td>きっかけ</td><td>人がスキルを起動する（週次補充。在庫の水位が目安を下回ったら）。logic-training-1 だけは、毎日の見回り（スケジュールタスク）と、人がスマホから中継役のセッションへ送る合図で進む（<a href="production-logic-training-1.html">logic-training-1 の生産</a>）</td></tr>
     <tr><td>入力</td><td>ネタ（Web・官公庁統計・ランダムな語など。セットによる）、既存の在庫と過去の問題</td></tr>
     <tr><td>出力</td><td>S3 のビルド済み動画、在庫テーブルの行（ローカル DB と Aurora の両方）、作業の記録</td></tr>
     <tr><td>主な判断</td><td>投稿前に全数を人が見る <a class="decision-ref" href="#d-01">→ 理由 D-01</a> / 工程の細部はスキルの手順書を正にする <a class="decision-ref" href="#d-02">→ 理由 D-02</a></td></tr>
@@ -72,15 +72,15 @@ flowchart TB
 <table>
   <thead><tr><th>関所</th><th>見るもの</th><th>判断</th><th>logic-training-1</th><th>pref-ranking-1</th><th>umigame-soup-1</th></tr></thead>
   <tbody>
-    <tr><td>候補の選別</td><td>1 候補 3 行の一覧</td><td>OK / NG / 保留（理由は任意）</td><td>あり</td><td>なし</td><td>あり</td></tr>
-    <tr><td>素材のレビュー</td><td>完成稿・素材シート</td><td>承認 / 差し戻し</td><td>あり（1 問ずつ）</td><td>あり（全件を一覧で）</td><td>あり（まとめて）</td></tr>
+    <tr><td>候補の選別</td><td>1 候補 3 行の一覧（logic-training-1 は補充ボードのカード）</td><td>OK / NG / 保留（理由は任意）</td><td>あり（補充ボード）</td><td>なし</td><td>あり</td></tr>
+    <tr><td>素材のレビュー</td><td>完成稿・素材シート</td><td>承認 / 差し戻し</td><td>なし（清書は動画と一緒に見る）</td><td>あり（全件を一覧で）</td><td>あり（まとめて）</td></tr>
     <tr><td>試行用コメントのレビュー</td><td>判定の試行に使うコメントと期待する判定（プローブページ）</td><td>追加・削除・期待の修正</td><td>なし</td><td>なし</td><td>あり</td></tr>
     <tr><td>判定の試行の確認</td><td>本番と同じ判定に通した結果（必要なら人が自分でコメントを試す）</td><td>GO / 素材に戻す</td><td>なし</td><td>なし</td><td>あり</td></tr>
-    <tr><td>動画の全数レビュー</td><td>動画のレビューシート（入口はインデックス <code>work/review.html</code>。過去分もバッチごとに見られる）</td><td>承認した分を <code>approved.txt</code> に書く</td><td>あり</td><td>あり</td><td>あり</td></tr>
+    <tr><td>動画の全数レビュー</td><td>動画のレビューシート（入口はインデックス <code>work/review.html</code>。過去分もバッチごとに見られる）。logic-training-1 は補充ボードの動画のカード（動画と清書の全項目）</td><td>承認した分を <code>approved.txt</code> に書く（logic-training-1 はボードの OK を承認の記録へ書き写す）</td><td>あり（補充ボード）</td><td>あり</td><td>あり</td></tr>
   </tbody>
 </table>
 </div>
-<p>DB や S3 を書き換える工程（投入・配置）は auto mode で走らせず、許可のプロンプトを最後の関所として使う。</p>
+<p>DB や S3 を書き換える工程（投入・配置）は auto mode で走らせず、許可のプロンプトを最後の関所として使う。logic-training-1 の見回りは無人で進むため、許可のプロンプトではなく、補充ボードの動画の OK を配置の承認にする <a class="decision-ref" href="#d-04">→ 理由 D-04</a>。logic-training-1 の表の欄は見回りの形で、ボードが使えないときの手作業の手順では関所が 3 つ（候補の選別・完成稿のレビュー・動画の全数レビュー）になる（<a href="production-logic-training-1.html#review-fallback">logic-training-1 の生産 3.3</a>）。</p>
 
 <h2 id="contract">3. 受け渡しの契約</h2>
 <p class="lead">生産ラインの出口は配信面への受け渡しで、置き場所と書き方が決まっている。全体の契約は<a href="../system-overview.html#contract">基本設計（全体）4 章</a>にあり、ここでは生産ラインの側から見た「どう入れるか」を書く。</p>
@@ -102,7 +102,7 @@ flowchart TB
 <table>
   <thead><tr><th>スキル</th><th>役割</th><th>セット</th><th>起動できる場所</th><th>できるもの</th></tr></thead>
   <tbody>
-    <tr><td><a href="../../../.agents/skills/quiz-stock-replenish/SKILL.md">quiz-stock-replenish</a></td><td>補充（候補 → 選別 → 執筆 → 検証 → レビュー → 投入 → ビルド → 配置）</td><td>logic-training-1</td><td>Claude Code・Codex</td><td>在庫の行・動画</td></tr>
+    <tr><td><a href="../../../.agents/skills/quiz-stock-replenish/SKILL.md">quiz-stock-replenish</a></td><td>補充（毎日の見回り: 判定の取り込み → 清書 → 検証 → 投入 → ビルド → 動画をボードへ → 配置 → 候補の追加。ボードが使えないときは手作業の手順）</td><td>logic-training-1</td><td>Claude Code（見回りと手作業の手順）・Codex（手作業の手順だけ）</td><td>在庫の行・動画</td></tr>
     <tr><td><a href="../../../.agents/skills/quiz-review-learn/SKILL.md">quiz-review-learn</a></td><td>NG・保留の候補を後日振り返り、合意した共通ルールを補充スキルの作問基準へ反映</td><td>logic-training-1</td><td>Claude Code</td><td>振り返りの記録・作問基準の更新</td></tr>
     <tr><td><a href="../../../.agents/skills/ranking-stock-replenish/SKILL.md">ranking-stock-replenish</a></td><td>補充（ネタ選定 → データ検証 → 執筆 → 検証 → レビュー → 投入 → ビルド → 配置）</td><td>pref-ranking-1</td><td>Claude Code</td><td>在庫の行・動画</td></tr>
     <tr><td><a href="../../../.agents/skills/umigame-stock-replenish/SKILL.md">umigame-stock-replenish</a></td><td>補充の運用（候補 → 選別 → 素材 → 判定の試行 → ビルド → 一括アップロード）</td><td>umigame-soup-1</td><td>Claude Code</td><td>在庫の行・動画</td></tr>
@@ -150,7 +150,15 @@ flowchart TB
 <dl>
   <dt>決めたこと</dt><dd>候補を目標の 2 倍出し、人は OK / NG / 保留だけを返す。理由の整理は後日の振り返りへ分ける</dd>
   <dt>理由</dt><dd>補充中の判断から理由の言語化を外して速く選べるようにし、振り返りの成果でスキルを育てるため</dd>
-  <dt>日付・出典</dt><dd>2026-09-22（logic-training-1 の改修 R-3）。umigame-soup-1 も同じ形を使う</dd>
+  <dt>日付・出典</dt><dd>2026-09-22（logic-training-1 の改修 R-3）。umigame-soup-1 も同じ形を使う。logic-training-1 の見回りは目標数からの倍率を使わず、判定待ちの数を見て候補を足す（<a href="../../production/logic-training-1.html#d-14">生産の詳細設計 logic-training-1 D-14</a>）</dd>
+</dl>
+</article>
+<article id="d-04">
+<h3>D-04 logic-training-1 は補充ボードの動画の OK を配置の承認にする</h3>
+<dl>
+  <dt>決めたこと</dt><dd>logic-training-1 の見回りでは、配置の承認を許可のプロンプトではなく補充ボードの動画の OK で受け、押した人と時刻を承認の記録に残す</dd>
+  <dt>理由</dt><dd>無人のセッションは許可の確認に答えられないため。理由の全文は<a href="../../production/logic-training-1.html#d-12">生産の詳細設計 logic-training-1 D-12</a></dd>
+  <dt>日付・出典</dt><dd>2026-11-29（logic-training-1 の改修 R-4・Phase 35-1 で本ページへ反映）</dd>
 </dl>
 </article>
 </section>

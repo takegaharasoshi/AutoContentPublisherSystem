@@ -13,7 +13,7 @@
 <h1>基本設計（システムの全体像）</h1>
 <div class="page-meta">
   <span class="badge badge-fixed">現行版</span>
-  <span>最終更新: 2026-10-24（31-2: 配信面に ⑤ 脳みそコーチの正解返信を足して 5 系統にした）。前回: 2026-10-19（30-9b: 課題 I-042 の ①②④ を直した〔1 章にコメント返信のステージング面と D-08、図 5 に記録の保持期限、2 章・6.3 のスキルの表に起動できる場所〕）。前回: 2026-10-18（30-3c で 2 章の「さらに詳しく」を生産の機能別の基本設計へ向けた。30-3b で 3 章の「さらに詳しく」を機能別の基本設計へ向けた。Phase 30-3 で旧「システム概要」を基本設計として作り直し、生産面と配信面の 2 面で描いた）</span>
+  <span>最終更新: 2026-11-29（35-1: 生産面に logic-training-1 の補充ボードと毎日の見回りを反映し、D-09 を足した）。前回: 2026-10-24（31-2: 配信面に ⑤ 脳みそコーチの正解返信を足して 5 系統にした）。前回: 2026-10-19（30-9b: 課題 I-042 の ①②④ を直した〔1 章にコメント返信のステージング面と D-08、図 5 に記録の保持期限、2 章・6.3 のスキルの表に起動できる場所〕）。前回: 2026-10-18（30-3c で 2 章の「さらに詳しく」を生産の機能別の基本設計へ向けた。30-3b で 3 章の「さらに詳しく」を機能別の基本設計へ向けた。Phase 30-3 で旧「システム概要」を基本設計として作り直し、生産面と配信面の 2 面で描いた）</span>
   <span>設計書の 3 段の構成（基本設計 → 層の概要 → 詳細設計）は<a href="../index.html#levels">設計書体系ガイド 2.1</a></span>
 </div>
 
@@ -75,7 +75,7 @@ flowchart TB
 <table>
   <thead><tr><th>面</th><th>どこで動くか</th><th>誰が動かすか</th><th>周期</th><th>成果物</th></tr></thead>
   <tbody>
-    <tr><td>生産面</td><td>ローカル PC（WSL2 + Docker）</td><td>人 + スキル（週次補充・作問）</td><td>セットごとに週 1 回の補充が目安（在庫水位はセット別設計書）</td><td>S3 の事前ビルド動画・在庫テーブルの行・BGM</td></tr>
+    <tr><td>生産面</td><td>ローカル PC（WSL2 + Docker）</td><td>人 + スキル（補充・作問）</td><td>セットごとに週 1 回の補充が目安（在庫水位はセット別設計書）。logic-training-1 は毎日の見回りで進む（<a href="#production">2 章</a>）</td><td>S3 の事前ビルド動画・在庫テーブルの行・BGM</td></tr>
     <tr><td>配信面</td><td>AWS（ap-northeast-1・本番 1 環境。コメント自動返信だけ、同じコードのステージング面 <code>CommentReplyStagingStack</code> を持つ <a class="decision-ref" href="#d-08">→ 理由 D-08</a>）</td><td>EventBridge Scheduler・Instagram の Webhook</td><td>毎日の定時（セクション 3）</td><td>Instagram の投稿・返信、DB の投稿結果・インサイト</td></tr>
   </tbody>
 </table>
@@ -89,7 +89,7 @@ flowchart TB
 
 <h2 id="production">2. 生産面</h2>
 <p class="lead">この章は、<a href="#faces">1 章</a>の生産面を「どんな工程を、どこで人が止めながら進むか」の単位まで詳しくしたもの。生産面は、Claude Code や Codex のスキル（作業手順書）に沿って、素材の企画から動画の配置までを進める。途中に人が中身を確かめて止める「関所」を置き（数と中身はセットにより 2〜5 か所）、OK になったものだけが次の工程へ進む。</p>
-<p class="lead">図 2 は工程の流れの代表（logic-training-1 の形）を表す。四角が工程、ひし形が関所（人の判断）で、上から順に、候補づくり → 選別 → 完成稿 → 検証 → レビュー → 画像と動画のビルド → 全数レビュー → 配置と進む。セットにより、候補の選別がない（pref-ranking-1）・判定の試行が入り投入が最後になる（umigame-soup-1）などの違いがある。</p>
+<p class="lead">図 2 は、人がスキルを起動して進める週次補充の工程の流れの代表を表す。四角が工程、ひし形が関所（人の判断）で、上から順に、候補づくり → 選別 → 完成稿 → 検証 → レビュー → 画像と動画のビルド → 全数レビュー → 配置と進む。セットにより、候補の選別がない（pref-ranking-1）・判定の試行が入り投入が最後になる（umigame-soup-1）などの違いがある。logic-training-1 は、人の判断をスマホの補充ボードで受け、毎日の見回りのセッションが工程を進める（関所は候補の判定と動画の OK の 2 つ。図 2 の形はボードが使えないときの手順として残る）<a class="decision-ref" href="#d-09">→ 理由 D-09</a>。</p>
 <figure class="diagram">
 <pre class="mermaid">
 flowchart TB
@@ -112,13 +112,13 @@ flowchart TB
 <table>
   <thead><tr><th>セット</th><th>補充スキル</th><th>起動できる場所</th><th>素材のソース</th><th>動画ビルド</th><th>ナレーション</th></tr></thead>
   <tbody>
-    <tr><td>logic-training-1（なぞなぞ・とんち）</td><td><a href="../../.agents/skills/quiz-stock-replenish/SKILL.md">quiz-stock-replenish</a>（振り返りは <a href="../../.agents/skills/quiz-review-learn/SKILL.md">quiz-review-learn</a>）</td><td>補充は Claude Code・Codex の両方。振り返りは Claude Code だけ</td><td><code>content/quiz-stock/logic-training-1/&lt;バッチ&gt;/stock_items.py</code></td><td><code>content/video-build/logic-training-1/</code></td><td>なし（BGM・効果音のみ）</td></tr>
+    <tr><td>logic-training-1（なぞなぞ・とんち）</td><td><a href="../../.agents/skills/quiz-stock-replenish/SKILL.md">quiz-stock-replenish</a>（振り返りは <a href="../../.agents/skills/quiz-review-learn/SKILL.md">quiz-review-learn</a>）</td><td>見回りは Claude Code だけ。ボードが使えないときの手作業の手順は Claude Code・Codex の両方。振り返りは Claude Code だけ</td><td><code>content/quiz-stock/logic-training-1/&lt;バッチ&gt;/stock_items.py</code></td><td><code>content/video-build/logic-training-1/</code></td><td>なし（BGM・効果音のみ）</td></tr>
     <tr><td>pref-ranking-1（都道府県ランキング）</td><td><a href="../../.agents/skills/ranking-stock-replenish/SKILL.md">ranking-stock-replenish</a></td><td>Claude Code だけ</td><td><code>content/ranking-stock/pref-ranking-1/&lt;バッチ&gt;/stock_items.py</code>（一次データは政府統計をパース）</td><td><code>content/video-build/pref-ranking-1/</code></td><td>VOICEVOX Engine</td></tr>
     <tr><td>umigame-soup-1（ウミガメのスープ）</td><td><a href="../../.agents/skills/umigame-stock-replenish/SKILL.md">umigame-stock-replenish</a>（作問は <a href="../../.agents/skills/umigame-problem-writer/SKILL.md">umigame-problem-writer</a>）</td><td>どちらも Claude Code だけ</td><td><code>content/umigame-stock/umigame-soup-1/&lt;バッチ&gt;/stock_items.py</code></td><td><code>content/video-build/umigame-soup-1/</code></td><td>Irodori-TTS（ローカル）</td></tr>
   </tbody>
 </table>
 </div>
-<p>動画ビルドの段取りは 3 セット共通: <code>export_prompts.py</code>（挿絵・背景の画像生成プロンプトの書き出し）→ 画像の生成（Codex の imagegen）→ <code>intake.py</code>（生成した画像の取り込み。画像を確かめる時期は取り込みの前後でセットにより異なる）→ <code>build.py</code>（Remotion・ffmpeg を Docker で実行）→ <code>review_sheet.py</code>（全数レビューのページ）→ <code>publish.py</code>（配置）。</p>
+<p>動画ビルドの段取りは 3 セット共通: <code>export_prompts.py</code>（挿絵・背景の画像生成プロンプトの書き出し）→ 画像の生成（Codex の imagegen）→ <code>intake.py</code>（生成した画像の取り込み。画像を確かめる時期は取り込みの前後でセットにより異なる）→ <code>build.py</code>（Remotion・ffmpeg を Docker で実行）→ <code>review_sheet.py</code>（全数レビューのページ。logic-training-1 の見回りでは補充ボードに動画を載せる）→ <code>publish.py</code>（配置）。</p>
 <div class="drilldown"><span class="drilldown-title">さらに詳しく</span><ul>
   <li>3 セットに共通する生産ラインの骨組み・人の関所・受け渡しの入れ方・スキルの一覧 → 機能別の基本設計 <a href="functions/production.html">生産ライン（共通）</a></li>
   <li>logic-training-1 の生産 → 機能別の基本設計 <a href="functions/production-logic-training-1.html">logic-training-1</a></li>
@@ -323,7 +323,7 @@ sequenceDiagram
 <table>
   <thead><tr><th>分類</th><th>スキル</th><th>役割</th><th>起動できる場所</th></tr></thead>
   <tbody>
-    <tr><td>生産ライン</td><td><code>quiz-stock-replenish</code> / <code>quiz-review-learn</code></td><td>logic-training-1 の補充 / NG・保留候補の振り返りを作問基準へ反映</td><td>補充は Claude Code・Codex / 振り返りは Claude Code</td></tr>
+    <tr><td>生産ライン</td><td><code>quiz-stock-replenish</code> / <code>quiz-review-learn</code></td><td>logic-training-1 の補充（毎日の見回り。ボードが使えないときは手作業の手順）/ NG・保留候補の振り返りを作問基準へ反映</td><td>見回りは Claude Code・手作業の手順は Claude Code と Codex / 振り返りは Claude Code</td></tr>
     <tr><td>生産ライン</td><td><code>ranking-stock-replenish</code></td><td>pref-ranking-1 の補充</td><td>Claude Code</td></tr>
     <tr><td>生産ライン</td><td><code>umigame-stock-replenish</code> / <code>umigame-problem-writer</code></td><td>umigame-soup-1 の補充（運用）/ 作問</td><td>Claude Code</td></tr>
     <tr><td>生産ラインの道具</td><td><code>remotion-*</code>（6 本）</td><td>Remotion（動画の版面）の汎用知識</td><td>Claude Code</td></tr>
@@ -432,6 +432,14 @@ sequenceDiagram
   <dt>決めたこと</dt><dd>配信面は本番 1 環境とし、フルのステージング環境（Aurora・ECS・SFN・パイプラインの 2 面化）は作らない。例外としてコメント自動返信は、同じコードからステージング面（<code>CommentReplyStagingStack</code>。テスト用の Meta アプリ・テスト用アカウントにつながる）を立てて恒久的に使う</dd>
   <dt>理由</dt><dd>日次バッチは影響半径が小さく、フルの 2 面はソロ運用の維持コストと月の予算に見合わず、Instagram との境界は複製では再現できない。コメント返信の経路は PoC で作ったテスト用の Meta アプリとテスト用アカウントをそのまま使えて Instagram の境界まで試せ、2 面分の定常費もほぼゼロ（Lambda・SQS は従量）</dd>
   <dt>日付・出典</dt><dd>2026-08-28 課題 <a href="../issues/index.html#I-027">I-027</a>（据え置き。導入の条件はトリガー列）・Phase 21-1 ⑦ / 21-6。<a href="../infra/stacks.html#comment-reply">スタック設計 3.6</a>（理由 D-12）</dd>
+</dl>
+</article>
+<article id="d-09">
+<h3>D-09 logic-training-1 の補充は補充ボードと毎日の見回りで進める</h3>
+<dl>
+  <dt>決めたこと</dt><dd>logic-training-1 では、人の判断（候補の判定・動画の OK）をスマホの補充ボードで受け、機械の工程は毎日の見回りのセッションが進める。ほかの 2 セットは、人がスキルを起動する週次補充のまま</dd>
+  <dt>理由</dt><dd>チャットで週ごとに関所を回すと待ちが長かったため。理由の全文は<a href="../production/logic-training-1.html#d-12">生産の詳細設計 logic-training-1 D-12</a></dd>
+  <dt>日付・出典</dt><dd>2026-11-29（logic-training-1 の改修 R-4・Phase 35-1 で本ページへ反映）。<a href="functions/production-logic-training-1.html">機能別の基本設計 logic-training-1 の生産</a></dd>
 </dl>
 </article>
 </section>
