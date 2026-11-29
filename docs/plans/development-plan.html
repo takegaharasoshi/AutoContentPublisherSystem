@@ -14,7 +14,7 @@
 <h1>開発計画・進捗管理（開発レーン）</h1>
 <div class="page-meta">
   <span class="badge badge-fixed">開発レーン</span>
-  <span>最終更新: 2026-11-29（<strong>確認待ち</strong>: 34-3 は OK で開発記録へ移し、33-3 は ② OK を記入〔① ③ は未確認〕。同日: <strong>計画整理</strong>: 完了した Phase 35 を完了フェーズのサマリへ畳み、ステップ一覧の原文を<a href="development-log.html#phase-35">開発記録</a>へ移した。本欄の更新履歴も畳んだ。進行中のフェーズはなし）。同日: 35-1 完了（基本設計 3 ページの logic-training-1 の補充を補充ボードと毎日の見回りの流れへ書き換えた）。それ以前の更新履歴は git の履歴と<a href="development-log.html">開発記録</a>を参照</span>
+  <span>最終更新: 2026-11-29（<strong>確認待ち</strong>: 34-3・33-3 とも OK で開発記録へ移した〔33-3 は判定の記録を集計: 返信した割合 32.2% → 44.9%〕。同日: <strong>計画整理</strong>: 完了した Phase 35 を完了フェーズのサマリへ畳み、ステップ一覧の原文を<a href="development-log.html#phase-35">開発記録</a>へ移した。本欄の更新履歴も畳んだ。進行中のフェーズはなし）。同日: 35-1 完了（基本設計 3 ページの logic-training-1 の補充を補充ボードと毎日の見回りの流れへ書き換えた）。それ以前の更新履歴は git の履歴と<a href="development-log.html">開発記録</a>を参照</span>
 </div>
 
 <div class="note">
@@ -87,7 +87,6 @@
 <tbody>
 <tr><td>2026-10-17 / <a href="development-log.html#step-28-2">28-2</a> 一過性エラーの段階別の扱い</td><td>本番で次に Instagram の一過性エラー（<code>is_transient</code>・<code>code</code> 1 / 2・コンテナ ERROR）が起きた投稿（WARNING ログ「投稿コンテナを作成からやり直す」、または <code>api_response</code> に <code>first_error</code> を持つ <code>posts</code> 行が出たとき。<code>/incident</code> の照合で拾う）</td><td>① 公開前の失敗なら作成から 1 回だけやり直し、<code>platform_container_id</code> が新しい ID になっている ② 公開の失敗なら照会が 1 回だけ行われ、<code>PUBLISHED</code> → 「PUBLISHED 確認済み」の <code>published_unconfirmed</code> / <code>FINISHED</code> → 同じコンテナで再送 になっている ③ Instagram 上で同じ回の投稿が 2 件になっていない ④ <code>api_response</code> が <code>{"final", "first_error", "container_check"}</code> の形</td><td>二重投稿（③）なら即 <code>/incident</code> で課題に起票し、再送を止める修正を開発レーンで最優先にする。① ② ④ の食い違いは課題に起票（I-024 を live へ戻すかは <code>/incident</code> で判断）</td><td></td></tr>
 <tr><td>2026-11-10 / <a href="development-log.html#step-32-1">32-1</a> DB 準備確認の起動失敗のやり直し</td><td>発生実績型: 32-1 の deploy（<strong>2026-11-14 19:20 JST</strong>）後、本番で次に <code>WaitForDbReady</code> のタスクが起動に失敗したとき（SFN の実行履歴に <code>TaskFailed</code> の後の再試行が出る。SFN 失敗アラームが鳴った場合は <code>/incident</code> の照合で拾う）</td><td>① やり直しで DB 準備確認が成功し、実行全体が SUCCEEDED で終わっている（失敗アラームが鳴っていない）② やり直しても失敗した場合は、cause から DB 準備確認で落ちたと分かる</td><td>やり直しが効いていない → I-049 を live へ戻し（解消済みの再発）、<code>/incident</code> で切り分ける</td><td>—</td></tr>
-<tr><td>2026-11-13 / <a href="development-log.html#step-33-3">33-3</a> 脳みそコーチの正解判定の緩和</td><td>日付型: 33-3 の deploy（<strong>2026-11-15 16:05 JST</strong>・CoachReplyStack と CoachReplyStagingStack）から 1 週間後 = <strong>2026-11-22</strong></td><td>① 本番の判定の記録（S3 の <code>coach-reply/logic-training-1/state/judged/</code>）で、deploy 後に判定したコメントのうち返信した割合が、deploy 前（約 330 件中 112 件）より上がっている ② deploy 後に返信したコメントを Instagram 上で見て、明らかな外れ・答えになっていないコメントへの「正解」が 0 件（ユーザーの目視）③ 視点の読み替え・省略した言い方・正解に別の語を添えた回答に返信が付いている例がある</td><td>② が 1 件でもあれば、内容を見て返信スイッチを切るかをユーザーが決め、課題として起票する（I-050 を live へ戻す）。① ③ が満たされない場合は課題として起票し、問題ごとに正解の答えを持たせる案を検討する</td><td>2026-11-29 記入。② <strong>OK</strong>（ユーザーの目視）: 外れ・答えになっていないコメントへの「正解」の返信はなかった。① 返信した割合・③ 返信が付いた例は<strong>未確認</strong>（判定の記録の集計がまだ）</td></tr>
 </tbody>
 </table></div>
 
