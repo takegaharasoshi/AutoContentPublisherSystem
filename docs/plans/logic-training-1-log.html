@@ -314,6 +314,7 @@
 
 <li id="r-4"><strong>改修 R-4: 補充のかんばん化（2026-11-28 起票）</strong><ul>
 <li><strong>R-4-1 本番のボードとリポジトリとの橋渡しツール（2026-11-29 完了）</strong>: 本番のボード <a href="https://claude.ai/artifact/XA11FMxSzM3QBej5sdMfTF">脳みそコーチ補充ボード</a>（ソース <code>content/quiz-stock/logic-training-1/board/index.html</code>。試作を引き継ぎ、呼び名と朝・夜の在庫の枠を追加）と橋渡しツール <code>board/bridge.py</code>（export / apply / register-asset / approved-txt / mark-placed / prune / inventory / report。テスト 19 件パス）を用意した。試作の判定データ（候補 m01 = OK・動画 A91 = OK）をスクラッチのコピーへ書き写し、候補の判定欄と <code>state</code>、承認の記録 1 行と候補の <code>approved</code> を確認（<code>tally.py</code> 形式チェック OK）。添付の上限は 1 GiB・5,000 ファイル（動画約 220 本分）。候補の追加の目安は 7 問 → 21 問へ変更（ユーザー指示 2026-11-29）。確認用の 5 件を載せ、スマホでの見た目の確認は 2026-11-29 にユーザーが行い問題なし。詳細は<a href="logic-training-1.html#step-R-4-1">セット計画書の作業記録</a>。</li>
+<li><strong>R-4-2 補充スキルの組み直し（2026-11-29 完了）</strong>: 補充スキル <code>quiz-stock-replenish</code> を「起動の形」で 2 通りに分けた。本線は<strong>見回り 1 回の手順</strong>（セクション A。判定の取り込み → 清書 → 機械検証 → 投入 → イラスト・ビルド → 動画をボードへ → 動画 OK の配置 → 候補の追加〔朝夜それぞれ 21 問〕→ 在庫を数える → 結果をボードに書く）、戻す道は<strong>手作業の週次補充</strong>（セクション B。従来の G1a〜G3）。承認の文言 2 か所は「ボードの動画 OK を承認とみなす」へ。週の区切りは、候補 = 月単位・完成稿のバッチ = 清書した日・<code>STATUS.md</code> は見回りでは作らない・セット記録は配置した日だけ 1 行、と決めた。見回りは Claude Code 専用、Codex 直接セッションは手作業の週次補充だけ。生産の詳細設計に 6 章と D-12〜D-14 を足した。共通設計書・<code>AGENTS.md</code> の書き換えは <a href="../issues/index.html#I-053">I-053</a>（R-4-4 の go まで据え置き）。詳細は<a href="logic-training-1.html#step-R-4-2">セット計画書の作業記録</a>。</li>
 </ul></li>
 
 <h2 id="pending-checks-done">4. 確認待ちリスト（確認済み）</h2>

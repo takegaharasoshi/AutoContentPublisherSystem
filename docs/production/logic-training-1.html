@@ -13,26 +13,26 @@
 <h1>logic-training-1 の生産の詳細（問題ストックと事前ビルド）</h1>
 <div class="page-meta">
   <span class="badge badge-fixed">現行版</span>
-  <span>最終更新: 2026-10-18（Phase 30-5 で新設。<a href="../app/operation.html">運用設計</a> 3 節の問題ストックと <a href="../app/generators/quiz-prebuilt.html">quiz-prebuilt</a> 8 節を移した）</span>
+  <span>最終更新: 2026-11-29（改修 R-4-2: 補充ボードと毎日の見回りの流れへ。6 章と D-12〜D-14 を追加）。新設: 2026-10-18（Phase 30-5 で新設。<a href="../app/operation.html">運用設計</a> 3 節の問題ストックと <a href="../app/generators/quiz-prebuilt.html">quiz-prebuilt</a> 8 節を移した）</span>
   <span>1 段上: <a href="../overview/functions/production-logic-training-1.html">機能別の基本設計 logic-training-1 の生産</a></span>
 </div>
 
 <section class="page-summary" id="summary">
 <h2>要約</h2>
-<p class="lead">このページは、<a href="../overview/functions/production-logic-training-1.html">機能別の基本設計 logic-training-1 の生産</a>の 1 段下で、問題ストック（<code>quiz_stock_items</code>）の作り方と、事前動画のビルドから配置までの詳細を書く。手順の細部（ゴールの切り方・コマンド・作問の勘所）は補充スキル <a href="../../.agents/skills/quiz-stock-replenish/SKILL.md">quiz-stock-replenish</a> が正で、ここには資材の置き場・工程ごとの入出力・守る規定・在庫の数え方を書く。</p>
-<p class="lead">図 1 は、資材がどのファイル・ツールを通って S3 と DB に届くかを表す。ひし形は人の関所。</p>
+<p class="lead">このページは、<a href="../overview/functions/production-logic-training-1.html">機能別の基本設計 logic-training-1 の生産</a>の 1 段下で、問題ストック（<code>quiz_stock_items</code>）の作り方と、事前動画のビルドから配置までの詳細を書く。手順の細部（見回り 1 回の手順・ゴールの切り方・コマンド・作問の勘所）は補充スキル <a href="../../.agents/skills/quiz-stock-replenish/SKILL.md">quiz-stock-replenish</a> が正で、ここには資材の置き場・工程ごとの入出力・守る規定・在庫の数え方を書く。</p>
+<p class="lead">図 1 は、資材がどのファイル・ツールを通って S3 と DB に届くかを表す（改修 R-4 の補充ボードで回す形）。ひし形は人の関所で、どちらもスマホの補充ボードで付ける。ボードが使えないときの手作業の週次補充では、関所がチャットになり、投入の前に完成稿の 1 問ずつのレビューが入る（2.5）。</p>
 <figure class="diagram">
 <pre class="mermaid">
 flowchart TB
-    C["候補&lt;br&gt;candidates/&lt;バッチ&gt;/m01.md …"] --> H1{"候補の選別"}
-    H1 -->|OK| S["完成稿&lt;br&gt;&lt;バッチ&gt;/stock_items.py"]
+    C["候補&lt;br&gt;candidates/&lt;YYYY-MM&gt;/m01.md …"] --> H1{"候補の選別（ボード）&lt;br&gt;OK / NG / 保留"}
+    H1 -->|OK| S["完成稿&lt;br&gt;&lt;YYYY-MM-DD&gt;/stock_items.py"]
     S --> V["validate.py・verify_logic.py&lt;br&gt;→ generate.py"]
-    V --> H2{"完成稿のレビュー&lt;br&gt;1 問ずつ"}
-    H2 -->|承認| I["insert_quiz_stock.sql&lt;br&gt;→ ローカル MySQL・Aurora"]
+    V --> I["insert_quiz_stock.sql&lt;br&gt;→ ローカル MySQL・Aurora"]
     I --> P["export_prompts.py → imagegen&lt;br&gt;→ intake.py（3:2 に整える）"]
     P --> B["build.py&lt;br&gt;Remotion（Docker）+ ffmpeg の音"]
-    B --> H3{"動画の全数レビュー&lt;br&gt;review_sheet.py"}
-    H3 -->|承認| U["publish.py&lt;br&gt;S3・ローカル MySQL → Aurora に SQL"]
+    B --> H3{"動画のレビュー（ボード）&lt;br&gt;OK / 作り直し"}
+    H3 -->|作り直し| P
+    H3 -->|"OK = 承認の記録"| U["publish.py&lt;br&gt;S3・ローカル MySQL → Aurora に SQL"]
 </pre>
 <figcaption>図 1 資材の流れ（ファイルとツール）</figcaption>
 </figure>
@@ -44,7 +44,8 @@ flowchart TB
     <tr><td>資材の置き場</td><td>問題は <code>content/quiz-stock/logic-training-1/</code>、ビルドツールは <code>content/video-build/logic-training-1/</code>（どちらも git 管理）</td></tr>
     <tr><td>動画</td><td>16 秒・3 カット・ナレーションなし。Remotion で映像を描き、ffmpeg で BGM と効果音を載せる <a class="decision-ref" href="#d-06">→ 理由 D-06</a></td></tr>
     <tr><td>出題の条件</td><td>投入に加え、動画のビルド・レビュー・配置まで済んだ行（<code>video_s3_key IS NOT NULL</code>）だけが出題の候補になる</td></tr>
-    <tr><td>在庫の数え方</td><td>「型 × 難度」ごとの未使用かつビルド済み。7 問（1 週間分）を下回った組を補充する</td></tr>
+    <tr><td>人の判断の場所</td><td>スマホの補充ボード（候補の OK / NG / 保留・動画の OK / 作り直し）。動画の OK を配置の承認とみなす。機械の工程は毎日の見回りのセッションが進める（6 章） <a class="decision-ref" href="#d-12">→ 理由 D-12</a></td></tr>
+    <tr><td>在庫の数え方</td><td>朝・夜それぞれの未使用かつビルド済み（= 何日分）。見回りのたびにボードへ出し、7 問（1 週間分）を切ると印を出す。候補は判定待ちが朝・夜それぞれ 21 問を切ったら足し、在庫が十分でも作り続ける <a class="decision-ref" href="#d-14">→ 理由 D-14</a></td></tr>
     <tr><td>両環境の一致</td><td>投入も配置もローカル MySQL と Aurora の両方へ同じ値で反映し、識別には環境ごとの <code>id</code> を使わない <a class="decision-ref" href="#d-08">→ 理由 D-08</a></td></tr>
   </tbody>
 </table>
@@ -58,8 +59,9 @@ flowchart TB
   <caption>表 1 資材の置き場</caption>
   <thead><tr><th>置き場</th><th>中身</th><th>コミットの扱い</th></tr></thead>
   <tbody>
-    <tr><td><code>content/quiz-stock/logic-training-1/&lt;バッチ名&gt;/</code></td><td>1 バッチで完結する一式: 単一ソース <code>stock_items.py</code>・機械検証 <code>validate.py</code> / <code>verify_logic.py</code>・生成 <code>generate.py</code>・リサーチの証跡 <code>research*.md</code>（<code>source_note</code> が指す出典の台帳）・投入した <code>insert_quiz_stock.sql</code>・再開地点の <code>STATUS.md</code>。補充では最新バッチの一式を新しいバッチ名（<code>2026-08-w3</code> など）へコピーして使う。参照実装は 16-2 の <code>2026-08-initial/</code></td><td>投入が済んだらディレクトリごとコミットする。<code>review.md</code> は <code>generate.py</code> の派生物で、<code>content/**/review.md</code> として gitignore 済み</td></tr>
-    <tr><td><code>content/quiz-stock/logic-training-1/candidates/</code></td><td>候補（1 候補 1 ファイル）・集計 <code>tally.py</code>・雛形・検証例・振り返りの記録 <code>reviews/</code>。形式・状態・集計規則の正は <a href="../../content/quiz-stock/logic-training-1/candidates/README.md">candidates/README.md</a></td><td>コミットする。<code>INDEX.md</code> は <code>tally.py</code> の生成物で、手で直さない</td></tr>
+    <tr><td><code>content/quiz-stock/logic-training-1/&lt;バッチ名&gt;/</code></td><td>完成稿の 1 バッチで完結する一式（バッチ名は、見回りでは清書した日の <code>2026-12-01</code> など、手作業の週次補充では週の <code>2026-12-w1</code> など）: 単一ソース <code>stock_items.py</code>・機械検証 <code>validate.py</code> / <code>verify_logic.py</code>・生成 <code>generate.py</code>・リサーチの証跡 <code>research*.md</code>（<code>source_note</code> が指す出典の台帳）・投入した <code>insert_quiz_stock.sql</code>・再開地点の <code>STATUS.md</code>（手作業の週次補充だけ。見回りはリポジトリの状態を毎回読み直すので書かない）。補充では最新バッチの一式を新しいバッチ名（<code>2026-08-w3</code> など）へコピーして使う。参照実装は 16-2 の <code>2026-08-initial/</code></td><td>投入が済んだらディレクトリごとコミットする。<code>review.md</code> は <code>generate.py</code> の派生物で、<code>content/**/review.md</code> として gitignore 済み</td></tr>
+    <tr><td><code>content/quiz-stock/logic-training-1/candidates/</code></td><td>候補（1 候補 1 ファイル。見回りが足す候補は月単位のディレクトリ <code>&lt;YYYY-MM&gt;/</code>、手作業の週次補充は週単位）・集計 <code>tally.py</code>・雛形・検証例・振り返りの記録 <code>reviews/</code>。形式・状態・集計規則の正は <a href="../../content/quiz-stock/logic-training-1/candidates/README.md">candidates/README.md</a></td><td>コミットする。<code>INDEX.md</code> は <code>tally.py</code> の生成物で、手で直さない</td></tr>
+    <tr><td><code>content/quiz-stock/logic-training-1/board/</code></td><td>補充ボードのページのソース <code>index.html</code>・橋渡しツール <code>bridge.py</code>・承認の記録 <code>approvals.jsonl</code>・添付の記録 <code>assets.json</code>。データの形と使い方の正は <a href="../../content/quiz-stock/logic-training-1/board/README.md">board/README.md</a></td><td>コミットする（承認の記録は手で直さない）。ボードのダンプなどの作業ファイルは見回りのセッションのスクラッチに置き、リポジトリに入れない</td></tr>
     <tr><td><code>content/video-build/logic-training-1/</code></td><td>ビルドツール（<code>export_prompts.py</code>・<code>intake.py</code>・<code>build.py</code>・<code>review_sheet.py</code>・<code>publish.py</code>）と Remotion のコンポジション（<code>remotion/</code>）。実行コマンドの正は <a href="../../content/video-build/logic-training-1/README.md">同ディレクトリの README.md</a></td><td>ツール・プロンプト・ビルド台帳の変更は、ビルドが済んだときにコミットする。生成物（イラスト・MP4・レビューシート）は <code>work/</code> に置いて gitignore する（S3 と DB が正）</td></tr>
     <tr><td><code>plans/</code></td><td>使い捨ての作業場。ストック資材は置かない</td><td>—</td></tr>
   </tbody>
@@ -67,7 +69,7 @@ flowchart TB
 </div>
 
 <h2 id="stock">2. 問題ストックの作り方</h2>
-<p class="lead">この章は、図 1 の上半分（候補から投入まで）を詳しくしたもの。手順の順番と各工程のコマンドは <a href="../../.agents/skills/quiz-stock-replenish/SKILL.md">SKILL.md</a> のセクション 0〜6 が正で、ここには工程ごとの規定を書く。</p>
+<p class="lead">この章は、図 1 の上半分（候補から投入まで）を詳しくしたもの。手順の順番と各工程のコマンドは <a href="../../.agents/skills/quiz-stock-replenish/SKILL.md">SKILL.md</a> のセクション A（見回り）・B（手作業の週次補充）と 0〜6 が正で、ここには工程ごとの規定を書く。</p>
 
 <h3 id="copyright">2.1 著作権の規定</h3>
 <p>出回っている問題のアイデアと解き方の構造は題材にしてよいが、問題文の文面は写さない <a class="decision-ref" href="#d-02">→ 理由 D-02</a>。</p>
@@ -85,10 +87,11 @@ flowchart TB
 </ul>
 
 <h3 id="candidates">2.3 候補と選別</h3>
-<p>完成稿を書く前に、問題文・答え・必要な図の内容・出典メモだけの「候補」を、朝と夜それぞれ目標の 4 倍用意し、人が OK / NG / 保留だけを返す <a class="decision-ref" href="#d-09">→ 理由 D-09</a>。</p>
+<p>完成稿を書く前に、問題文・答え・必要な図の内容・出典メモだけの「候補」を用意し、人が OK / NG / 保留だけを返す <a class="decision-ref" href="#d-09">→ 理由 D-09</a>。</p>
 <ul>
-  <li><strong>集計</strong>: 不足 = 目標 − OK、追加 = 不足 × 2。朝と夜の両方で不足が 0 になるまで完成稿へ進まない。余った OK は候補のまま次のバッチへ持ち越す</li>
-  <li><strong>候補 OK は投入の承認ではない</strong>: 「仕上げてよい」の意味で、投入の承認は完成稿の 1 問ずつのレビュー（2.5）で行う。完成稿で NG になった問題は候補へ差し戻す（<code>final_ng</code>）</li>
+  <li><strong>見回り（ボード）</strong>: 判定待ちの候補が朝・夜それぞれ 21 問を切ったら 21 問まで足し、人はボードで判定する。OK になった候補はその見回りで全部清書する（目標数・倍率はない）。候補には答えを含まない呼び名（16 字以内）を付ける</li>
+  <li><strong>手作業の週次補充</strong>: 朝と夜それぞれ目標の 4 倍を用意し、不足 = 目標 − OK、追加 = 不足 × 4。朝と夜の両方で不足が 0 になるまで完成稿へ進まない。余った OK は候補のまま次のバッチへ持ち越す</li>
+  <li><strong>候補 OK は投入の承認ではない</strong>: 「仕上げてよい」の意味。見回りでは配置の承認を動画の OK で受け（6.3）、手作業の週次補充では投入の承認を完成稿の 1 問ずつのレビュー（2.5）で受ける。完成稿で NG になった問題は候補へ差し戻す（<code>final_ng</code>）</li>
   <li><strong>NG と保留は消さない</strong>: 理由は任意で、後日の振り返り（<a href="../../.agents/skills/quiz-review-learn/SKILL.md">quiz-review-learn</a>）で言葉にし、合意した共通ルールだけを補充スキルの作問基準へ足す</li>
   <li>状態（8 種）・必須項目・集計の検査は <a href="../../content/quiz-stock/logic-training-1/candidates/README.md">candidates/README.md</a> と <code>tally.py</code> が正</li>
 </ul>
@@ -102,7 +105,7 @@ flowchart TB
 </ul>
 
 <h3 id="review">2.5 完成稿のレビュー</h3>
-<p>投入の前に、ユーザーが 1 問ずつレビューする。観点は次の 4 つ。</p>
+<p>観点は次の 4 つ。見回りではボードの動画のカード（清書の全項目 + 動画）でまとめて見て、OK か作り直しを付ける。手作業の週次補充では、投入の前にユーザーがチャットで 1 問ずつレビューする。</p>
 <ol>
   <li><strong>誤答チェック</strong>（答え・解説が正しいか）。実行時に答えを検証する仕組みはなく、ここが誤答を防ぐ唯一の関所</li>
   <li>表現の独自性（書き直しが十分か。2.1 の規定）</li>
@@ -112,7 +115,8 @@ flowchart TB
 
 <h3 id="insert">2.6 投入</h3>
 <ul>
-  <li>レビュー済みの問題を、<code>generate.py</code> が出す <code>insert_quiz_stock.sql</code> でローカル MySQL と Aurora の両方へ入れる（<a href="../app/operation.html#set-add">運用設計 2.1 手順 2</a> の (6) の INSERT の形）。<code>quiz_type</code> / <code>difficulty</code> は <code>parameters.slots</code> の値と一致させ、<code>source_note</code> は必須</li>
+  <li>見回りでは機械検証が通った清書分を、動画の OK を待たずに投入する（投入しただけの行は出題されない） <a class="decision-ref" href="#d-13">→ 理由 D-13</a>。手作業の週次補充ではレビュー済みの問題を投入する</li>
+  <li>投入には <code>generate.py</code> が出す <code>insert_quiz_stock.sql</code> でローカル MySQL と Aurora の両方へ入れる（<a href="../app/operation.html#set-add">運用設計 2.1 手順 2</a> の (6) の INSERT の形）。<code>quiz_type</code> / <code>difficulty</code> は <code>parameters.slots</code> の値と一致させ、<code>source_note</code> は必須</li>
   <li><code>content_key</code>（<code>{slot_code}-{3 桁連番}</code>。V007）は、SQL がスロット内の既存の最大連番 + 1 を適用時に解決し、両環境に同じ値で入る。手で採番しない。<code>content_key</code> は NOT NULL なので、採番が漏れると投入時に必ずエラーになる</li>
 </ul>
 <div class="drilldown"><span class="drilldown-title">さらに詳しく</span><ul>
@@ -131,7 +135,7 @@ flowchart TB
     <tr><td>1. 対象の抽出</td><td><code>build.py --list</code></td><td><code>video_s3_key IS NULL</code> の有効なストック行を挙げる（初回の 16-3d は 42 問全部、以後は補充分）</td></tr>
     <tr><td>2. イラストの生成</td><td><code>export_prompts.py</code> → imagegen → <code>intake.py</code></td><td>行の <code>illustration_scene</code> からプロンプトを作り、imagegen で生成し、3:2・1536x1024 に整える（3.1）</td></tr>
     <tr><td>3. レンダリングと音</td><td><code>build.py</code></td><td>Remotion で映像を描き、ffmpeg で BGM と効果音を載せる（3.2〜3.4）</td></tr>
-    <tr><td>4. 全数レビュー</td><td><code>review_sheet.py</code></td><td>動画・イラスト・スチル 5 枚の一覧を作り、ユーザーが全数を見る（3.5）</td></tr>
+    <tr><td>4. 全数レビュー</td><td><code>review_sheet.py</code></td><td>動画・イラスト・スチル 5 枚の一覧を作る（完成版の一覧）。見回りでは人は補充ボードで見る（3.5）</td></tr>
     <tr><td>5. 配置</td><td><code>publish.py</code></td><td>承認した動画を S3 へ上げ、ローカル MySQL と Aurora に反映する（3.6）</td></tr>
   </tbody>
 </table>
@@ -170,6 +174,7 @@ flowchart TB
 
 <h3 id="build-review">3.5 全数レビュー</h3>
 <ul>
+  <li>見回りでは、人のレビューは補充ボードの動画のカードで行い、レビューシートは完成版の動画をあとから見返す一覧として続ける（シートは清書した日のバッチ名）。手作業の週次補充では、レビューシートで全数を見る</li>
   <li><code>review_sheet.py</code> は、ビルドのたびに <code>work/build_manifest.json</code> を累積の台帳 <code>work/review_archive.json</code> に足し、インデックス <code>work/review.html</code>（全バッチの一覧）とバッチごとのシート <code>work/review/&lt;バッチ名&gt;.html</code> を書く。バッチは <code>stock_items.py</code> の問題文との一致で決める。シートは動画・イラスト・完成 MP4 から抜いたスチル 5 枚（先頭 0f・各カット・末尾 479f）を一覧にする。先頭と末尾を隣に並べ、ループの継ぎ目を全数で目で見る。<code>--slot</code> で対象スロットを絞り、<code>--per-page</code>（既定 14）でページを分ける（スマホで見るため）</li>
   <li>観点: ①イラストの品質（指定していない文字・数字・記号が混じっていないか / フラットイラストの画風か / 情景が問題と合っているか）②版面（文字の欠け・重なり・吹き出しとヒントの整合）③音（BGM・効果音のタイミングと音量）</li>
   <li>NG はイラストの作り直し（imagegen の再試行）か、<code>illustration_scene</code> の書き直し（DB の更新）→ 再ビルドで直し、直るまで S3 へ置かない</li>
@@ -177,7 +182,7 @@ flowchart TB
 
 <h3 id="publish">3.6 配置</h3>
 <ul>
-  <li>承認した ID を <code>work/approved.txt</code> に書き、<code>publish.py</code> が動画を <code>assets/{set_code}/prebuilt/{content_key}.mp4</code> へ上げる。イラストの原画 <code>{content_key}_illustration.png</code> も再ビルド用に一緒に置く（DB には記録しない）</li>
+  <li>承認した ID を <code>work/approved.txt</code> に書き（見回りでは承認の記録 <code>approvals.jsonl</code> から <code>bridge.py approved-txt</code> が書く）、<code>publish.py</code> が動画を <code>assets/{set_code}/prebuilt/{content_key}.mp4</code> へ上げる。イラストの原画 <code>{content_key}_illustration.png</code> も再ビルド用に一緒に置く（DB には記録しない）</li>
   <li><code>quiz_stock_items</code> の <code>video_s3_key</code> / <code>video_audio_asset_id</code> / <code>video_built_at</code>（V006）の 3 列を同時に更新する。<code>publish.py</code> はローカル MySQL を更新し、Aurora 用の <code>work/update_prebuilt.sql</code> を残す。運用者がこれを Data API で Aurora に適用し、更新行数が承認件数と一致することを確かめる</li>
   <li>Aurora の SQL も S3 のファイル名も環境ごとの <code>id</code> を使わず、<code>set_code</code> + <code>question_text</code>（BGM は <code>s3_key</code>）と <code>content_key</code> で解決する（<a href="../app/data-model.html#detail-quiz-stock-items">データモデル設計 4.10</a>）。<code>work/</code> の中間生成物だけがローカルの id をファイル名に使う</li>
   <li>未ビルドの行が残っても投稿は止まらない（出題の候補から外れ、ビルド済みの在庫で回る）。実行時の WARNING と在庫確認（5 章）で見つかるので、投入したらビルドまで続けて終える</li>
@@ -208,8 +213,8 @@ flowchart TB
 <ul>
   <li><strong>出題の順番</strong>: 型・難度で絞った LRU の順繰り。未使用を使い切ると最も古く使った問題を自動で再利用するので、在庫切れで投稿は止まらない。再利用すると WARNING がログに出る（補充が遅れているしるし）</li>
   <li><strong>初期在庫</strong>（16-2 で投入）: 42 問 = 2 週間分（当時の消費は週 21 問。L1/light 14・L3/standard 14・L1/deep 14）</li>
-  <li><strong>補充</strong>: 週 1 回、各「型 × 難度」の未使用かつビルド済みが 7 問（1 週間分）以上を目安に回す。再利用の WARNING が出たら優先して補充する。停止中の昼（L3 / standard）は補充せず、既存の在庫を凍結扱いにする（下のクエリの L3 / standard 行は判断に使わない）</li>
-  <li><strong>在庫確認のクエリ</strong>（週次の補充の判断・投入の確認・ビルド漏れの検出に使う。<code>unbuilt</code> が 0 以外ならビルド漏れなので、補充より先にビルドする）:
+  <li><strong>補充</strong>: 補充ボードの見回りが毎日回り、判定の済んだ分を配置まで進める（6 章）。在庫の目安は各「型 × 難度」の未使用かつビルド済みが 7 問（1 週間分）以上で、ボードは朝・夜の残りと何日分かを見回りのたびに出す。ボードが使えないときは週 1 回の手作業の補充で同じ目安を保つ。再利用の WARNING が出たら優先して補充する。停止中の昼（L3 / standard）は補充せず、既存の在庫を凍結扱いにする（下のクエリの L3 / standard 行は判断に使わない）</li>
+  <li><strong>在庫確認のクエリ</strong>（見回りの在庫の表示・補充の判断・投入の確認・ビルド漏れの検出に使う。<code>unbuilt</code> は、見回りではボードで動画の OK を待つ行と作り直し中の行の数と一致するのが正常で、それより多ければビルド漏れ。手作業の週次補充では 0 が正常で、0 以外なら補充より先にビルドする）:
 <pre><code>SELECT quiz_type, difficulty,
        SUM(last_used_at IS NULL AND video_s3_key IS NOT NULL) AS unused_built, -- 出題可能な未使用在庫
        SUM(video_s3_key IS NULL)     AS unbuilt,  -- 動画未ビルト（出題対象外。0 が正常）
@@ -219,11 +224,55 @@ FROM quiz_stock_items
 WHERE set_id = :set_id AND is_active = 1
 GROUP BY quiz_type, difficulty;</code></pre></li>
   <li><strong>取り下げ</strong>: 誤答や表現の問題が見つかった問題は <code>is_active=0</code> にする（行は消さない。証跡と使用履歴を残す）。ある「型 × 難度」の有効在庫が 0 件になると、そのスロットの実行が異常終了するので、0 件になるなら先に代わりを入れる。S3 の事前動画は消さない <a class="decision-ref" href="#d-10">→ 理由 D-10</a></li>
-  <li>在庫専用のアラームは持たない。再利用の WARNING と週次の在庫確認で回す <a class="decision-ref" href="#d-11">→ 理由 D-11</a></li>
+  <li>在庫専用のアラームは持たない。再利用の WARNING と見回り（手作業のときは週次）の在庫確認で回す <a class="decision-ref" href="#d-11">→ 理由 D-11</a></li>
 </ul>
 <div class="drilldown"><span class="drilldown-title">さらに詳しく</span><ul>
   <li>補充の目安・直近の在庫・確認待ち → <a href="../plans/logic-training-1.html">セット計画書 logic-training-1</a></li>
   <li>昼の停止の範囲 → <a href="../app/sets/logic-training-1.html#noon-suspended">セット別設計書</a></li>
+</ul></div>
+
+<h2 id="board">6. 補充ボードと見回り</h2>
+<p class="lead">この章は、改修 R-4 の補充の回し方（人はスマホの補充ボードで判定し、毎日の見回りのセッションが機械の工程を進める）を書く。1 回の見回りの手順とコマンドは <a href="../../.agents/skills/quiz-stock-replenish/SKILL.md">SKILL.md</a> のセクション A、ボードのデータの形と橋渡しツールは <a href="../../content/quiz-stock/logic-training-1/board/README.md">board/README.md</a> が正。切り替え（<a href="../plans/logic-training-1.html#step-R-4-4">R-4-4</a> の go）までは手作業の週次補充が本線で、見回りは試運転。</p>
+
+<h3 id="board-page">6.1 ボードと起こし方</h3>
+<ul>
+  <li><strong>ボード</strong>: <a href="https://claude.ai/artifact/XA11FMxSzM3QBej5sdMfTF">脳みそコーチ補充ボード</a>（Artifact。ソースは <code>board/index.html</code>）。かんばんは候補（OK / NG / 保留。答えは折りたたみ）と動画のレビュー待ち（動画 + 清書の全項目。OK / 作り直し）の 2 つ。カードの見出しは答えを含まない呼び名。上部に「最後の見回り」と朝・夜の在庫の残り（何問・何日の分まで）を出す</li>
+  <li><strong>起こし方</strong>: 毎日のスケジュールタスク（ローカルの Claude Code）と、スマホから中継役のセッションへ送る「更新しました」の 2 つ。ボードの書き込みでセッションは起きない。指示文と許可の範囲は <a href="../plans/logic-training-1.html#step-R-4-3">R-4-3</a> で決める</li>
+  <li><strong>結果の返し方</strong>: 見回りはボードの <code>reports/latest</code> に処理した内容と在庫を書き、ページ上部に出す。コメントのスレッドやチャットには返さない</li>
+</ul>
+
+<h3 id="board-flow">6.2 見回り 1 回の流れ</h3>
+<p>見回りは、その時点で溜まっている分を次の順に全部進めて終わる。どこで止まっても、次の見回りがリポジトリの状態を読み直して続きから進める（再開地点を別に書かない）。</p>
+<ol>
+  <li>判定の取り込み（ボード → 候補ファイルの <code>state</code>・承認の記録）</li>
+  <li>OK の候補の清書（清書した日のバッチ <code>&lt;YYYY-MM-DD&gt;/</code>）</li>
+  <li>機械検証（<code>validate.py</code> の実行時同等検証まで・<code>verify_logic.py</code>・<code>generate.py</code>）</li>
+  <li>投入（既出照合 → ROLLBACK のドライラン → 両環境）</li>
+  <li>イラスト・ビルド（作り直しの指示があればここで直す）</li>
+  <li>動画をボードへ（添付に上げて動画のカードを載せる）</li>
+  <li>動画 OK の配置（S3・両環境。配置した動画はボードと添付から消す）</li>
+  <li>候補の追加（判定待ちが朝・夜それぞれ 21 問を切っていたら）</li>
+  <li>在庫を数える（朝・夜の <code>unused_built</code> と何日分）</li>
+  <li>結果をボードに書き、コミット・push。配置した日はセット記録に 1 行</li>
+</ol>
+
+<h3 id="board-approval">6.3 承認と正</h3>
+<ul>
+  <li><strong>動画の OK = 配置の承認</strong>。誰がいつ押したかを、配置の前に承認の記録 <code>board/approvals.jsonl</code> へ書き写し、配置はこの記録にある分だけ行う <a class="decision-ref" href="#d-12">→ 理由 D-12</a></li>
+  <li><strong>正はリポジトリ</strong>: 候補ファイルの <code>state</code> と承認の記録。ボードは見せる・判定を入れる窓口で、ボードのデータが消えても在庫は壊れない。NG・保留は候補ファイルに残し、振り返り（<code>quiz-review-learn</code>）の対象のままにする</li>
+  <li><strong>保護</strong>: 清書に入った候補（<code>drafting</code> 以降）へのボードでの付け直しは書き写さない。承認済み・配置済みは変えない。作り直しは理由（コメント）がある分だけ直し、理由がなければ推測で直さない</li>
+</ul>
+
+<h3 id="board-fallback">6.4 ボードが使えないとき</h3>
+<ul>
+  <li>ボードが開けない・読み書きできない・Codex 直接セッションで回すときは、手作業の週次補充（SKILL.md セクション B。G1a / G1b / G2 / G3）に戻す。2〜5 章の規定は同じで、判断はチャットで受ける</li>
+  <li>見回りと手作業を同時に回さない。手作業へ移る前に見回りのスケジュールタスクを止め、ボードの判定を一度取り込む。見回りへ戻すときは、次の見回りがリポジトリに合わせてボードを載せ直す</li>
+  <li>見回りは Claude Code だけが回す（Codex 直接セッションはボードを読み書きできない）</li>
+</ul>
+<div class="drilldown"><span class="drilldown-title">さらに詳しく</span><ul>
+  <li>見回り 1 回の手順・コマンド → <a href="../../.agents/skills/quiz-stock-replenish/SKILL.md">quiz-stock-replenish の SKILL.md</a>（セクション A）</li>
+  <li>ボードのデータの形・橋渡しツール → <a href="../../content/quiz-stock/logic-training-1/board/README.md">board/README.md</a></li>
+  <li>改修の経緯・試作の結果 → <a href="../plans/logic-training-1.html#r-4">セット計画書 改修 R-4</a>・<a href="../ideas/logic-training-replenish-artifact-workspace.md">アイデア MD</a></li>
 </ul></div>
 
 <section class="decisions" id="decisions">
@@ -317,9 +366,33 @@ GROUP BY quiz_type, difficulty;</code></pre></li>
 <article id="d-11">
 <h3>D-11 在庫専用のアラームを持たない</h3>
 <dl>
-  <dt>決めたこと</dt><dd>在庫の不足は再利用の WARNING と週次の在庫確認で見つける</dd>
+  <dt>決めたこと</dt><dd>在庫の不足は再利用の WARNING と在庫確認（改修 R-4 からは見回りのたびにボードへ出す。手作業のときは週次）で見つける</dd>
   <dt>理由</dt><dd>在庫が切れても再利用で投稿は止まらない。失敗の通知を起点にする運用方針（<a href="../app/operation.html#failure">運用設計 4 章</a>）と合わせる</dd>
   <dt>日付・出典</dt><dd>Phase 16-1</dd>
+</dl>
+</article>
+<article id="d-12">
+<h3>D-12 人の判断をスマホの補充ボードで受け、動画の OK を配置の承認とみなす</h3>
+<dl>
+  <dt>決めたこと</dt><dd>候補の選別と動画のレビューを Artifact のページ（補充ボード）で行い、動画の OK を配置の承認とみなす。誰がいつ押したかを承認の記録へ書き写し、配置はその分だけ行う。清書だけを確かめる段は置かない。機械の工程は毎日の見回りのセッションがまとめて進め、週の区切りをなくす</dd>
+  <dt>理由</dt><dd>人が PC の前にいる時間の方が少なく、チャットで週ごとに 3 回の関所を回すと待ちが長かった。判断は 1 問ずつ空いた時間にスマホで行い、機械の工程は 1 回のセッションでまとめると Aurora を起こすのも 1 日数回に収まる。無人のセッションは許可の確認に答えられないため、承認は許可プロンプトではなく、押した人と時刻が残るボードの OK で受ける。動画のカードに清書の全項目を出すので、清書の確認は動画と一緒にできる</dd>
+  <dt>日付・出典</dt><dd>2026-11-28 方針確定（アイデア体系の壁打ち + 試作 6 回）・改修 R-4（R-4-1 = 2026-11-29 ボードと橋渡しツール、R-4-2 = 同日 補充スキルの組み直し）。<a href="../ideas/logic-training-replenish-artifact-workspace.md">アイデア MD</a></dd>
+</dl>
+</article>
+<article id="d-13">
+<h3>D-13 見回りでは動画の OK を待たずに投入する</h3>
+<dl>
+  <dt>決めたこと</dt><dd>機械検証が通った清書分は、その見回りで両環境へ投入してからイラスト・ビルドに進む。作り直しは <code>video_s3_key IS NULL</code> 条件つきの UPDATE、問題ごと差し替えはその行の <code>is_active=0</code> で扱う</dd>
+  <dt>理由</dt><dd>ビルドは投入した行から作る仕組みで、投入しただけの行（<code>video_s3_key IS NULL</code>）は出題の候補にならないため、承認前に入れても投稿には出ない。2026-11-w3 の週次補充でも、未配置の行の書き換えは同じ条件つきの UPDATE で安全に回った</dd>
+  <dt>日付・出典</dt><dd>2026-11-29（改修 R-4-2）</dd>
+</dl>
+</article>
+<article id="d-14">
+<h3>D-14 候補は判定待ちが朝・夜それぞれ 21 問を切ったら足し、在庫が十分でも作り続ける</h3>
+<dl>
+  <dt>決めたこと</dt><dd>朝と夜を別々に数え、判定待ちの候補が 21 問（在庫の目安 7 問の 3 倍）を切ったら 21 問まで足す。配置済みの在庫が十分でも止めない</dd>
+  <dt>理由</dt><dd>週の区切りをなくしたので、目標数から逆算する倍率（不足 × 4）は使えない。候補の通過率は低く（2026-11-w1 で追加の選別が朝 2 巡・夜 4 巡）、いつ開いても判定できる候補が溜まっている状態にしておく。値は当初 7 問の案から、ユーザー指示で 3 倍の 21 問にした</dd>
+  <dt>日付・出典</dt><dd>2026-11-28 方針（作り続ける）・2026-11-29 閾値を 21 問へ（ユーザー指示）</dd>
 </dl>
 </article>
 </section>

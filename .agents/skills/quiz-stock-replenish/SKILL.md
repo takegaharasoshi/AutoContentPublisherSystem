@@ -1,46 +1,102 @@
 ---
 name: quiz-stock-replenish
-description: logic-training-1 の問題ストック(quiz_stock_items)を補充する。リサーチ→候補(目標の 4 倍)の準備→人間の直感選別(OK / NG / 保留・理由任意)→完成稿の執筆→機械検証→1問ずつ人間レビュー→投入→動画ビルド(quiz-prebuilt)の共通パイプライン(改修 R-3 で作問を 2 段階化)と、朝(なぞなぞ)/夜(とんち・水平思考)のスロット別執筆勘所。昼(フェルミ推定)は 16-4d(2026-08-24)で当分停止中のため補充しない。週次補充・初期整備のどちらにも使う。
+description: logic-training-1 の問題ストック(quiz_stock_items)を補充する。改修 R-4 からは補充ボード(スマホの Artifact ページ)で人が候補の OK / NG / 保留と動画の OK / 作り直しを付け、毎日の見回りのセッションが判定の取り込み → 清書 → 機械検証 → 投入 → イラスト・ビルド → 動画をボードへ → 動画 OK の配置 → 候補の追加 → 在庫の数え → 結果をボードに書く、を 1 回の手順で進める。ボードが使えないとき・Codex 直接セッションでは、従来の手作業の週次補充(G1a / G1b / G2 / G3)で回す。リサーチ・作問・検証・投入・ビルドの勘所と、朝(なぞなぞ)/夜(とんち・水平思考)のスロット別執筆勘所は両方に共通。昼(フェルミ推定)は 16-4d(2026-08-24)で当分停止中のため補充しない。
 ---
 
 # 問題ストック補充スキル(quiz-stock-replenish)
 
 logic-training-1 セットの問題ストック(`quiz_stock_items`)を、16-2 初期整備(2026-08)で確立した品質・手順で補充するためのスキル。
-運用ルールの正は `docs/production/logic-training-1.html`(生産の詳細設計。在庫確認クエリ・補充閾値 = 未使用 7 問/組以上 = 5 章・著作権ガイドライン = 2.1)、フィールド仕様の正は `docs/app/generators/gpt-quiz-multicut.html` セクション 5。本スキルはそれらに「同品質で量産するための勘所」を足すもので、矛盾したら設計書が勝つ。Claude Code(`/quiz-stock-replenish`)と Codex 直接セッション(`$quiz-stock-replenish`)の両方から同じ手順で使う(リサーチ・イラスト生成の手段と `/goal` 行の扱いはエージェント別に異なる。末尾の「エージェント別の差分」節)。
+運用ルールの正は `docs/production/logic-training-1.html`(生産の詳細設計。在庫確認クエリ・在庫の数え方 = 5 章・補充ボード = 6 章・著作権ガイドライン = 2.1)、フィールド仕様の正は `docs/app/generators/gpt-quiz-multicut.html` セクション 5、ボードのデータの形と橋渡しツール `bridge.py` の使い方の正は `content/quiz-stock/logic-training-1/board/README.md`。本スキルはそれらに「同品質で量産するための勘所」と工程の順番を足すもので、矛盾したら設計書が勝つ。
 
 **昼スロット(noon = L3 / standard・フェルミ推定)は 16-4d(2026-08-24)で当分停止中**(スキップ率の高止まりによるユーザー決定。経緯・凍結範囲は `docs/app/sets/logic-training-1.html` 冒頭の注記が正)。**補充対象は朝(L1 / light)と夜(L1 / deep)の 2 組のみ**で、L3 / standard は在庫確認で数字が小さくても補充しない(既存在庫は凍結・残置)。セクション 3 の昼の執筆勘所は再開時の参照用として残している。
 
+## 起動の形(2 通り。改修 R-4〔2026-11-29〕で組み直し)
+
+| 形 | 使うとき | 人の判断の場所 | 手順 |
+|---|---|---|---|
+| **見回り**(ボード運用・本線) | 毎日のスケジュールタスク(ローカル・Claude Code)か、中継役のセッションから「更新しました」で起こされたとき | 補充ボード https://claude.ai/artifact/XA11FMxSzM3QBej5sdMfTF (候補の OK / NG / 保留・動画の OK / 作り直し) | セクション A(1 回で溜まった分を進めて終わる。`/goal` は立てない) |
+| **手作業の週次補充**(戻す道) | ボードが使えないとき・Codex 直接セッション・ユーザーが手作業を選んだとき | チャット(候補の一覧・完成稿の 1 問ずつ・`work/review.html`) | セクション B(G1a / G1b / G2 / G3 の 4 ゴール) |
+
+- **切り替え(R-4-4 の go)までは手作業の週次補充が本線**で、見回りは試運転として回す。試運転の間も在庫を切らさない(足りなくなりそうなら手作業で補う)
+- **2 つの形を同時に回さない**: 見回りのスケジュールタスクが動いている間に手作業の週次補充を始めるときは、先にスケジュールタスクを止め(ユーザーがアプリで操作)、ボードの判定を一度 `bridge.py apply` で取り込んでから始める。手作業から見回りへ戻すときは、手作業で付けた判定がリポジトリに入っていれば、次の見回りの `export` がボードを合わせる(リポジトリが正)
+- **どちらの形でも工程 0〜7 の規定(リサーチ・候補・執筆・機械検証・投入・ビルド)は同じ**。違うのは人の判断の受け取り方と、工程の区切り方だけ
+
+## A. 見回り 1 回の手順(ボード運用。Claude Code 専用)
+
+見回りは**その時点でリポジトリとボードに溜まっている分を、上から順に全部進めて終わる**。週の区切り・目標数はない。どこで止まっても、次の見回りがリポジトリの状態(候補ファイルの `state`・承認の記録 `board/approvals.jsonl`・添付の記録 `board/assets.json`・`work/build_manifest.json`・在庫クエリ)を読み直して続きから進める(再開地点を別に書かない。`STATUS.md` は作らない)。作業用のファイル(ボードのダンプ・`bridge.py` の出力)はセッションのスクラッチ `$S` に置き、リポジトリに入れない。以下 `B=content/quiz-stock/logic-training-1/board`、`V=content/video-build/logic-training-1`。
+
+**A0. 入口**
+1. `git pull --rebase origin main`。作業ツリーに他セッションの変更があっても触らない(`git add` はファイル指定)
+2. 照合: `docs/plans/logic-training-1.html` の確認待ちリストでトリガーが「次の見回り」「次の補充」の行、`grep -n "logic-training-1" docs/issues/index.html` で同じトリガーの課題を拾う(セクション B の照合と同じ扱い。該当なしならボードの結果に書く必要はない)
+3. ボードを読む: ArtifactData の `list` で `items` と `judgments` を `out_dir=$S/board` へダンプし、`reports/latest` を `get` する(書き込み時の `if_version` に使う `version` を控える)
+4. **初回だけ**: 確認用のデータ(`c-check-*` / `v-check-*` の items・judgments と添付 2 本 = `75f500099f0ee890e1cf8f166c5b48d6`・`6d94b44e184f05844d356ac2a949b487`。R-4-1 で載せたもの)を消し、ボードを読み直す(`$S/board` に残ったままだと A1 が拾う)。判定が付いていても取り込まない(リポジトリの候補ではないため)
+
+**A1. 判定の取り込み**
+1. `python3 $B/bridge.py apply --board $S/board --out $S/apply --dry-run` で書き写す内容を確かめてから、`--dry-run` を外して本実行する
+2. 候補: OK / NG / 保留が候補ファイルの判定欄と `state` に入る(記録元の行 = ボード・日時・押した人)。**NG・保留は候補ファイルに残る**(消さない・理由を推測で書かない。振り返りは `/quiz-review-learn`)。書き写した候補は `apply.json` の `delete` に出るので、ボードの items と judgments を消す
+3. 動画: OK は承認の記録 `approvals.jsonl` に 1 行(誰が・いつ)入り、候補が `approved` になる。**作り直し**は `rework` に出るだけで、A5 で扱う
+4. `drafting` 以降の候補への判定(清書に入った後の候補の付け直し)は `bridge.py` が書かない(承認済み在庫の保護)。`skipped` に出たものは結果の行に書く
+
+**A2. OK の候補の清書**
+1. `state: ok` の候補をすべて清書する(在庫が十分でも止めない。朝夜の目標数はない)。持ち越しの `git mv` は要らない(候補はどの月のディレクトリにあってもよい)。手作業の週次補充から残った余剰 OK(切り替え時点では 2026-11-w3 の m23・n23)も同じく清書する(見送るなら人が動画で「作り直し・問題ごと差し替え」を付ける)
+2. 完成稿のバッチは**清書した日**のディレクトリ `content/quiz-stock/logic-training-1/<YYYY-MM-DD>/` に作る(同じ日に 2 回清書したら同じディレクトリに足す)。資材一式は最新のバッチからコピーし、`validate.py` の朝夜の期待件数を今回の件数に直し、`LIMITS["question"]` が 80 であることを確かめる
+3. セクション 2・3 の規定で全フィールドを書き、候補を `state: drafting`・`stock_no` を記録する。候補に呼び名 `name` がなければここで付ける(動画のカードも候補の `name` を使うため。R-4 の前に作った候補には無い)。**完成稿の 1 問ずつのチャットレビューはしない**(人は A6 の動画のカードで清書の全項目と動画をまとめて見る)。答えバレ・別解・重複の気づきは**結果の行**に自己申告する(人は動画のカードを見るときに合わせて読む)
+
+**A3. 機械検証**: セクション 4 の ①〜③(`validate.py` は uv 環境で、実行時同等検証まで)。直せないものは清書から外し、候補を `state: ok` に戻して結果の行に理由を書く(次の見回りでやり直す)
+
+**A4. 投入**: セクション 6 のとおり(Aurora の `summary` との既出照合 → ローカル・Aurora とも **ROLLBACK のドライラン** → 本実行)。今回の清書分だけの SQL を流す(同じバッチに投入済みの問題があるときは、その分を除いた SQL を切り出す)。投入しただけの行は `video_s3_key IS NULL` で出題されないので、動画 OK の前に投入してよい
+
+**A5. イラスト・ビルド**(セクション 7 の 1〜3)
+1. `export_prompts.py` → イラスト(委譲ワーカーの Codex に 1 枚ずつ。**並行させない**)→ 文字混入・1536x1024 の確認 → `intake.py` → `build.py` → `review_sheet.py`(インデックス `work/review.html` は完成版の一覧として続ける。シートは `work/review/<YYYY-MM-DD>.html`)
+2. **作り直し**(A1 の `rework`): コメントに書かれたことだけを直す。イラスト → 作り直して `build.py --item <id> --skip-assets`。文言 → `stock_items.py` を直して validate を回し、DB を `video_s3_key IS NULL` 条件つきの UPDATE で両環境とも直してから作り直す。**問題ごと差し替え**とコメントにあれば、候補を `final_ng`(「段階: 完成稿 / 判定: NG」を追記)にし、その行を両環境で `is_active=0` にする。**コメントがない作り直しは推測で直さない**(結果の行に「作り直しの理由を書いてください」と書き、ボードに残す)
+
+**A6. 動画をボードへ**
+1. `python3 $B/bridge.py export --candidates content/quiz-stock/logic-training-1/candidates/20* --stock content/quiz-stock/logic-training-1/20*/stock_items.py --board $S/board --out $S/export`(呼び名 `name` の不備はここでエラーになり、何も書かない。候補ファイルを直してやり直す)
+2. `plan.json` の `needs_upload` の動画を Artifact の publish(`url` = ボード・`asset: true`)で添付に上げ、`bridge.py register-asset <stock_no> <asset_id> --video <mp4>` で記録してから、もう一度 `export` を回す(`asset_id` を items に入れるため)
+3. `$S/export/items/*.json` を ArtifactData の `batch` で書く(既にある doc は控えた `version` を `if_version` に付ける。失敗したら読み直してやり直す)。`delete` の doc は消す。`keep_pending`(判定が付いたまま候補でなくなったもの)は消さずに結果の行に書く
+
+**A7. 動画 OK の配置**(承認の記録にあって `placed_at` のない分だけ。セクション 7 の 5)
+1. 前回の `work/approved.txt` を `.bak` に退避し、`python3 $B/bridge.py approved-txt --out $V/work/approved.txt`
+2. `publish.py --dry-run` → 本実行(S3 + ローカル MySQL)→ Aurora へ `work/update_prebuilt.sql` を 1 トランザクションで適用し、**更新行数 = 承認件数**を確かめる
+3. `python3 $B/bridge.py mark-placed <stock_no>...` → `bridge.py prune --board $S/board --out $S/prune` → `prune.json` の items・judgments を消し、添付を Artifact の delete(`url` + `path` = 添付 id)で消す
+
+**A8. 候補の追加**(朝・夜を別々に数える)
+1. 判定待ちの候補(`state: unreviewed`)が**朝・夜それぞれ 21 問**(在庫の目安 7 問の 3 倍)を切っていたら、21 問になるまで足す。足す先は**その月のディレクトリ** `candidates/<YYYY-MM>/`(`batch` 欄も `YYYY-MM`。ID は月の中で続き番号)
+2. セクション 1・1.5 の規定(Web 裏取り・出典本文の確認・転載禁止・既出照合・作問の自己点検)は変えない。**呼び名 `name`**(答えを含まない 16 字以内・`#` なし)を必ず付ける
+3. `tally.py candidates/<YYYY-MM> --write-index` を回し、A6 の `export` をもう一度回して新しい候補をボードへ載せる
+
+**A9. 在庫を数える**
+1. 在庫確認クエリ(生産の詳細設計 5 章)を Aurora に Data API で流し、`python3 $B/bridge.py inventory --data-api-json <結果> --out $S/inventory.json` で朝・夜の `unused_built` と何日分・何日の分までかを出す(セクション「在庫の数え方」)
+2. `unbuilt` は「ボードで動画 OK 待ち + 作り直し中 + 今回の見回りで作れなかった分」と一致するはず。合わなければビルド漏れとして結果の行に書く
+
+**A10. 結果をボードに書く・締め**
+1. `python3 $B/bridge.py report --trigger schedule|relay --line "<処理した内容>" ... --next "<次の見回り>" --inventory $S/inventory.json --out $S/report.json` → ArtifactData の `set` で `reports/latest` に書く。行は「取り込んだ判定の数・清書・投入・ビルド・配置の件数・作り直し・自己申告・手で止まったこと」を 1 行 1 件で
+2. 変更をファイル指定でコミット(候補ファイル・`INDEX.md`・清書のバッチ・`approvals.jsonl`・`assets.json`)→ `git pull --rebase origin main` → `git push origin main`
+3. **配置した日だけ**セット記録 `docs/plans/logic-training-1-log.html` の補充の記録に 1 行(日付・配置した問数〔朝 / 夜〕・配置後の `unused_built` と何日の分まで・特記)を足し、計画書のステータス欄の在庫を更新して `python3 tools/docs_check.py --plan-only` を回す。配置のない見回りはボードの結果だけでよい
+4. 見回りで扱えないこと(共通設計書・`services/` 等の変更が要る・本番の設定の変更・削除系の操作)に当たったら、そこで止めて結果の行に書き、`/issue` の起票は人が戻ってから行う
+
+### 承認の扱い(ボード運用)
+
+- **候補の OK** = 「清書して、投入・ビルドまで進めてよい」。投入の承認ではない(投入した行は動画 OK まで出題されない)
+- **動画の OK = 配置の承認**。完成稿の全項目と動画をまとめて承認したものとみなす。誰がいつ押したかを `bridge.py apply` が承認の記録 `approvals.jsonl` に書き写し、**配置はこの記録にある分だけ**行う。チャットでの承認・許可プロンプトを承認の代わりにしない(無人のセッションでは答える人がいない。許可の範囲は R-4-3 で決める)
+- **作り直し**は承認ではない。直したものは同じ doc_id で新しい動画としてボードに戻り、もう一度 OK を待つ(添付の sha256 が変わると `export` が `needs_upload` に戻す)
+- **承認済みの保護**: `approved` の候補・配置済みの行は変えない。直す必要が出たら取り下げ(`is_active=0`)と差し替えで扱い、人の判断を待つ
+
+### 在庫の数え方
+
+- 数えるのは Aurora の `unused_built`(未使用かつビルド済み)。朝 = L1 / light、夜 = L1 / deep。昼の L3 / standard は数えない
+- 1 日 1 問ずつ使うので、**何日分 = 問数**。投稿時刻(朝 7:30・夜 21:00)より前なら当日の投稿から数え、「何日の分まで」を出す(`bridge.py inventory` が計算する)
+- ボードは 7 問(1 週間分)を切ると印を出し、0 で「在庫切れ」を出す。候補の追加の目安(21 問)は在庫ではなく判定待ちの候補の数で、在庫が十分でも候補は作り続ける
+
 **資材の置き場**: `content/quiz-stock/<set_code>/<バッチ名>/`(git 管理)。バッチごとに自己完結の資材一式 — 単一ソース `stock_items.py`・検証 `validate.py` / `verify_logic.py`・生成 `generate.py`・リサーチ `research*.md`(source_note が参照する出典台帳)・投入した `insert_quiz_stock.sql` — を置く。参照実装は初期整備の `content/quiz-stock/logic-training-1/2026-08-initial/`。補充時は最新バッチの一式を新しいバッチディレクトリ(`2026-08-w3` 等)へコピーして同じ流れを回し、**投入完了時にディレクトリごとコミットする**(`review.md` は generate.py の派生物のため gitignore 済み・コミットしない)。plans/ は使い捨てスクラッチ用で、ストック資材は置かない。
 
-## 起動時の /goal(工程に入る前に必ず。Phase 19-3 で導入)
+## 共通の規定(工程 0〜7。見回り・手作業の週次補充の両方)
 
-週次補充は人間の判断(候補選別・完成稿レビュー・動画レビュー)の前後で **4 本のゴール(G1a / G1b / G2 / G3)** に切って走らせる(改修 R-3〔2026-09-22〕で G1 を G1a・G1b に分割)。**goal が立つまで工程 1(リサーチ)に入らない**。`/goal` はエージェント・スキルからは起動できないため、本スキル起動直後にエージェントが G1a の行をコードブロックで提示し、ユーザーが打つ(ターン上限句の付け方はエージェント別。末尾の差分節)(G1b は候補選別で朝夜とも OK が目標数に達した後、G2 はレビュー全問承認後に N を埋めて提示、G3 は review.html のレビュー承認後に提示)。ユーザーは `/goal`(引数なし)で設定を確認できる。
-
-```
-/goal セットレーン logic-training-1・週次補充 G1a(候補準備)。完了条件: 朝・夜スロットの在庫確認クエリで不足数 = 目標を確認し(出力を貼る)、前バッチの余剰 OK を数えたうえで目標の 4 倍(初回は朝 28 / 夜 28)の候補をリサーチ → 候補ファイル(candidates/<batch>/)に書き、tally.py の集計(出力を貼る)と候補一覧の提示ができる状態。候補は問題文・答え・図の内容だけ(仕上げはしない)。投入・S3 配置・Aurora 更新は行わない。人間の選別は開始しない。
-```
-
-```
-/goal セットレーン logic-training-1・週次補充 G1b(完成稿準備)。完了条件: tally.py で朝夜とも不足 0 を確認し(出力を貼る)、候補 OK のうち目標数(朝 7 / 夜 7)だけを stock_items.py へ全フィールド仕上げ(state を drafting に更新)→ スキル セクション 4 の機械検証が全問パス(出力を貼る)→ 1 問ずつ提示できる状態。余剰 OK は仕上げない。投入・S3 配置・Aurora 更新は行わない。完成稿の人間レビューは開始しない。
-```
-
-```
-/goal セットレーン logic-training-1・週次補充 G2。完了条件: レビューで承認された N 問を投入(セクション 6)→ export_prompts → イラスト生成(文字混入・1536x1024 の自己確認込み)→ intake → build → review_sheet でインデックス work/review.html と今回のシート work/review/<バッチ名>.html を更新(出力を貼る)。配置(publish)は行わない。
-```
-
-```
-/goal セットレーン logic-training-1・週次補充 G3。完了条件: approved.txt の承認 id を publish(dry-run → 本実行)→ Aurora 適用の更新行数 = 承認件数(出力を貼る)→ 在庫確認クエリで unbuilt = 0(出力を貼る)→ ツール・台帳の変更をコミット・push・セット記録を更新。
-```
-
-- **人間の判断はゴールに含めない**: G1a と G1b の間(候補の選別 = OK / NG / 保留)・G1b と G2 の間(完成稿の 1 問ずつチャットレビュー)・G2 と G3 の間(review.html の全数レビュー)は人間の作業。ゴール到達 = 判断を開始できる状態、まで。**候補の選別で不足が出たら G1a の行をもう一度立てて追加する**(追加数 = 不足 × 4。朝夜別。セクション 1.5)
-- **証跡は会話に貼る**: 在庫クエリ・検証・更新行数・unbuilt=0 の出力は省略せずそのまま貼る(/goal の evaluator は会話ログしか見ない)
-- G2・G3 は Aurora 更新・S3 配置を含むため **承認なしの自動実行にしない**(Claude Code は auto mode で走らせない・Codex は `--full-auto` / `--yolo` にせず承認ポリシーを既定のままにする。許可プロンプトがゲートを兼ねる)
-- **確認待ちリストの照合**(Phase 19-5 で導入): G1a の行を提示する前に `docs/plans/logic-training-1.html` の「確認待ちリスト」を読み、トリガー列が**「次の週次補充」**の行があれば、今回の補充で確認する。該当行の「確認内容・判定基準」を該当するゴール(G1a〜G3 のうち確認が起きる工程)の完了条件に「確認待ちリストの『<対象>』を確認し結果列に記入」として足し、確認したら結果列に日付 + 結果を書く(OK なら行を `logic-training-1-log.html` へ移す。NG なら「NG 時の扱い」列に従う)。該当なしなら「確認待ち: 該当なし」と一言宣言して進む。ルールは `docs/plans/index.html` セクション 5.2
-- **課題表の照合(セット名)**(Phase 22-4 で導入。ルールは `docs/issues/index.html` セクション 4.8): 同じく G1a の行を提示する前に `grep -n "logic-training-1" docs/issues/index.html` で課題体系の live 表(logic-training-1 の節 + 開発レーンの節でセット名を含む行)を引き、トリガー列が**「logic-training-1 の次の週次補充」**(セット型)の行を拾う。該当行があれば、今回の補充で「同梱する(該当するゴールの完了条件に足す)/ トリガーを更新して据え置き継続 / 受容」を決めて表を更新する(黙って通り過ぎない。2026-09-12 の w1 補充で照合されなかった持ち越しが `I-033` にある)。該当なしなら「課題表: 該当なし」と一言宣言して進む
+以下の工程 0〜7 は、見回り(セクション A)と手作業の週次補充(セクション B)の両方が使う規定。**G1a〜G3・目標数・倍率・`STATUS.md`・完成稿の 1 問ずつのチャットレビュー・`work/review.html` での動画レビューは手作業の週次補充だけのもの**で、見回りでは A の各工程に置き換わる(該当箇所に「見回りでは」と注記)。
 
 ## 0. 在庫確認(入口)
 
-生産の詳細設計 `docs/production/logic-training-1.html` 5 章の在庫確認クエリ(16-3b 拡張版)で「型 × 難度」ごとの在庫を確認し、7 問を下回る組を補充対象にする。**ただし L3 / standard(昼)は 16-4d で停止中のため、数字にかかわらず補充対象にしない。**quiz-prebuilt 方式では**「未使用かつビルド済み」(`unused_built`)を在庫と数える**。`unbuilt` 列が 0 以外なら投入済みのビルド漏れなので、補充より先にセクション 7 のビルドを終わらせる。再利用 WARNING・未ビルト WARNING がログに出ていたら優先対応。
+生産の詳細設計 `docs/production/logic-training-1.html` 5 章の在庫確認クエリ(16-3b 拡張版)で「型 × 難度」ごとの在庫を確認し、7 問を下回る組を補充対象にする。**ただし L3 / standard(昼)は 16-4d で停止中のため、数字にかかわらず補充対象にしない。**quiz-prebuilt 方式では**「未使用かつビルド済み」(`unused_built`)を在庫と数える**。`unbuilt` 列が 0 以外なら投入済みのビルド漏れなので、補充より先にセクション 7 のビルドを終わらせる(**見回りでは**、ボードで動画 OK を待っている行・作り直し中の行も `unbuilt` に入るので、その数と合っていれば正常。A9)。再利用 WARNING・未ビルト WARNING がログに出ていたら優先対応。
 
 ## 1. リサーチ(Web 裏取り)
 
@@ -50,6 +106,8 @@ logic-training-1 セットの問題ストック(`quiz_stock_items`)を、16-2 �
 - 除外するもの: 特定サイト・書籍固有の創作問題(アイデア自体に強い独自性があり出所が特定できるもの)、実在企業名を冠した断定(「〇〇社の入社試験」)、解釈が割れて炎上しうる問題(男女パラドックス等)
 
 ## 1.5 候補の準備と選別(G1a → 人間の選別。改修 R-3〔2026-09-22〕で追加)
+
+**見回りでは**: 1(目標と候補数)・5(判定)・6(G1b へ)・9(再開地点)は使わず、A8(判定待ちが朝夜それぞれ 21 問を切ったら 21 問まで足す)・A2(OK はすべて清書)・A0 の読み直しに置き換わる。候補は月単位のディレクトリ `candidates/<YYYY-MM>/` に足し、選別はボードで付く(3 の一覧提示はしない)。2(候補を書く)・4(記録 = `bridge.py apply` が判定欄と `state` に書く)・7(差し戻し)・8(NG・保留の扱い)はそのまま。
 
 完成稿を書く前に、**問題文・答え・必要な図の内容・出典メモだけの「候補」を目標の 4 倍**用意し、人間が **OK / NG / 保留 を反射的に返す**工程。形式・状態・集計規則・表示例の正は `content/quiz-stock/logic-training-1/candidates/README.md`(雛形 `_template.md`・集計 `tally.py`・投稿対象外の検証例 `examples/`)。
 
@@ -64,6 +122,8 @@ logic-training-1 セットの問題ストック(`quiz_stock_items`)を、16-2 �
 9. **再開地点**: `STATUS.md` に「いま G1a / 選別待ち / G1b のどこか・朝夜別の OK 数と不足・次に何をするか」を書き、候補側は `INDEX.md` と各ファイルの `state` が正。別セッションはこの 2 つを読めば再開できる状態に保つ
 
 ## 2. 執筆 = 完成稿の準備(G1b。候補 OK が朝夜とも目標数に達してから)
+
+**見回りでは**: 朝夜の目標数を待たず、`state: ok` の候補をその見回りで全部清書する(A2。バッチは清書した日の `<YYYY-MM-DD>/`)。
 
 候補 OK のうち目標数だけを単一ソース(`stock_items.py` 形式)に 1 問 = 1 dict で書く(候補の問題文・答えは仕上げで整えてよいが、趣旨が変わるなら候補ファイルへ版を追記する)。フィールドと上限:
 
@@ -211,6 +271,8 @@ python3 content/quiz-stock/logic-training-1/<batch>/generate.py
 
 ## 5. 人間レビュー(完成稿)
 
+**見回りでは**: この節のチャットレビューは行わない。人は補充ボードの動画のカード(清書の全項目 + 動画)で見て、OK(配置の承認)か作り直しを付ける(A6・承認の扱い)。直し方は A5 の 2。以下は手作業の週次補充の規定。
+
 候補の選別(セクション 1.5)とは別のゲート。**候補 OK は「仕上げてよい」の意味で、ここでの承認が投入の承認**。
 
 - **1 問ずつチャットで**提示する(ファイル一括レビューは好まれない)。項目名は日本語(つかみ・ヒント・問題文・答え・解説・コーチの一言・タグ・出題要旨・イラストの情景・出典メモ)+ 表示場所の補足を付ける
@@ -221,12 +283,14 @@ python3 content/quiz-stock/logic-training-1/<batch>/generate.py
 
 ## 6. 投入(レビュー全問承認後)
 
+**見回りでは**: 機械検証が通った清書分をその見回りで投入する(A4。人の承認は動画 OK で受ける)。照合・ドライラン・両環境への同じ SQL の規定は同じ。
+
 - `generate.py` が出力する `insert_quiz_stock.sql` を使用(set_id は `set_code` サブクエリ解決でローカル/Aurora 共通)
 - **`content_key`(`{slot_code}-{3 桁連番}`。V007 = 16-3d 決定)は generate.py の SQL がスロット内の既存最大連番 + 1 を適用時に解決する**。手動採番しない・両環境へ同じ SQL を適用する(NOT NULL のため採番漏れは投入時に必ずエラー)
 - 事前に Aurora の `quiz_items.summary` 全件と突合し、既出題と解法構造・題材が重複しないことを最終確認
 - ローカル: `docker exec -i acps-mysql mysql --default-character-set=utf8mb4 ...`(utf8mb4 指定必須)。事前にトランザクション + ROLLBACK でドライランする
 - Aurora: Data API(`aws rds-data execute-statement`)。承認プロンプトでブロックされる場合はユーザーに許可を求める(Codex 直接セッションはネットワーク許可の設定が前提。差分節)
-- 投入後: 在庫確認クエリで件数・内訳を確認し、セット記録 `docs/plans/logic-training-1-log.html` の「週次補充の記録」へ要約を追記する（Phase 18 の 2 レーン化で記録先を変更。セット計画書 `docs/plans/logic-training-1.html` のステータス欄の在庫情報も更新する）
+- 投入後: 在庫確認クエリで件数・内訳を確認し、セット記録 `docs/plans/logic-training-1-log.html` の「週次補充の記録」へ要約を追記する(**見回りでは**配置した日だけ 1 行。A10 の 3)（Phase 18 の 2 レーン化で記録先を変更。セット計画書 `docs/plans/logic-training-1.html` のステータス欄の在庫情報も更新する）
 - **計画書の様式**(25-5〔2026-09-22〕で更新): `docs/plans/logic-training-1.html` は **Phase 25 の新様式へ移行済み**で構造検査の対象。改修 R-x を `section.plan-phase`、ステップ R-x-n を `article.plan-step` で書き(枠は `docs/plans/_templates/step.html`、様式の正は `docs/plans/index.html` セクション 5.0)、**ステータス欄・確認待ちリストは表のまま**更新する。**記録ファイル `logic-training-1-log.html` は未移行**(従来どおり)。計画書を書き換えたら**コミット前に `python3 tools/docs_check.py --plan-only` を実行し出力を会話に貼る**(確認待ちリストの結果列だけを直した場合も同じ)。**各セットの補充工程・在庫検査・人間ゲートは変更しない**
 
 ## 7. 動画ビルド・レビュー・配置(quiz-prebuilt。投入後に必ず)
@@ -238,24 +302,57 @@ python3 content/quiz-stock/logic-training-1/<batch>/generate.py
 3. **取り込み → ビルド**: `intake.py` → `build.py`。build.py は**ホスト(WSL)で実行**し(`S3_BUCKET_NAME=<bucket> python3 build.py`。依存は pymysql のみ)、Remotion レンダリングと ffmpeg 処理だけを Docker に委譲する(改修 R-1〔2026-09-03〕で Pillow 組版から Remotion へ載せ替え。事前に `remotion-render` / `image-batch:ffmpeg-check` の 2 イメージをビルドしておく。README 参照)。イラスト未配置の行は自動スキップされるので部分ビルドでよい
    - `intake.py` は 3:2 でない素材を **WARNING + 切り捨て率**で報告する。被写体が端にある問題(操作パネル等)は切り捨てで見切れるため、警告が出たら該当問題のイラストだけ再生成する
    - レンダラー変更を既ビルド分へ反映する場合は **`build.py --rebuild`**(ビルド済み行を対象・BGM は `video_audio_asset_id` を引き継ぎ LRU を消費しない)
-4. **全数人間レビュー**: `review_sheet.py` → `work/review.html`。観点はイラスト(文字混入・画風・情景適合)・版面・音。NG は imagegen 再試行または `illustration_scene` 修正(DB 更新)→ 再ビルド
+4. **全数人間レビュー**: `review_sheet.py` → `work/review.html`(**見回りでは**レビューは補充ボードの動画のカードで行い、`review_sheet.py` はインデックス = 完成版の一覧を続けるためだけに回す。A5・A6)。観点はイラスト(文字混入・画風・情景適合)・版面・音。NG は imagegen 再試行または `illustration_scene` 修正(DB 更新)→ 再ビルド
    - **レビューシートはインデックス + バッチ別**(30-5〔2026-10-18〕で変更): `review_sheet.py` は実行のたびに `work/build_manifest.json` を累積の台帳 `work/review_archive.json` へ足し、**インデックス `work/review.html`**(全バッチの一覧・今回の印)と**バッチ別のシート `work/review/<バッチ名>.html`**(14 本超は `-2.html` …)を書き直す。バッチは `stock_items.py` の問題文との一致で決まるので、**ビルド前に今回のバッチの `stock_items.py` が置いてあること**(無いと「未分類」に入る)
    - **補充のたびにインデックスを更新する**: ビルド後(G2 の最後)に必ず `review_sheet.py` を回し、**レビューの指摘で作り直したときも、その都度回してから出し直す**。ユーザーにはインデックスと今回のシートのパス(`work/review/<バッチ名>.html`)を伝える。出力の「インデックス: … 件」「シート: <バッチ名>.html(N 件)」の行を会話に貼る
    - **`work/review_archive.json` を消さない・`build_manifest.json` を退避・作り直すときも台帳はそのまま**(過去分のシートの元。消したら退避した manifest を古い順に `--seed-from` で取り込み直す)
-5. **配置**: 承認 id を `approved.txt` に列挙 → `publish.py --dry-run` で `upload_prebuilt.sh` / `update_prebuilt.sql` を確認 → 本実行(S3 アップロード + ローカル MySQL 反映)→ Aurora へ `work/update_prebuilt.sql` を Data API で適用。**Aurora SQL は安定キー(set_code + question_text・BGM は s3_key)で解決する形式・S3 ファイル名も id ではなく `content_key`**(ローカルと Aurora で AUTO_INCREMENT id が一致しないため。id 直指定の SQL・id 入りの S3 キーを作らない)。適用後は更新行数 = 承認件数を確認
+5. **配置**: 承認 id を `approved.txt` に列挙(**見回りでは** `bridge.py approved-txt` が承認の記録から書く。A7)→ `publish.py --dry-run` で `upload_prebuilt.sh` / `update_prebuilt.sql` を確認 → 本実行(S3 アップロード + ローカル MySQL 反映)→ Aurora へ `work/update_prebuilt.sql` を Data API で適用。**Aurora SQL は安定キー(set_code + question_text・BGM は s3_key)で解決する形式・S3 ファイル名も id ではなく `content_key`**(ローカルと Aurora で AUTO_INCREMENT id が一致しないため。id 直指定の SQL・id 入りの S3 キーを作らない)。適用後は更新行数 = 承認件数を確認
 6. **締め**: 在庫確認クエリ拡張版で `unbuilt` = 0 を確認し、ツール・台帳の変更をコミット
+
+## B. ボードが使えないときの手順(手作業の週次補充。Claude Code・Codex 共通)
+
+補充ボードが開けない・ArtifactData でボードを読み書きできない・Codex 直接セッションで回す・ユーザーが手作業を選んだときは、改修 R-4 の前の週次補充に戻す。工程 0〜7 の規定は同じで、人の判断はチャット(候補の一覧・完成稿の 1 問ずつ・`work/review.html`)で受け、進捗と再開地点はバッチの `STATUS.md` に書く。バッチ名は従来どおり週単位(`2026-12-w1` 等)、候補は `candidates/<batch>/`(月単位のディレクトリに残っている判定待ち・OK の候補もそのまま数えてよい)。始める前と戻す前の扱いは「起動の形」の 2 つ目の項目。
+
+### 起動時の /goal(工程に入る前に必ず。Phase 19-3 で導入)
+
+週次補充は人間の判断(候補選別・完成稿レビュー・動画レビュー)の前後で **4 本のゴール(G1a / G1b / G2 / G3)** に切って走らせる(改修 R-3〔2026-09-22〕で G1 を G1a・G1b に分割)。**goal が立つまで工程 1(リサーチ)に入らない**。`/goal` はエージェント・スキルからは起動できないため、本スキル起動直後にエージェントが G1a の行をコードブロックで提示し、ユーザーが打つ(ターン上限句の付け方はエージェント別。末尾の差分節)(G1b は候補選別で朝夜とも OK が目標数に達した後、G2 はレビュー全問承認後に N を埋めて提示、G3 は review.html のレビュー承認後に提示)。ユーザーは `/goal`(引数なし)で設定を確認できる。
+
+```
+/goal セットレーン logic-training-1・週次補充 G1a(候補準備)。完了条件: 朝・夜スロットの在庫確認クエリで不足数 = 目標を確認し(出力を貼る)、前バッチの余剰 OK を数えたうえで目標の 4 倍(初回は朝 28 / 夜 28)の候補をリサーチ → 候補ファイル(candidates/<batch>/)に書き、tally.py の集計(出力を貼る)と候補一覧の提示ができる状態。候補は問題文・答え・図の内容だけ(仕上げはしない)。投入・S3 配置・Aurora 更新は行わない。人間の選別は開始しない。
+```
+
+```
+/goal セットレーン logic-training-1・週次補充 G1b(完成稿準備)。完了条件: tally.py で朝夜とも不足 0 を確認し(出力を貼る)、候補 OK のうち目標数(朝 7 / 夜 7)だけを stock_items.py へ全フィールド仕上げ(state を drafting に更新)→ スキル セクション 4 の機械検証が全問パス(出力を貼る)→ 1 問ずつ提示できる状態。余剰 OK は仕上げない。投入・S3 配置・Aurora 更新は行わない。完成稿の人間レビューは開始しない。
+```
+
+```
+/goal セットレーン logic-training-1・週次補充 G2。完了条件: レビューで承認された N 問を投入(セクション 6)→ export_prompts → イラスト生成(文字混入・1536x1024 の自己確認込み)→ intake → build → review_sheet でインデックス work/review.html と今回のシート work/review/<バッチ名>.html を更新(出力を貼る)。配置(publish)は行わない。
+```
+
+```
+/goal セットレーン logic-training-1・週次補充 G3。完了条件: approved.txt の承認 id を publish(dry-run → 本実行)→ Aurora 適用の更新行数 = 承認件数(出力を貼る)→ 在庫確認クエリで unbuilt = 0(出力を貼る)→ ツール・台帳の変更をコミット・push・セット記録を更新。
+```
+
+- **人間の判断はゴールに含めない**: G1a と G1b の間(候補の選別 = OK / NG / 保留)・G1b と G2 の間(完成稿の 1 問ずつチャットレビュー)・G2 と G3 の間(review.html の全数レビュー)は人間の作業。ゴール到達 = 判断を開始できる状態、まで。**候補の選別で不足が出たら G1a の行をもう一度立てて追加する**(追加数 = 不足 × 4。朝夜別。セクション 1.5)
+- **証跡は会話に貼る**: 在庫クエリ・検証・更新行数・unbuilt=0 の出力は省略せずそのまま貼る(/goal の evaluator は会話ログしか見ない)
+- G2・G3(投入・配置)の承認は、見回りでは**ボードの動画 OK を承認とみなす**(承認の記録 `approvals.jsonl` に誰がいつ押したかが残り、配置はその分だけ行う。「承認の扱い」の節)。この手作業の週次補充では動画 OK に当たるのがチャットでの承認(完成稿の 1 問ずつ・`work/review.html`)なので、投入・配置はユーザーがその承認を返してから行い、承認なしで先へ進めない(Claude Code は auto mode で走らせない・Codex は `--full-auto` / `--yolo` にせず承認ポリシーを既定のままにする)
+- **確認待ちリストの照合**(Phase 19-5 で導入): G1a の行を提示する前に `docs/plans/logic-training-1.html` の「確認待ちリスト」を読み、トリガー列が**「次の週次補充」**の行があれば、今回の補充で確認する。該当行の「確認内容・判定基準」を該当するゴール(G1a〜G3 のうち確認が起きる工程)の完了条件に「確認待ちリストの『<対象>』を確認し結果列に記入」として足し、確認したら結果列に日付 + 結果を書く(OK なら行を `logic-training-1-log.html` へ移す。NG なら「NG 時の扱い」列に従う)。該当なしなら「確認待ち: 該当なし」と一言宣言して進む。ルールは `docs/plans/index.html` セクション 5.2
+- **課題表の照合(セット名)**(Phase 22-4 で導入。ルールは `docs/issues/index.html` セクション 4.8): 同じく G1a の行を提示する前に `grep -n "logic-training-1" docs/issues/index.html` で課題体系の live 表(logic-training-1 の節 + 開発レーンの節でセット名を含む行)を引き、トリガー列が**「logic-training-1 の次の週次補充」**(セット型)の行を拾う。該当行があれば、今回の補充で「同梱する(該当するゴールの完了条件に足す)/ トリガーを更新して据え置き継続 / 受容」を決めて表を更新する(黙って通り過ぎない。2026-09-12 の w1 補充で照合されなかった持ち越しが `I-033` にある)。該当なしなら「課題表: 該当なし」と一言宣言して進む
+
 
 ## エージェント別の差分(Phase 23-2 で追加)
 
-本スキルは Claude Code と Codex 直接セッションで共用する(実体は `.agents/skills/quiz-stock-replenish/SKILL.md`、`.claude/skills/quiz-stock-replenish` はシンボリックリンク)。工程 0〜7 と G1a〜G3 の切り方は共通で、違うのは次の点だけ。
+本スキルは Claude Code と Codex 直接セッションで共用する(実体は `.agents/skills/quiz-stock-replenish/SKILL.md`、`.claude/skills/quiz-stock-replenish` はシンボリックリンク)。工程 0〜7 の規定とセクション B(手作業の週次補充)の G1a〜G3 の切り方は共通で、違うのは次の点だけ。
+
+- **見回り(セクション A)は Claude Code 専用**(改修 R-4-2〔2026-11-29〕で決定): 見回りは補充ボードの読み書き(ArtifactData)と添付の上げ下ろし(Artifact)を使うが、Codex 直接セッションにはその道具がないため。**Codex 直接セッション(`$quiz-stock-replenish`)はセクション B の手作業の週次補充だけを回す**(ボードが使えないときの手順として残す)。Codex で回す前に、見回りのスケジュールタスクが止まっていること・ボードの判定が取り込まれていること(Claude Code の `bridge.py apply`)をユーザーに確かめる(「起動の形」の 2 つ目の項目)。Codex がボードのデータ・添付を触ることはない
 
 - **起動**: Claude Code は `/quiz-stock-replenish`、Codex は `$quiz-stock-replenish`。どちらも起動 = セットレーン logic-training-1 の宣言。Codex 直接セッションが触ってよいのは `content/quiz-stock/logic-training-1/` `content/video-build/logic-training-1/` `docs/plans/logic-training-1.html` `docs/plans/logic-training-1-log.html` `docs/issues/`(課題表の照合結果の反映)のみ(AGENTS.md「直接セッションのルール」)。`services/` `shared/` `database/` や共通設計書に触る必要が出たら手を止めて報告する(Claude Code の開発レーン行き。Codex では `$issue` で起票して終える)
-- **`/goal` の要否(23-4〔2026-09-21〕で追加)**: **Claude Code は G1a〜G3 をゴールとして立てる**(評価役が会話ログから完了を判定し、`or stop after N turns` のターン上限が効くため)。**Codex 直接セッションではゴールを必須にしない** — 23-3 の試行では 3 セッションとも `/goal` を使わずに工程が回り、Codex 側は完了が自己申告でターン上限も効かないため、ゴールを立てる利得が小さい(立てたい場合は下の行を使ってよい)。ただし **G1a〜G3 の工程の区切りと停止点は維持する**(G1a の後の候補選別、G1b の後の完成稿レビュー、G2・G3 の前後の承認ゲートを飛ばさない)。ゴールを立てない代わりに、**進捗と再開地点をバッチディレクトリの `STATUS.md`(`content/quiz-stock/logic-training-1/<batch>/STATUS.md`)へ都度書く** — 最終更新日・いまどの工程か(G1a / 候補選別待ち / G1b / 完成稿レビュー中 / G2 / G3)・朝夜別の候補 OK 数と不足・次に何をするか(再開地点)・承認済み / 未承認の内訳。候補の状態は `candidates/<batch>/INDEX.md`(`tally.py --write-index` の生成物)と各候補ファイルの `state` が正。セッションが切れても、別のセッションがここだけ読んで再開できる状態に保つ(2026-09-w3 のバッチが実例)
+- **`/goal` の要否(23-4〔2026-09-21〕で追加)**: **手作業の週次補充では、Claude Code は G1a〜G3 をゴールとして立てる**(見回りはゴールを立てない。スケジュールタスクの無人のセッションでは人がゴール行を打てず、1 回の見回りが溜まった分を進めて終わる形のため。評価役が会話ログから完了を判定し、`or stop after N turns` のターン上限が効くため)。**Codex 直接セッションではゴールを必須にしない** — 23-3 の試行では 3 セッションとも `/goal` を使わずに工程が回り、Codex 側は完了が自己申告でターン上限も効かないため、ゴールを立てる利得が小さい(立てたい場合は下の行を使ってよい)。ただし **G1a〜G3 の工程の区切りと停止点は維持する**(G1a の後の候補選別、G1b の後の完成稿レビュー、G2・G3 の前後の承認ゲートを飛ばさない)。ゴールを立てない代わりに、**進捗と再開地点をバッチディレクトリの `STATUS.md`(`content/quiz-stock/logic-training-1/<batch>/STATUS.md`)へ都度書く** — 最終更新日・いまどの工程か(G1a / 候補選別待ち / G1b / 完成稿レビュー中 / G2 / G3)・朝夜別の候補 OK 数と不足・次に何をするか(再開地点)・承認済み / 未承認の内訳。候補の状態は `candidates/<batch>/INDEX.md`(`tally.py --write-index` の生成物)と各候補ファイルの `state` が正。セッションが切れても、別のセッションがここだけ読んで再開できる状態に保つ(2026-09-w3 のバッチが実例)
 - **`/goal` 行(G1a〜G3。ゴールを立てる場合)**: 文面は上のコードブロックで共通。**Claude Code は行末に `or stop after N turns` を足して打つ**(N は G1a = 30・G1b = 30・G2 = 30・G3 = 15)。**Codex はその句を付けない**(Codex では無視される構文)。Codex にはターン上限がなく自動継続するため、代わりに行末へ「3 ターン進捗がなければ blocked を申告して止まる」を足す。停止は `/goal pause` / `/goal clear`(ユーザー操作)。ゴールが `complete` にならないまま利用枠に達したら `usage_limited` で止まるので、再開時はどこまで進んだかを `STATUS.md`(あれば正)・`git status`・`work/` の中身から復元する
 - **完了申告前の再確認(Codex)**: Codex の `/goal` は自己申告で完了になるため、各ゴールの完了を申告する前に実コマンドで状態を確かめ、出力を会話に貼る — G1a: `tally.py <batch dir>` の再実行(形式チェック OK・候補数が目標の 4 倍)・G1b: `tally.py` で朝夜とも不足 0 + `validate.py` / `verify_logic.py` の再実行(全問パスの出力)・G2: `ls work/review.html work/review/<バッチ名>.html` と `ls work/illustrations_raw | wc -l`(承認件数と一致)・G3: 在庫確認クエリの再実行(`unbuilt = 0`)と `git log origin/main..HEAD --oneline`(push 済みなら空)。「〜したはず」で申告しない
 - **リサーチ(工程 1)**: Claude Code は WebSearch / WebFetch(まとまった裏取りは委譲ワーカーの Codex に curl で行わせてもよい)。Codex 直接セッションは組み込みの web_search(デスクトップアプリでは既定で有効。CLI なら `codex --search` で起動)か curl で**自分で**行う(Claude との委譲の往復はしない)。採用判断の基準(folklore 級 = 安全側)は共通
 - **イラスト生成(工程 7-2)**: Claude Code は委譲ワーカーの Codex に imagegen で生成させる(手順・確認項目は 7-2 のとおり指示文に含める)。Codex 直接セッションは**組み込みの imagegen で自分で生成**し、文字混入・1536x1024 の確認も自分で行う
-- **承認モード**: G2・G3 は Aurora 更新・S3 配置を含むため、Claude Code は auto mode で走らせない、Codex は `--full-auto` / `--yolo` を使わず承認ポリシーを既定のままにする(サンドボックス外の実行やネットワーク到達の承認プロンプトがゲートを兼ねる)
+- **承認モード**: 見回り(Claude Code)では**ボードの動画 OK を承認とみなす**。配置は承認の記録 `approvals.jsonl` にある分だけ行い、無人のセッションが止まらないよう、見回りに要るコマンドだけを事前に許可しておく(許可の範囲は R-4-3 で決める。削除系・本番の設定変更は許可しない)。手作業の週次補充(セクション B)では、動画 OK に当たるのはチャットでの承認なので、Claude Code は auto mode で走らせない、Codex は `--full-auto` / `--yolo` を使わず承認ポリシーを既定のままにする(サンドボックス外の実行やネットワーク到達の承認プロンプトが、投入・配置の前のゲートを兼ねる)
 - **Codex 直接セッションの実行環境(デスクトップアプリ。Phase 23 の運用形)**: ユーザーは Windows の Codex デスクトップアプリからこのリポジトリ(WSL 上の `/home/takegaharawork/projects/AutoContentPublisherSystem`)を開く。工程が使う `docker` `uv` `python` `aws` `mysql` はすべて WSL 側にあるため、**アプリの Settings でエージェントの実行環境を Windows native から WSL に切り替え、アプリを再起動してから起動する**(Windows native = PowerShell のままだとコマンドごとに `wsl -d Ubuntu-20.04 --` を挟むことになり、サンドボックスも Windows 側になる。この状態で週次補充を回さない)。WSL モードでもアプリが読む設定ファイルは **Windows 側の `%USERPROFILE%\.codex\config.toml`**(= `C:\Users\<user>\.codex\config.toml`)で、WSL の CLI が読む `~/.codex/config.toml` とは別物(公式ドキュメントの Windows アプリの節)。承認・サンドボックスの強さはアプリの設定画面で選ぶ(承認なしの「フルアクセス」にしない)
 - **Aurora / S3 到達の設定(ユーザーが反映。本スキルは編集しない)**: Codex のサンドボックスは既定でネットワークを遮断するため、G3 の `aws rds-data` / S3 アップロード / `git push`、G1a の Web 裏取り(curl)は workspace-write サンドボックスにネットワーク許可を与えないと通らない。Windows 側の `%USERPROFILE%\.codex\config.toml` に次を足す(既存の `[projects.'...']` 節や `[windows]` 節はそのまま。WSL のプロジェクトはアプリで開いて「信頼する」を選ぶと `[projects.'\\wsl.localhost\...']` 節が自動で追加される):
 
