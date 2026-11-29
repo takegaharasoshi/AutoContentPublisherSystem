@@ -650,7 +650,7 @@
 <div class="plan-meta"><strong>R-4-1</strong><span class="plan-status">完了（2026-11-29）</span></div>
 <h3>本番のボードとリポジトリとの橋渡しツール</h3>
 <p data-field="prerequisites"><strong>着手条件：</strong>なし（改修の先頭）。</p>
-<p data-field="result"><strong>結果：</strong>2026-11-29 完了。本番のボード <a href="https://claude.ai/artifact/XA11FMxSzM3QBej5sdMfTF">https://claude.ai/artifact/XA11FMxSzM3QBej5sdMfTF</a>（ソースは <code>content/quiz-stock/logic-training-1/board/index.html</code>）と橋渡しツール <code>board/bridge.py</code>（テスト 19 件パス）を用意し、試作の判定データで候補 1 件・動画 OK 1 件の書き写しを確かめた。スマホでの見た目の確認は push 後にユーザーが行う（確認用の 5 件を載せてある）。</p>
+<p data-field="result"><strong>結果：</strong>2026-11-29 完了。本番のボード <a href="https://claude.ai/artifact/XA11FMxSzM3QBej5sdMfTF">https://claude.ai/artifact/XA11FMxSzM3QBej5sdMfTF</a>（ソースは <code>content/quiz-stock/logic-training-1/board/index.html</code>）と橋渡しツール <code>board/bridge.py</code>（テスト 19 件パス）を用意し、試作の判定データで候補 1 件・動画 OK 1 件の書き写しを確かめた。スマホでの見た目の確認は 2026-11-29 にユーザーが行い、問題なし。</p>
 </header>
 <div class="plan-step-body">
 <section><h4>1. 何をするか</h4>
@@ -693,6 +693,7 @@
 <li><strong>在庫の計算</strong>: <code>inventory --morning 4 --night 5 --now 2026-11-28T12:00+09:00</code> で朝夜とも「12/2 の分まで」= 11-28 の記録と一致。</li>
 <li><strong>添付の容量</strong>: ボードの添付の使用量を問い合わせ、上限は 1 アーティファクトあたり <strong>1 GiB・5,000 ファイル</strong>。動画 1 本は約 4.8MB なので約 220 本まで載る（レビュー待ちは多くても十数本のため十分）。</li>
 <li><strong>確認用の表示</strong>: スマホでの見た目の確認のため、配置済みの 2026-11-w2 の問題で候補 3 件・動画 2 件（添付 2 本）と見回りの結果（在庫は 11-28 の記録）を本番のボードに載せた（doc_id は <code>c-check-*</code> / <code>v-check-*</code>）。R-4-2 の最初の見回りで消す。</li>
+<li><strong>人間ゲート（2026-11-29 完了）</strong>: ユーザーがスマホで本番のボード（在庫の枠・呼び名・動画の再生）を確かめ、問題なしと判断した（直しの往復なし）。</li>
 <li><strong>決定の変更（2026-11-29・ユーザー指示）</strong>: 候補の追加の目安を朝・夜それぞれ 7 問 → <strong>21 問</strong>（在庫の目安 7 問の 3 倍）にした。改修の「決まったこと ③」と R-4-2 を直した。ボード上部の在庫の印（<code>unused_built</code> が 7 問を切ったら）は別の数なので 7 問のまま。</li>
 <li><strong>行っていないこと</strong>: 本番の Aurora・S3 への接触、投入・ビルド・配置、補充スキルの組み直し（R-4-2）、試作ページの削除。</li>
 </ul>
