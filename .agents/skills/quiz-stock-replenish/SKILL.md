@@ -23,7 +23,7 @@ logic-training-1 セットの問題ストック(`quiz_stock_items`)を、16-2 �
 
 ## A. 見回り 1 回の手順(ボード運用。Claude Code 専用)
 
-見回りは**その時点でリポジトリとボードに溜まっている分を、上から順に全部進めて終わる**。週の区切り・目標数はない。どこで止まっても、次の見回りがリポジトリの状態(候補ファイルの `state`・承認の記録 `board/approvals.jsonl`・添付の記録 `board/assets.json`・`work/build_manifest.json`・在庫クエリ)を読み直して続きから進める(再開地点を別に書かない。`STATUS.md` は作らない)。作業用のファイル(ボードのダンプ・`bridge.py` の出力)はセッションのスクラッチ `$S` に置き、リポジトリに入れない。以下 `B=content/quiz-stock/logic-training-1/board`、`V=content/video-build/logic-training-1`。
+見回りは**その時点でリポジトリとボードに溜まっている分を、上から順に全部進めて終わる**。週の区切り・目標数はない。どこで止まっても、次の見回りがリポジトリの状態(候補ファイルの `state`・承認の記録 `board/approvals.jsonl`・添付の記録 `board/assets.json`・`work/build_manifest.json`・在庫クエリ)を読み直して続きから進める(再開地点を別に書かない。`STATUS.md` は作らない)。作業用のファイル(ボードのダンプ・`bridge.py` の出力)は `$S=content/quiz-stock/logic-training-1/board/work`(gitignore 済み。見回りのたびに上書き)に置き、コミットしない。以下 `B=content/quiz-stock/logic-training-1/board`、`V=content/video-build/logic-training-1`。無人で回すときの指示文と許可の一覧は `$B/patrol/`(`prompt.md`・`settings.json`・`README.md`。R-4-3)が正で、許可の一覧にないコマンドを使わない(使うと許可の確認で止まる)。コマンドはリポジトリのルートから打ち、uv 環境が要るものは `cd services/image-batch && uv run python ../../content/...` ではなく **`uv run --directory services/image-batch python ../../content/...`** の形にする(許可は先頭一致で効くため)
 
 **A0. 入口**
 1. `git pull --rebase origin main`。作業ツリーに他セッションの変更があっても触らない(`git add` はファイル指定)
@@ -58,7 +58,7 @@ logic-training-1 セットの問題ストック(`quiz_stock_items`)を、16-2 �
 **A7. 動画 OK の配置**(承認の記録にあって `placed_at` のない分だけ。セクション 7 の 5)
 1. 前回の `work/approved.txt` を `.bak` に退避し、`python3 $B/bridge.py approved-txt --out $V/work/approved.txt`
 2. `publish.py --dry-run` → 本実行(S3 + ローカル MySQL)→ Aurora へ `work/update_prebuilt.sql` を 1 トランザクションで適用し、**更新行数 = 承認件数**を確かめる
-3. `python3 $B/bridge.py mark-placed <stock_no>...` → `bridge.py prune --board $S/board --out $S/prune` → `prune.json` の items・judgments を消し、添付を Artifact の delete(`url` + `path` = 添付 id)で消す
+3. `python3 $B/bridge.py mark-placed <stock_no>...` → `bridge.py prune --board $S/board --out $S/prune` → `prune.json` の items・judgments を ArtifactData で消す。**添付は見回りでは消さない**(Artifact の delete は人の確認が要る操作で、無人のセッションが止まるため。R-4-3 で決定)。削除待ちの本数を結果の行に書き、人がいるセッションで `prune.json` の添付 id を Artifact の delete(`url` + `path` = 添付 id)で消す(上限は約 220 本分)
 
 **A8. 候補の追加**(朝・夜を別々に数える)
 1. 判定待ちの候補(`state: unreviewed`)が**朝・夜それぞれ 21 問**(在庫の目安 7 問の 3 倍)を切っていたら、21 問になるまで足す。足す先は**その月のディレクトリ** `candidates/<YYYY-MM>/`(`batch` 欄も `YYYY-MM`。ID は月の中で続き番号)
@@ -66,7 +66,7 @@ logic-training-1 セットの問題ストック(`quiz_stock_items`)を、16-2 �
 3. `tally.py candidates/<YYYY-MM> --write-index` を回し、A6 の `export` をもう一度回して新しい候補をボードへ載せる
 
 **A9. 在庫を数える**
-1. 在庫確認クエリ(生産の詳細設計 5 章)を Aurora に Data API で流し、`python3 $B/bridge.py inventory --data-api-json <結果> --out $S/inventory.json` で朝・夜の `unused_built` と何日分・何日の分までかを出す(セクション「在庫の数え方」)
+1. 在庫確認クエリ(生産の詳細設計 5 章)を Aurora に Data API で流し(`bash $B/patrol/inventory_query.sh > $S/inventory_raw.json`。読み取りだけ)、`python3 $B/bridge.py inventory --data-api-json $S/inventory_raw.json --out $S/inventory.json` で朝・夜の `unused_built` と何日分・何日の分までかを出す(セクション「在庫の数え方」)
 2. `unbuilt` は「ボードで動画 OK 待ち + 作り直し中 + 今回の見回りで作れなかった分」と一致するはず。合わなければビルド漏れとして結果の行に書く
 
 **A10. 結果をボードに書く・締め**
