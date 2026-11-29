@@ -1,0 +1,10 @@
+{
+  "comment_id": "local-U29-02",
+  "set_code": "umigame-soup-1",
+  "content_key": "017-distant-call",
+  "media_id": "local-U29",
+  "text": "音が関係する。",
+  "final": {"answer": null, "decision": "jev", "kind": "guess_close"},
+  "reply": {"text": "惜しい！"},
+  "times": {"judged_at": "2026-12-04T14:05:14Z"}
+}

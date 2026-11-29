@@ -1,0 +1,24 @@
+{
+  "meta": {"run_at": "2026-12-04T08:30:00Z", "problems": ["U29", "U30"]},
+  "cases": [
+    {"id":"U29-a","no":"U29","text":"男は遠くにいますか？","expected_kind":"q_yesno","expected_answer":"no","accept_kinds":[],"accept_answers":["yes"]},
+    {"id":"U29-b","no":"U29","text":"誰かが返事をした？","expected_kind":"guess_close","expected_answer":null,"accept_kinds":["q_yesno"],"accept_answers":["no"]},
+    {"id":"U29-c","no":"U29","text":"返事は人の声だ。","expected_kind":"guess_wrong","expected_answer":null,"accept_kinds":["q_yesno"],"accept_answers":["no"]},
+    {"id":"common-1","no":"U29","text":"時刻は重要ですか？","expected_kind":"q_yesno","expected_answer":"irrelevant","accept_kinds":[],"accept_answers":[]},
+    {"id":"U29-d","no":"U29","text":"男は山にいますか？","expected_kind":"q_yesno","expected_answer":"yes","accept_kinds":[],"accept_answers":[]},
+    {"id":"U29-e","no":"U29","text":"声の反響が聞こえた。","expected_kind":"guess_correct","expected_answer":null,"accept_kinds":[],"accept_answers":[]},
+    {"id":"U30-a","no":"U30","text":"容器ですか？","expected_kind":"q_yesno","expected_answer":"no","accept_kinds":[],"accept_answers":[]}
+  ],
+  "rows": {
+    "jev-2c": [
+      {"case_id":"U30-a","no":"U30","record":{"final":{"kind":"q_yesno","answer":"no"},"reply":{"text":"いいえ。"}}},
+      {"case_id":"U29-e","no":"U29","record":{"final":{"kind":"guess_wrong","answer":null},"reply":{"text":"残念。"}}},
+      {"case_id":"U29-d","no":"U29","record":{"final":{"kind":"q_yesno","answer":"no"},"reply":{"text":"いいえ。"}}},
+      {"case_id":"U29-a","no":"U29","record":{"final":{"kind":"q_yesno","answer":"yes"},"reply":{"text":"123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"}}},
+      {"case_id":"U29-b","no":"U29","record":{"final":{"kind":"q_yesno","answer":"no"},"reply":{"text":"いいえ。"}}},
+      {"case_id":"U29-c","no":"U29","record":{"final":{"kind":"q_yesno","answer":"yes"},"reply":{"text":"はい。"}}},
+      {"case_id":"common-1","no":"U29","record":{"final":{"kind":"q_yesno","answer":"no"},"reply":{"text":"いいえ、重要ではありません。"}}}
+    ],
+    "luna-1b": []
+  }
+}

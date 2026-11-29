@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>カメロック補充ボード</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f5f6f9; --surface: #fff; --fg: #1d2230; --muted: #5d6578; --line: #dde1ea;
+  --accent: #2f5bd3; --accent-fg: #fff;
+  --story: #35614c; --story-bg: #e3f1e9; --misdirection: #4338a8; --misdirection-bg: #ebe9fb;
+  --ok: #17703a; --ok-bg: #e2f4e8; --ng: #b3261e; --ng-bg: #fbe6e4;
+  --hold: #7a5b00; --hold-bg: #fbf1cf;
+  --display: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #12141b; --surface: #1b1e28; --fg: #e8eaf1; --muted: #a0a7b8; --line: #2d3242;
+    --accent: #7d9cff; --accent-fg: #0d1222;
+    --story: #91d8ad; --story-bg: #19392b; --misdirection: #a9a0ff; --misdirection-bg: #26234a;
+    --ok: #6fd08f; --ok-bg: #163a24; --ng: #ff8a80; --ng-bg: #43201d;
+    --hold: #e8c65a; --hold-bg: #3a3214;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #12141b; --surface: #1b1e28; --fg: #e8eaf1; --muted: #a0a7b8; --line: #2d3242;
+  --accent: #7d9cff; --accent-fg: #0d1222;
+  --story: #91d8ad; --story-bg: #19392b; --misdirection: #a9a0ff; --misdirection-bg: #26234a;
+  --ok: #6fd08f; --ok-bg: #163a24; --ng: #ff8a80; --ng-bg: #43201d;
+  --hold: #e8c65a; --hold-bg: #3a3214;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 calc(32px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg); color: var(--fg);
+  font: 16px/1.65 "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.wrap, .report, .lane, .card, .card-body, .probe, .trial {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px;
+}
+.wrap { max-width: 640px; margin: 0 auto; gap: 16px; }
+header { padding-top: calc(20px + env(safe-area-inset-top, 0px)); }
+h1, h2, h3, h4, p, dd { margin: 0; }
+h1, .title { font-family: var(--display); line-height: 1.35; }
+h1 { font-size: 1.5rem; }
+.status { margin-top: 6px; min-height: 1.2em; font-size: .8rem; color: var(--muted); }
+.report, .card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px;
+}
+.report h2 { font-size: .95rem; }
+.report ul { margin: 0; padding-inline-start: 1.2em; font-size: .9rem; }
+.report .next, .report .none { color: var(--muted); font-size: .85rem; }
+.stale { background: var(--hold-bg); color: var(--hold); border-radius: 8px; padding: 8px 10px; font-size: .85rem; }
+.stock {
+  padding: 8px 12px; border-radius: 10px; background: var(--story-bg); color: var(--story);
+  display: flex; gap: 4px 10px; align-items: baseline; flex-wrap: wrap;
+}
+.stock .count { font-size: 1.45rem; font-variant-numeric: tabular-nums; }
+.stock .until { color: var(--fg); font-size: .9rem; }
+
+.tabs {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  padding-block: 8px; background: var(--bg);
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--bg);
+}
+button {
+  font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 10px; cursor: pointer; min-width: 0;
+}
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.tab { min-height: 48px; padding: 8px; display: flex; justify-content: center; align-items: center; gap: 8px; }
+.tab b { border-radius: 999px; background: var(--bg); color: var(--fg); padding-inline: 8px; font-size: .8rem; }
+.tab[aria-selected="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.empty {
+  color: var(--muted); text-align: center; padding: 20px 8px; border: 1px dashed var(--line); border-radius: 12px;
+}
+.card-head { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
+.chip, .verdict { font-size: .8rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; }
+.chip.story { color: var(--story); background: var(--story-bg); }
+.chip.misdirection { color: var(--misdirection); background: var(--misdirection-bg); }
+.ref, .nickname { font-size: .85rem; color: var(--muted); }
+.head-right { margin-inline-start: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.verdict { color: var(--muted); }
+.verdict.ok { color: var(--ok); background: var(--ok-bg); }
+.verdict.ng { color: var(--ng); background: var(--ng-bg); }
+.verdict.hold { color: var(--hold); background: var(--hold-bg); }
+.clear { min-height: 36px; padding: 2px 8px; font-size: .8rem; }
+.title { font-size: 1.16rem; }
+.q, .preserve { white-space: pre-wrap; }
+.q { font-size: 1.05rem; }
+details {
+  background: var(--bg); border: 1px solid var(--line); border-radius: 9px;
+  padding: 6px 10px; min-width: 0;
+}
+summary { padding-block: 6px; color: var(--accent); font-weight: 700; cursor: pointer; }
+details[open] > summary { margin-bottom: 6px; }
+dl, .rows { margin: 0; padding: 0; display: grid; gap: 8px; }
+.rows { list-style: none; }
+.rows li + li { border-top: 1px solid var(--line); padding-top: 8px; }
+dt, .detail { font-size: .8rem; color: var(--muted); }
+video { display: block; width: 100%; max-width: 100%; max-height: 70vh; border-radius: 10px; background: #12141b; }
+.probe, .trial { gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.probe h4, .trial h4 { font-size: .95rem; }
+.unresolved {
+  display: grid; gap: 8px; background: var(--ng-bg); border-inline-start: 3px solid var(--ng);
+  border-radius: 8px; padding: 8px 10px;
+}
+.unresolved strong { color: var(--ng); }
+textarea {
+  font: inherit; display: block; width: 100%; min-width: 0; min-height: 4.5em; margin-top: 4px;
+  border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px;
+  background: var(--bg); color: var(--fg); resize: vertical;
+}
+.saved, .when { font-size: .8rem; color: var(--muted); }
+.saved { min-height: 1.2em; }
+.actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.actions.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.act { min-height: 48px; padding: 4px 6px; font-weight: 700; }
+.act.ok[aria-pressed="true"] { background: var(--ok); color: var(--surface); border-color: var(--ok); }
+.act.ng[aria-pressed="true"] { background: var(--ng); color: var(--surface); border-color: var(--ng); }
+.act.hold[aria-pressed="true"] { background: var(--hold); color: var(--surface); border-color: var(--hold); }
+.trial-save { min-height: 44px; padding: 4px 10px; justify-self: start; }
+
+@media (prefers-reduced-motion: no-preference) { .act, .tab { transition: background-color .15s, color .15s; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>カメロック補充ボード</h1>
+    <p class="status" id="status" role="status">読み込み中…</p>
+  </header>
+
+  <section class="report" aria-labelledby="report-head">
+    <h2 id="report-head">最後の見回り</h2>
+    <p class="stale" id="report-stale" role="alert" hidden></p>
+    <p class="none" id="report-none">まだ見回りの記録がありません。</p>
+    <div class="stock" id="stock" hidden>
+      <span>在庫 <b class="count" id="stock-count"></b> 問</span>
+      <span class="until" id="stock-until"></span>
+    </div>
+    <ul id="report-lines" hidden></ul>
+    <p class="next" id="report-next" hidden></p>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="補充の段階">
+    <button type="button" class="tab" role="tab" id="tab-candidate" aria-selected="true" aria-controls="lane" data-lane="candidate">
+      候補 <b id="n-candidate">–</b>
+    </button>
+    <button type="button" class="tab" role="tab" id="tab-review" aria-selected="false" aria-controls="lane" data-lane="review" tabindex="-1">
+      仕上がり <b id="n-review">–</b>
+    </button>
+  </nav>
+
+  <section class="lane" id="lane" role="tabpanel" aria-labelledby="tab-candidate">
+    <p class="empty">問題を読み込んでいます。</p>
+  </section>
+</div>
+<script>
+(() => {
+  const LANES = {
+    candidate: { hint: "未判定", verdicts: { ok: "OK", ng: "NG", hold: "保留" }, comment: "理由（任意）" },
+    review: { hint: "未レビュー", verdicts: { ok: "OK", ng: "作り直し" }, comment: "コメント（作り直しのときは必須）" },
+  };
+  const TYPES = { story: "物語", misdirection: "誤誘導" };
+  const KINDS = {
+    q_yesno: "はい・いいえの質問", q_multi: "複数の質問", q_open: "自由回答の質問",
+    guess_correct: "正解", guess_close: "惜しい", guess_wrong: "不正解",
+    ask_hint: "ヒントの要求", ask_spoiler: "真相の要求", ask_howto: "遊び方",
+    impression: "感想", greeting: "挨拶", cheer: "応援", chat: "雑談", request: "要望",
+    complaint: "不満", mention: "メンション", emoji_only: "絵文字のみ", troll: "荒らし",
+    abuse: "暴言", spam: "スパム", personal_info: "個人情報", foreign: "外国語",
+  };
+  const ANSWERS = { yes: "はい", no: "いいえ", irrelevant: "関係ない" };
+  const CAUSES = { label: "ラベル", wobble: "判定の揺れ", fact_sheet: "確定事実シート", open: "未解決" };
+  const TRIGGERS = { schedule: "定時の見回り", relay: "中継で起動" };
+  const TIME_FORMAT = new Intl.DateTimeFormat("ja-JP", {
+    timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit",
+  });
+
+  let items = [];
+  let judgments = new Map();
+  let judgmentsReady = false;
+  let current = "candidate";
+  let itemsReady = false;
+  let db = null;
+  let myId = "";
+  let shownKey = "";
+  const cards = new Map();
+  const queues = new Map();
+
+  const $ = id => document.getElementById(id);
+  function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, value] of Object.entries(attrs || {})) {
+      if (key === "text") node.textContent = value;
+      else node.setAttribute(key, value);
+    }
+    node.append(...children.filter(child => child != null));
+    return node;
+  }
+
+  const setStatus = text => { $("status").textContent = text; };
+  const nameOf = it => it.name || it.title || it.id;
+  const errorCode = error => error?.code || "error";
+  function fmt(iso) {
+    const date = Date.parse(iso);
+    return Number.isFinite(date) ? TIME_FORMAT.format(date) : "";
+  }
+
+  function fold(label, content) {
+    return el("details", null, el("summary", { text: label }), content);
+  }
+  function textBlock(text) {
+    return el("p", { class: "preserve", text: text ?? "" });
+  }
+  function field(label, value) {
+    if (value == null || value === "" || (Array.isArray(value) && !value.length)) return null;
+    return el("div", null, el("dt", { text: label }),
+      el("dd", { class: "preserve", text: Array.isArray(value) ? value.join("・") : String(value) }));
+  }
+  function rows(values, render) {
+    return el("ul", { class: "rows" }, ...values.map(value => el("li", null, render(value))));
+  }
+  function outcome(kind, answer) {
+    return [KINDS[kind] || kind, ANSWERS[answer] || answer].filter(Boolean).join("・") || "記録なし";
+  }
+
+  function probeCase(row, note) {
+    return el("div", null,
+      textBlock(row.text),
+      el("p", { class: "detail", text: row.id + " · " + (row.match ? "一致" : "不一致") }),
+      el("dl", null,
+        field("期待", outcome(row.expected_kind, row.expected_answer)),
+        field("実際", outcome(row.got_kind, row.got_answer)),
+        field("返信", row.reply),
+        field("原因", note && (CAUSES[note.cause] || note.cause)),
+        field("対応", note?.action)));
+  }
+  function probeSection(probe) {
+    if (!probe) return el("p", { class: "detail", text: "機械プローブの記録はありません。" });
+    const cases = probe.cases || [];
+    const notes = probe.notes || {};
+    const unresolvedIds = new Set(probe.unresolved || []);
+    const unresolved = cases.filter(row => unresolvedIds.has(row.id));
+    const resolved = cases.filter(row => !row.match && !unresolvedIds.has(row.id) && notes[row.id]);
+    return el("section", { class: "probe" },
+      el("h4", { text: "機械プローブ " + probe.matched + " / " + probe.total + " 一致" }),
+      unresolved.length ? el("div", { class: "unresolved" },
+        el("strong", { text: "未解決の不一致 " + unresolved.length + " 件" }),
+        rows(unresolved, row => probeCase(row, notes[row.id]))) : null,
+      resolved.length ? fold("対応済みの不一致 (" + resolved.length + " 件)",
+        rows(resolved, row => probeCase(row, notes[row.id]))) : null,
+      fold("全ケース (" + cases.length + " 件)", rows(cases, row => probeCase(row, notes[row.id]))));
+  }
+
+  function cardBody(it) {
+    if (it.lane === "candidate") {
+      return [
+        el("h3", { class: "title", text: nameOf(it) }),
+        el("p", { class: "q", text: it.problem || "" }),
+        fold("正解判定", textBlock(it.correct)), fold("真相（コア宣言）", textBlock(it.core)),
+        fold("照合メモ", textBlock(it.match_note)),
+      ];
+    }
+    const url = it.video_url;
+    const video = typeof url === "string" && (url.startsWith("/_blob/") || url.startsWith("https://"))
+      ? el("video", { src: url, controls: "", playsinline: "", preload: "metadata", "aria-label": it.title || nameOf(it) })
+      : el("p", { class: "detail", text: "動画を読み込めません。" });
+    const criteria = it.judge_criteria || {};
+    const coreWords = it.core_words || {};
+    return [
+      el("h3", { class: "title", text: it.title || nameOf(it) }),
+      el("p", { class: "nickname", text: "呼び名 " + nameOf(it) }),
+      video, el("p", { class: "q", text: it.problem_text || "" }),
+      fold("真相", textBlock(it.truth)),
+      fold("確定事実シート", rows(it.fact_sheet || [], textBlock)),
+      fold("想定質問", rows(it.expected_questions || [], pair =>
+        el("div", null, textBlock(pair.q), el("p", { class: "detail", text: pair.a })))),
+      fold("プレイ例", rows(it.play_example || [], line =>
+        el("p", { class: "preserve", text: (line.role === "master" ? "カメロック" : "質問者") + "　" + line.text }))),
+      fold("正解判定の基準", el("dl", null,
+        field("コアの要点", it.core_points),
+        ...(criteria.points || []).map((point, index) => el("div", null,
+          el("dt", { text: it.core_points?.[index] || "要点 " + (index + 1) }),
+          el("dd", { class: "preserve", text: "当てた　" + point.hit + "\n触れた　" + point.touch }))),
+        field("誤りの例", criteria.errors))),
+      fold("核心語", el("dl", null, field("語", coreWords.words), field("除外語", coreWords.except))),
+      fold("キャプション", textBlock(it.caption)),
+      fold("前回の真相", textBlock(it.reveal_text)),
+      fold("コア宣言", textBlock(it.core)),
+      fold("動画の文言", el("dl", null, field("難易度", it.difficulty), field("つかみ", it.hook),
+        field("ナレーション（問題文）", it.narration?.problem), field("ナレーション（遊び方）", it.narration?.rule))),
+      probeSection(it.probe),
+    ];
+  }
+
+  function trialResults(it) {
+    const results = it.trials || [];
+    if (!results.length) return el("p", { class: "detail", text: "試した結果はまだありません。" });
+    return rows(results, row => el("div", null, textBlock(row.text),
+      el("p", { class: "detail", text: outcome(row.kind, row.answer) }), textBlock(row.reply)));
+  }
+
+  function documentVersion(snap) {
+    return snap?.version ?? snap?.metadata?.version;
+  }
+  function writeJudgment(it, patch) {
+    const previous = queues.get(it.id) || Promise.resolve();
+    const task = previous.catch(() => {}).then(async () => {
+      if (!db) throw new Error("db unavailable");
+      const ref = db.doc("judgments/" + it.id);
+      const known = judgments.get(it.id);
+      const snap = typeof ref.get === "function" ? await ref.get() : null;
+      if (!snap && !judgmentsReady) throw new Error("judgments unavailable");
+      const base = (snap ? (snap.exists ? snap.data() : null) : known?.data) || {};
+      const version = snap ? documentVersion(snap) : known?.version;
+      const next = {
+        decision: null, comment: "", ...base, ...patch, item: it.id, lane: it.lane,
+        by: patch.decision !== undefined ? myId : (base.by || myId),
+      };
+      // The page-side db.set takes no version option (runtime contract 0.2.99), as in the logic board.
+      const result = await ref.set(next);
+      // A snapshot received during the write is the more recent source.
+      if (judgments.get(it.id) === known) {
+        judgments.set(it.id, { data: next, version: documentVersion(result) ?? version });
+      }
+      return next;
+    });
+    queues.set(it.id, task);
+    const cleanup = () => { if (queues.get(it.id) === task) queues.delete(it.id); };
+    task.then(cleanup, cleanup);
+    return task;
+  }
+
+  async function saveComment(card) {
+    clearTimeout(card.timer);
+    if (!card.commentDirty || card.savingComment === card.commentEdit || !cards.has(card.it.id)) return;
+    const edit = card.commentEdit;
+    card.savingComment = edit;
+    const at = new Date().toISOString();
+    try {
+      await writeJudgment(card.it, { comment: card.comment.value, comment_at: at });
+      if (edit === card.commentEdit) {
+        card.commentDirty = false;
+        card.saved.textContent = "コメントを保存しました（" + fmt(at) + "）";
+      }
+    } catch (error) {
+      if (edit === card.commentEdit) {
+        card.saved.textContent = "コメントを保存できませんでした（" + errorCode(error) + "）。もう一度入力してください。";
+      }
+    } finally {
+      if (card.savingComment === edit) card.savingComment = undefined;
+    }
+  }
+
+  async function decide(card, decision) {
+    const it = card.it;
+    const comment = card.comment.value;
+    if (it.lane === "review" && decision === "ng" && !comment.trim()) {
+      setStatus("直してほしい点を書いてから「作り直し」を押してください。");
+      card.comment.focus();
+      return;
+    }
+    clearTimeout(card.timer);
+    const edit = card.commentEdit;
+    const at = new Date().toISOString();
+    try {
+      await writeJudgment(it, { decision, comment, at, comment_at: at });
+      if (edit === card.commentEdit) {
+        card.commentDirty = false;
+        card.saved.textContent = "";
+      }
+      setStatus(nameOf(it) + " を「" + LANES[it.lane].verdicts[decision] + "」で保存しました。");
+    } catch (error) {
+      setStatus("判定を保存できませんでした（" + errorCode(error) + "）。もう一度押してください。");
+    }
+    render();
+  }
+
+  async function clearDecision(card) {
+    card.clear.disabled = true;
+    try {
+      await writeJudgment(card.it, { decision: null, at: null });
+      setStatus(nameOf(card.it) + " の判定を取り消しました。");
+    } catch (error) {
+      setStatus("判定を取り消せませんでした（" + errorCode(error) + "）。もう一度押してください。");
+    } finally {
+      card.clear.disabled = false;
+    }
+    render();
+  }
+
+  async function saveTrial(card) {
+    const text = card.trialText.value;
+    card.trialSave.disabled = true;
+    const at = new Date().toISOString();
+    try {
+      await writeJudgment(card.it, { trial_text: text, trial_at: at });
+      if (card.trialText.value === text) card.trialDirty = false;
+      card.trialSaved.textContent = "依頼を保存しました（" + fmt(at) + "）";
+    } catch (error) {
+      card.trialSaved.textContent = "依頼を保存できませんでした（" + errorCode(error) + "）。もう一度押してください。";
+    } finally {
+      card.trialSave.disabled = false;
+    }
+  }
+
+  function buildCard(it) {
+    const lane = LANES[it.lane];
+    const card = { it, commentEdit: 0 };
+    const chip = el("span", { class: "chip " + it.puzzle_type, text: TYPES[it.puzzle_type] || "" });
+    const ref = el("span", { class: "ref", text: it.cand_id || it.stock_no || it.id });
+    card.verdict = el("span", { class: "verdict" });
+    card.clear = el("button", { type: "button", class: "clear", text: "クリア", "aria-label": "判定をクリア" });
+    card.clear.addEventListener("click", () => clearDecision(card));
+    const head = el("div", { class: "card-head" }, chip, ref,
+      el("div", { class: "head-right" }, card.clear, card.verdict));
+    card.body = el("div", { class: "card-body" });
+
+    let trial = null;
+    if (it.lane === "review") {
+      card.trialText = el("textarea", { rows: "3", placeholder: "1 行に 1 件", "aria-label": "試したいコメント" });
+      card.trialText.addEventListener("input", () => {
+        card.trialDirty = true;
+        card.trialSaved.textContent = "";
+      });
+      card.trialSave = el("button", { type: "button", class: "trial-save", text: "試したいコメントを保存" });
+      card.trialSave.addEventListener("click", () => saveTrial(card));
+      card.trialSaved = el("p", { class: "saved", role: "status" });
+      card.trialResults = el("div");
+      trial = el("section", { class: "trial" }, el("h4", { text: "試したいコメント" }),
+        card.trialText, card.trialSave, card.trialSaved, card.trialResults);
+    }
+
+    card.comment = el("textarea", { rows: "3", placeholder: lane.comment, "aria-label": lane.comment });
+    card.saved = el("p", { class: "saved", role: "status" });
+    card.comment.addEventListener("input", () => {
+      card.commentDirty = true;
+      card.commentEdit += 1;
+      card.saved.textContent = "入力中…";
+      clearTimeout(card.timer);
+      card.timer = setTimeout(() => saveComment(card), 800);
+    });
+    card.comment.addEventListener("blur", () => saveComment(card));
+    card.buttons = Object.entries(lane.verdicts).map(([value, label]) => {
+      const text = it.lane === "review" && value === "ok" ? "OK（配置を承認）" : label;
+      const button = el("button", { type: "button", class: "act " + value, "aria-pressed": "false", text });
+      button.addEventListener("click", () => decide(card, value));
+      return [value, button];
+    });
+    const actions = el("div", { class: "actions" + (it.lane === "review" ? " two" : "") },
+      ...card.buttons.map(([, button]) => button));
+    card.when = el("p", { class: "when" });
+    card.node = el("article", { class: "card" }, head, card.body, trial, card.comment, card.saved, actions, card.when);
+    cards.set(it.id, card);
+    return card;
+  }
+
+  function updateCard(it) {
+    const card = cards.get(it.id) || buildCard(it);
+    card.it = it;
+    const signature = JSON.stringify(it);
+    if (signature !== card.signature) {
+      const open = new Set([...card.body.querySelectorAll("details[open] > summary")].map(node => node.textContent));
+      card.body.replaceChildren(...cardBody(it));
+      for (const summary of card.body.querySelectorAll("details > summary")) {
+        summary.parentElement.open = open.has(summary.textContent);
+      }
+      if (card.trialResults) card.trialResults.replaceChildren(trialResults(it));
+      card.signature = signature;
+    }
+    const saved = judgments.get(it.id)?.data || {};
+    const decision = saved.decision;
+    const label = LANES[it.lane].verdicts[decision];
+    card.verdict.className = "verdict" + (label ? " " + decision : "");
+    card.verdict.textContent = label || LANES[it.lane].hint;
+    card.clear.hidden = !decision;
+    for (const [value, button] of card.buttons) button.setAttribute("aria-pressed", String(decision === value));
+    if (!card.commentDirty && document.activeElement !== card.comment) card.comment.value = saved.comment || "";
+    card.when.textContent = decision && saved.at ? "判定 " + fmt(saved.at) : "";
+    if (card.trialText && !card.trialDirty && document.activeElement !== card.trialText) {
+      card.trialText.value = saved.trial_text || "";
+      if (saved.trial_at && !card.trialSaved.textContent) {
+        card.trialSaved.textContent = "依頼の保存 " + fmt(saved.trial_at);
+      }
+    }
+    return card.node;
+  }
+
+  function render() {
+    if (!itemsReady) return;
+    for (const lane of Object.keys(LANES)) {
+      const list = items.filter(item => item.lane === lane);
+      const open = list.filter(item => !judgments.get(item.id)?.data.decision).length;
+      $("n-" + lane).textContent = open + "/" + list.length;
+      const tab = $("tab-" + lane);
+      tab.setAttribute("aria-selected", String(lane === current));
+      tab.tabIndex = lane === current ? 0 : -1;
+    }
+    const list = items.filter(item => item.lane === current).sort((a, b) => (a.order || 0) - (b.order || 0));
+    const panel = $("lane");
+    panel.setAttribute("aria-labelledby", "tab-" + current);
+    const key = current + ":" + list.map(item => item.id).join(",");
+    const nodes = list.map(updateCard);
+    if (key === shownKey) return;
+    panel.replaceChildren(...nodes);
+    if (!nodes.length) {
+      panel.append(el("p", { class: "empty", text: current === "candidate"
+        ? "判定を待っている候補はありません。" : "レビューを待っている仕上がりはありません。" }));
+    }
+    shownKey = key;
+  }
+
+  let lastReport = null;
+  function renderStale() {
+    const since = Date.parse(lastReport?.at);
+    const hours = Math.floor((Date.now() - since) / 3600000);
+    $("report-stale").hidden = !(hours >= 24);
+    $("report-stale").textContent = hours >= 24 ? "最後の見回りから " + hours + " 時間たっています。" : "";
+  }
+  function renderReport(report) {
+    lastReport = report;
+    renderStale();
+    const hasReport = Boolean(report?.at);
+    const trigger = TRIGGERS[report?.trigger];
+    $("report-none").hidden = hasReport;
+    $("report-head").textContent = hasReport
+      ? "最後の見回り " + fmt(report.at) + (trigger ? "（" + trigger + "）" : "") : "最後の見回り";
+    const inventory = report?.inventory;
+    $("stock").hidden = !Number.isFinite(inventory?.unused_built);
+    $("stock-count").textContent = inventory?.unused_built ?? "";
+    $("stock-until").textContent = inventory?.until_label ? inventory.until_label + "の分まで"
+      : inventory?.unused_built === 0 ? "在庫切れ" : "";
+    const lines = Array.isArray(report?.lines) ? report.lines : [];
+    $("report-lines").replaceChildren(...lines.map(text => el("li", { text })));
+    $("report-lines").hidden = !lines.length;
+    $("report-next").textContent = report?.next || "";
+    $("report-next").hidden = !report?.next;
+  }
+  setInterval(renderStale, 600000);
+
+  for (const tab of document.querySelectorAll(".tab")) {
+    const select = () => {
+      current = tab.dataset.lane;
+      render();
+      window.scrollTo({ top: 0 });
+    };
+    tab.addEventListener("click", select);
+    tab.addEventListener("keydown", event => {
+      if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+      event.preventDefault();
+      const other = $("tab-" + (current === "candidate" ? "review" : "candidate"));
+      other.click();
+      other.focus();
+    });
+  }
+
+  async function connect() {
+    const api = window.claude;
+    if (!api?.use) {
+      setStatus("保存するには claude.ai でボードを開いてください。");
+      $("lane").replaceChildren();
+      return;
+    }
+    const timeout = setTimeout(() => setStatus("ボードの応答を待っています。"), 10000);
+    try {
+      const [database, user] = await Promise.all([
+        api.use("db"), Promise.resolve(api.use("user")).catch(() => null),
+      ]);
+      db = database;
+      if (!db) throw new Error("db unavailable");
+      if (user) {
+        try { myId = await user.id(); } catch (error) { myId = ""; }
+      }
+      db.collection("items").onSnapshot(snap => {
+        items = snap.docs.map(doc => ({ ...doc.data(), id: doc.id }))
+          .filter(it => it.lane === "candidate" || it.lane === "review");
+        const ids = new Set(items.map(it => it.id));
+        for (const [id, card] of cards) {
+          if (!ids.has(id)) {
+            clearTimeout(card.timer);
+            cards.delete(id);
+          }
+        }
+        itemsReady = true;
+        if (!snap.metadata?.fromCache) {
+          clearTimeout(timeout);
+          setStatus("最新の状態です。");
+        }
+        render();
+      }, error => { clearTimeout(timeout); setStatus("問題を読み込めませんでした（" + errorCode(error) + "）。"); });
+      db.collection("judgments").onSnapshot(snap => {
+        judgments = new Map(snap.docs.map(doc => [doc.id, { data: doc.data(), version: documentVersion(doc) }]));
+        judgmentsReady = true;
+        render();
+      }, error => setStatus("判定を読み込めませんでした（" + errorCode(error) + "）。"));
+      db.doc("reports/latest").onSnapshot(snap => renderReport(snap.exists ? snap.data() : null), () => renderReport(null));
+    } catch (error) {
+      clearTimeout(timeout);
+      setStatus("ボードに接続できませんでした（" + errorCode(error) + "）。");
+    }
+  }
+  connect();
+})();
+</script>
+</body>
+</html>
