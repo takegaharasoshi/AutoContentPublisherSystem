@@ -416,3 +416,20 @@ def test_register_asset_validates_id_and_records_digest(fixture_tree: Path) -> N
 def test_validate_name_rejects_single_character_answer_core() -> None:
     assert bridge.validate_name("王様が羊になる話", "羊(「王」に角2本としっぽで「羊」)") is not None
     assert bridge.validate_name("わがままな王様", "羊(「王」に角2本としっぽで「羊」)") is None
+
+
+def test_parse_data_api_uses_label_for_aliased_columns(tmp_path: Path) -> None:
+    """Data API は別名の列の name を空にし、label に入れる(2026-11-29 の本番の出力の形)。"""
+    path = tmp_path / "raw.json"
+    meta = [{"name": "quiz_type", "label": "quiz_type"}, {"name": "difficulty", "label": "difficulty"}]
+    meta += [{"name": "", "label": key} for key in ("unused_built", "unbuilt", "used", "total_uses")]
+    path.write_text(json.dumps({
+        "columnMetadata": meta,
+        "records": [
+            [{"stringValue": "L1"}, {"stringValue": "deep"}, {"stringValue": "4"}, {"stringValue": "0"}, {"stringValue": "94"}, {"stringValue": "112"}],
+            [{"stringValue": "L1"}, {"stringValue": "light"}, {"stringValue": "3"}, {"stringValue": "0"}, {"stringValue": "96"}, {"stringValue": "112"}],
+        ],
+    }), encoding="utf-8")
+    counts = bridge.inventory_from_rows(bridge.parse_data_api(path))
+    assert counts["morning"]["count"] == 3
+    assert counts["night"]["count"] == 4

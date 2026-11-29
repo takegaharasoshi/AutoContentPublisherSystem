@@ -804,6 +804,7 @@
 <li><strong>中継役</strong>: <code>C:\Users\TakegahraWork\coach-relay\CLAUDE.md</code> を本番の文面へ（送る文を「指示文の 2 のとおりセクション A を A0 から・きっかけは relay」に、24 時間より前のセッションへ送ったときの注意、見回りが 1 本もないときの返事、新しいセッションを立ち上げない、を追加）。差分は下の記録、全文の控えは <code>patrol/README.md</code> の 4 章。</li>
 <li><strong>ボードの注意</strong>: 「最後の見回り」の時刻から 24 時間以上たつと、枠の上に「最後の見回りから N 時間たっています。PC のスリープや、許可の確認で見回りが止まっているかもしれません…」を出す（10 分ごとに見直す）。同じ URL へ出し直し（Version 3）。</li>
 <li><strong>許可の確認（未了）</strong>: ローカル設定を読まずに <code>settings.json</code> だけを効かせる <code>claude -p --setting-sources project --settings … --permission-mode dontAsk</code> で試そうとしたが、WSL の <code>claude</code> が未ログイン（<code>loggedIn: false</code>）、API キーは残高不足で起動できなかった。この試行で <code>Write(...)</code> の規則は効かない（<code>Edit(...)</code> がすべての編集の道具に効く）と警告が出たので外した。ボードの読み取り（items 5 件・judgments 0 件のダンプ）はこのセッションの ArtifactData で通っている。</li>
+<li><strong>在庫の数えの不具合を直した</strong>: 本番の Aurora に <code>inventory_query.sh</code> を流すと、Data API は別名の列（<code>AS unused_built</code> 等）の <code>name</code> を空にして <code>label</code> に入れるため、<code>bridge.py inventory</code> が朝夜とも 0 問と出した。<code>parse_data_api</code> が <code>label</code> を先に見るように直し、本番と同じ形のテストを 1 件足した（20 件パス）。直した後の本番の読み取り（2026-11-29 12:20）= 朝 3 問・12/2 の分まで / 夜 4 問・12/2 の分まで（11-28 の記録と一致）。判定の取り込みのドライランは「適用 0 件・作り直し 0 件・スキップ 0 件」（ボードは確認用のデータだけで判定なし）。どちらもこのセッションでの実行で、許可の一覧だけでの確認ではない。</li>
 </ul>
 </div>
 </details>

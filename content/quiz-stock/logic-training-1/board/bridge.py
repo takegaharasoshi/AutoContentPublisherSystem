@@ -941,7 +941,15 @@ def parse_data_api(path: Path) -> list[dict[str, Any]]:
         raise ValueError("Data API JSON に records がありません")
     default_columns = ["quiz_type", "difficulty", "unused_built", "unbuilt", "used", "total_uses"]
     metadata = data.get("columnMetadata")
-    columns = [str(col.get("name")) for col in metadata if isinstance(col, dict) and col.get("name")] if isinstance(metadata, list) else default_columns
+    if isinstance(metadata, list):
+        # 別名(AS unused_built 等)の列は name が空で label に入るため、label を先に見る
+        columns = [
+            str((col.get("label") or col.get("name") or (default_columns[i] if i < len(default_columns) else f"col{i}")))
+            if isinstance(col, dict) else (default_columns[i] if i < len(default_columns) else f"col{i}")
+            for i, col in enumerate(metadata)
+        ]
+    else:
+        columns = default_columns
     result: list[dict[str, Any]] = []
     for record in data["records"]:
         if not isinstance(record, list):
