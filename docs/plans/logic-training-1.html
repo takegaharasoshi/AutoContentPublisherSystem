@@ -747,7 +747,7 @@
 <li><strong>Codex 直接セッション</strong>（決定）: ボードを読み書きできないため、見回りは Claude Code 専用、Codex は手作業の週次補充だけを回す（スキルの差分節）。確認待ちの「Phase 23-3 Codex 直接セッションでの週次補充」はトリガー据え置き（その旨を行に追記）。</li>
 <li><strong>決めたこと（細部）</strong>: 動画 OK の前に投入する（未配置の行は出題されない。作り直しは <code>video_s3_key IS NULL</code> 条件つきの UPDATE、問題ごと差し替えは <code>is_active=0</code>）。コメントのない作り直しは推測で直さずボードに残す。余剰 OK（2026-11-w3 の m23・n23）は最初の見回りで清書し、呼び名が無ければ清書時に付ける。確認用データ（<code>c-check-*</code> / <code>v-check-*</code>・添付 2 本）は最初の見回り（R-4-4 の試運転）で消す。</li>
 <li><strong>生産の詳細設計</strong>: 図 1 をボードの 2 つの関所の流れへ、要約に「人の判断の場所」、表 1 にバッチ名・<code>board/</code>、2.3 の倍率の古い記載（× 2）を見回り / 手作業の 2 通りへ、2.5・2.6・3.5・3.6・5 章に見回りの扱い、<strong>6 章 補充ボードと見回り</strong>（6.1 ボードと起こし方・6.2 1 回の流れ・6.3 承認と正・6.4 使えないとき）と D-12（ボードで判断・動画 OK = 配置の承認）・D-13（動画 OK の前に投入）・D-14（候補 21 問・作り続ける）を足した。</li>
-<li><strong>共通側の洗い出し</strong>: 機能別の基本設計 logic-training-1 の生産（図 1・関所の表）・生産の共通の基本設計（きっかけ・動画レビュー）・基本設計（全体。週 1 回の補充）・<code>AGENTS.md</code>（<code>$quiz-stock-replenish</code> = 週次補充）が週次補充の書き方のまま。切り替え前に直すと現行の本線と食い違うため、<a href="../issues/index.html#I-053">I-053</a> に起票し、R-4-4 の go まで据え置き。</li>
+<li><strong>共通側の洗い出し</strong>: 機能別の基本設計 logic-training-1 の生産（図 1・関所の表）・生産の共通の基本設計（きっかけ・動画レビュー）・基本設計（全体。週 1 回の補充）・<code>AGENTS.md</code>（<code>$quiz-stock-replenish</code> = 週次補充）が週次補充の書き方のまま。切り替え前に直すと現行の本線と食い違うため、<a href="../issues/index.html#I-053">I-053</a> に起票し、R-4-4 の go まで据え置き。完了後、ユーザー承認（当日中に切り替える前提）で <code>AGENTS.md</code> の許可レーンの記載だけ先に書き換えた（Codex は手作業の週次補充だけ・ボードに触れない）。</li>
 <li><strong>検査</strong>: <code>docs_check.py --widths 360,390,768,1280</code> = OK（判断の記録へのリンク 352 件・不備 0）、<code>--plan-only</code> = OK。</li>
 </ul>
 </div>
