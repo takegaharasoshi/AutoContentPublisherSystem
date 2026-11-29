@@ -38,7 +38,17 @@ INSERT INTO quiz_stock_items (set_id, content_key, quiz_type, difficulty, questi
 VALUES ((SELECT id FROM batch_sets WHERE set_code = 'logic-training-1'),
         (SELECT CONCAT('night-', LPAD(COALESCE(MAX(CAST(SUBSTRING_INDEX(t.content_key, '-', -1) AS UNSIGNED)), 0) + 1, 3, '0')) FROM (SELECT q.content_key FROM quiz_stock_items q JOIN batch_sets b ON b.id = q.set_id WHERE b.set_code = 'logic-training-1' AND q.content_key LIKE 'night-%') t),
         'L1', 'deep',
-        '大金持ちが銀行で5万円だけ借り、担保に高級車を預けて旅に出た。2週間後、利子の数百円を払って車を引き取った。お金には少しも困っていない。なぜ借りた?',
+        '大金持ちが駅前にある銀行で5万円だけ借り、担保に高級車を預けた。2週間後、利子の数百円を払って車を引き取った。お金には少しも困っていない。なぜ借りた?',
         '格安で安全な駐車場がわりにした',
-        '{"hook":"金持ちがなぜか借金だ!","hint":"お金のほかの得を探せ!","question":"大金持ちが銀行で5万円だけ借り、担保に高級車を預けて旅に出た。2週間後、利子の数百円を払って車を引き取った。お金には少しも困っていない。なぜ借りた?","answer":"格安で安全な駐車場がわりにした","explanation":"ねらいはお金ではなく、車の預け先だ。銀行は担保の車をしっかり保管してくれる。2週間の駐車料金が、利子の数百円ですんだわけだ。","coach_comment":"ものの使い道は一つじゃないぞ!","tags":["水平思考","夜の一問","発想転換"],"summary":"大金持ちが高級車を担保に 5 万円だけ借りて旅に出て、2 週間後に利子の数百円で車を引き取った理由を問う水平思考。答えは格安で安全な駐車場がわり。","illustration_scene":"夜の銀行の前。石づくりの建物の入口に明かりがともる。入口の前に、つやのある赤い高級車が1台とまっている。そのわきに、旅行かばんを持った紳士が後ろ姿で立ち、片手で車のかぎを、制服の行員に差し出している。行員も後ろ姿。空に三日月と星。車の上に大きな「?」。顔は描かない。「?」以外の文字・数字は描かない。"}',
+        '{"hook":"金持ちがなぜか借金だ!","hint":"お金のほかの得を探せ!","question":"大金持ちが駅前にある銀行で5万円だけ借り、担保に高級車を預けた。2週間後、利子の数百円を払って車を引き取った。お金には少しも困っていない。なぜ借りた?","answer":"格安で安全な駐車場がわりにした","explanation":"ねらいはお金ではなく、車の預け先だ。銀行は担保の車をしっかり保管してくれる。2週間の駐車料金が、利子の数百円ですんだわけだ。","coach_comment":"ものの使い道は一つじゃないぞ!","tags":["水平思考","夜の一問","発想転換"],"summary":"大金持ちが高級車を担保に 5 万円だけ借りて旅に出て、2 週間後に利子の数百円で車を引き取った理由を問う水平思考。答えは格安で安全な駐車場がわり。","illustration_scene":"夜の銀行の前。石づくりの建物の入口に明かりがともる。入口の前に、つやのある赤い高級車が1台とまっている。そのわきに、旅行かばんを持った紳士が後ろ姿で立ち、片手で車のかぎを、制服の行員に差し出している。行員も後ろ姿。空に三日月と星。車の上に大きな「?」。顔は描かない。「?」以外の文字・数字は描かない。"}',
         '類型: 借金の目的がお金ではなく担保の車の保管にある定番の小話を問いの形にしたもの(作者不詳。車種や人物を変えて広く流布)。流布例: https://forums.anandtech.com/threads/free-parking.1500000 ・ https://news.amomama.com/267306-daily-joke-resourceful-millionaire-takes.html (2026-11-30 に直接開いて確認)。文面はオリジナルに書き下ろし(表現は書き直し済み)。', 1);
+
+-- A109
+INSERT INTO quiz_stock_items (set_id, content_key, quiz_type, difficulty, question_text, answer_text, content_fields, source_note, is_active)
+VALUES ((SELECT id FROM batch_sets WHERE set_code = 'logic-training-1'),
+        (SELECT CONCAT('morning-', LPAD(COALESCE(MAX(CAST(SUBSTRING_INDEX(t.content_key, '-', -1) AS UNSIGNED)), 0) + 1, 3, '0')) FROM (SELECT q.content_key FROM quiz_stock_items q JOIN batch_sets b ON b.id = q.set_id WHERE b.set_code = 'logic-training-1' AND q.content_key LIKE 'morning-%') t),
+        'L1', 'light',
+        'カードの漢字は、ある決まりで集められた仲間だ。「?」に入るのは数字ではなく、数字が化けた漢字1字。なんだ?',
+        '士(十一を重ねた字。31日ない月)',
+        '{"hook":"偶数かと思ったら九だぞ!","hint":"カレンダーを思い出せ!","question":"カードの漢字は、ある決まりで集められた仲間だ。「?」に入るのは数字ではなく、数字が化けた漢字1字。なんだ?","answer":"士(十一を重ねた字。31日ない月)","explanation":"二・四・六・九は、31日ない月だ。残る仲間は十一月。十と一を重ねると「士」になる。昔からの覚え方「西向く士」だぞ。","coach_comment":"今月は何日まであるか言えるか!","tags":["なぞなぞ","朝の一問","法則発見"],"summary":"二・四・六・九・?(カードのイラストで見せる)の「?」に入る漢字 1 字を問う法則発見。31 日ない月の並びで、十一を重ねた「士」(西向く士)。","illustration_scene":"朝日が差し込む机の上。白い大きなカードが1枚、正面を向いて立ててある。カードには黒い太い字で大きく、横一列に「二・四・六・九・?」とだけ書いてある。「?」は赤でひとまわり大きい。カードのわきに鉛筆と消しゴム、湯気の立つマグカップ。窓から朝日。人物と、この1行以外の文字・数字は描かない。"}',
+        '類型: 31 日ない月の覚え方「西向く士」を、漢数字の並びの法則発見にしたもの(作者不詳の古くからの覚え方)。流布例: https://onwainc.co.jp/kinenbi/nishimukusamurai/ ・ https://detail.chiebukuro.yahoo.co.jp/qa/question_detail/q1482206199 (2026-11-29 に直接開いて確認)。文面はオリジナルに書き下ろし(表現は書き直し済み)。', 1);
