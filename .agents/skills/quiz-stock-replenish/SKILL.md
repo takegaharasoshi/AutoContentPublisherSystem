@@ -58,6 +58,7 @@ logic-training-1 セットの問題ストック(`quiz_stock_items`)を、16-2 �
 1. `python3 $B/bridge.py export --candidates content/quiz-stock/logic-training-1/candidates/20* --stock content/quiz-stock/logic-training-1/20*/stock_items.py --board $S/board --out $S/export`(呼び名 `name` の不備はここでエラーになり、何も書かない。候補ファイルを直してやり直す)
 2. `plan.json` の `needs_upload` の動画を Artifact の publish(`url` = ボード・`asset: true`)で添付に上げ、`bridge.py register-asset <stock_no> <asset_id> --video <mp4>` で記録してから、もう一度 `export` を回す(`asset_id` を items に入れるため)
 3. `$S/export/items/*.json` を ArtifactData の `batch` で書く(既にある doc は控えた `version` を `if_version` に付ける。失敗したら読み直してやり直す)。`hide` の doc は items に `hidden_at` を update で入れて隠す(消さない)。`revived`(隠したカードが候補に戻ったもの)は `$S/export/judgments/<doc_id>.json` を judgments へ `update` で書き、古い判定を空に戻す。`keep_pending`(判定が付いたまま候補でなくなったもの)は隠さずに結果の行に書く。`hidden`(片付け待ちのカード)の件数は結果の行に書く
+4. **作り直した動画の判定を空に戻す**(2026-11-30 追加): A5 の 2 で作り直して 3 で items を書き換えた動画のカードは、同じ書き込み(`batch`)の中で judgments の同じ doc_id を `update` で `{"decision": null, "comment": ""}` にする(読んだときの `version` を `if_version` に付ける)。「作り直し」の判定が残ったままだと、次の見回りの `apply` が同じコメントを `rework` に出し、もう一度作り直してしまうため。コメントの内容は先に候補ファイルの見回りのメモ(動画)に書いておく(判定を空にするとボードからコメントが消える)。**コメントがなくて直さなかった作り直しは空に戻さない**(人が理由を書くまでそのまま残す)
 
 **A7. 動画 OK の配置**(承認の記録にあって `placed_at` のない分だけ。セクション 7 の 5)
 1. 前回の `work/approved.txt` を `.bak` に退避し、`python3 $B/bridge.py approved-txt --out $V/work/approved.txt`
@@ -99,7 +100,7 @@ logic-training-1 セットの問題ストック(`quiz_stock_items`)を、16-2 �
 
 - **候補の OK** = 「清書して、投入・ビルドまで進めてよい」。投入の承認ではない(投入した行は動画 OK まで出題されない)
 - **動画の OK = 配置の承認**。完成稿の全項目と動画をまとめて承認したものとみなす。誰がいつ押したかを `bridge.py apply` が承認の記録 `approvals.jsonl` に書き写し、**配置はこの記録にある分だけ**行う。チャットでの承認・許可プロンプトを承認の代わりにしない(無人のセッションでは答える人がいない。許可の範囲は R-4-3 で決める)
-- **作り直し**は承認ではない。直したものは同じ doc_id で新しい動画としてボードに戻り、もう一度 OK を待つ(添付の sha256 が変わると `export` が `needs_upload` に戻す)
+- **作り直し**は承認ではない。直したものは同じ doc_id で新しい動画としてボードに戻り、もう一度 OK を待つ。見回りは差し替えと同時に判定を空に戻す(A6 の 4)(添付の sha256 が変わると `export` が `needs_upload` に戻す)
 - **承認済みの保護**: `approved` の候補・配置済みの行は変えない。直す必要が出たら取り下げ(`is_active=0`)と差し替えで扱い、人の判断を待つ
 
 ### 在庫の数え方
