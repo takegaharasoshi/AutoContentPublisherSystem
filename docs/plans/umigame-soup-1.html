@@ -132,12 +132,13 @@
 </header>
 <div class="plan-step-body">
 <section><h4>1. 何をするか</h4>
-<div data-field="overview"><p>補充スキル <code>/umigame-stock-replenish</code> を、logic-training-1 の <code>quiz-stock-replenish</code> と同じく 2 通りに分ける。本線は<strong>見回り 1 回の手順</strong>（セクション A）: 判定の取り込み → OK の候補を素材にする（作問スキルの工程 4〜9・<code>validate.py</code>）→ プローブ用コメントと正解ラベルを作って機械プローブ（不一致は Claude が直して回し直す）・同時に背景生成と動画ビルド → 仕上がりのカードをボードへ → 試したいコメントを流して結果を書き戻す → 仕上がり OK の投入・配置 → 候補の追加（各型 4 問を切ったら 8 問）→ 在庫を数える → 結果をボードに書く。戻り道は<strong>手作業の週次補充</strong>（セクション B。今の G1a〜G5）。</p></div>
+<div data-field="overview"><p>補充スキル <code>/umigame-stock-replenish</code> を、logic-training-1 の <code>quiz-stock-replenish</code> と同じく 2 通りに分ける。本線は<strong>見回り 1 回の手順</strong>（セクション A）: 判定の取り込み → OK の候補を素材にする（作問スキルの工程 4〜9・<code>validate.py</code>）→ プローブ用コメントと正解ラベルを作って機械プローブ（不一致は Claude が直して回し直す）・同時に背景生成と動画ビルド → 仕上がりのカードをボードへ → 試したいコメントを流して結果を書き戻す → 仕上がり OK の投入・配置 → 候補の追加（各型 4 問を切ったら 8 問）→ 在庫を数える → 結果をボードに書く。戻り道は<strong>手作業の週次補充</strong>（セクション B。今の G1a〜G5）。あわせて、R-2-1 の後に logic-training-1 のボードへ入った 2 つの改修を、カメロックのボードと橋渡しツールへ写す: <a href="logic-training-1.html#step-R-5-1">R-5-1</a>（済んだカードは消さずに隠し〔<code>hidden_at</code>〕、データと使われていない添付は人がいる片付け〔<code>cleanup</code>〕で消す）と <a href="logic-training-1.html#step-R-6-1">R-6-1</a>（候補ファイルの見回りのメモと、OK のときの注文〔理由〕をカードの中に出し、清書〔素材にする工程〕で注文を読む）。</p></div>
 <div data-field="constraints"><strong>守る条件</strong><p>作問スキルの工程と機械検証は省かない。仕上がり OK を承認とみなす文言へ直す（今の「人の判断はゴールに含めない」「G5 は auto mode で走らせない」の扱いを、ボードの承認の記録で置き換える）。共通設計書・<code>AGENTS.md</code> の書き換えが要れば課題に起票して止める。</p></div>
 </section>
 <section><h4>2. 完了条件</h4>
 <ol data-field="acceptance">
 <li>スキル（<code>.agents/skills/umigame-stock-replenish/SKILL.md</code>）にセクション A・B があり、作問スキル側の参照（週次補充の G1a・G1b からの呼び出し）も合わせて直してある。</li>
+<li><code>content/umigame-stock/umigame-soup-1/board/</code> の <code>bridge.py</code>・<code>index.html</code> に logic-training-1 の R-5-1（隠す・<code>cleanup</code>）と R-6-1（見回りのメモ・OK の注文をカードに出す）が写してあり、橋渡しツールのテストが通る（要約行を貼る）。ボードを同じ URL へ出し直し、スキルのセクション A が隠す・片付け・注文を読む流れになっている。</li>
 <li>生産の詳細設計 <code>docs/production/umigame-soup-1.html</code> に補充ボードと見回りの章と判断の記録（D-xx）を足し、セット別設計書 <code>docs/app/sets/umigame-soup-1.html</code> セクション 4 の補充の書き方（週 4 問・レビュー週 1 回）を直す。<code>python3 tools/docs_check.py --widths 360,390,768,1280</code> の出力を貼る。</li>
 <li>共通側（<code>docs/overview/functions/</code> の生産の基本設計・<code>AGENTS.md</code>・<code>CLAUDE.md</code> のドキュメント参照ガイド）に要る書き換えを課題として起票した（ID を記録）。</li>
 <li>計画書・セット記録の更新、日本語のコミット、<code>pull --rebase</code>、push まで。</li>
