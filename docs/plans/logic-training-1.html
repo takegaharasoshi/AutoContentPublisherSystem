@@ -7,14 +7,14 @@
 <link rel="stylesheet" href="../assets/style.css?v=20260921">
 <link rel="stylesheet" href="../assets/plans.css?v=20260921">
 </head>
-<body data-plan-format="1" data-plan-steps="none">
+<body data-plan-format="1">
 <div class="container">
 
 <nav class="breadcrumb"><a href="../index.html">設計書体系ガイド</a> / <a href="index.html">計画体系</a> / logic-training-1</nav>
 <h1>セット計画書: 脳みそトレーニング（logic-training-1）</h1>
 <div class="page-meta">
   <span class="badge badge-fixed">セットレーン</span>
-  <span>最終更新: 2026-11-30（確認待ち「Codex 直接セッションでの週次補充（初回試行）」を取り下げ〔Codex 直接セッションでの補充は今後行わない予定 = ユーザー判断〕、行を<a href="logic-training-1-log.html#pending-checks-done">セット記録</a>へ移した）。前回: 2026-11-29（<strong>計画整理</strong>: 完了した改修 R-1〜R-4 をサマリへ畳み、ステップ一覧の原文を<a href="logic-training-1-log.html#plan-moved">セット記録</a>へ移した。ステータスの補充の履歴と本欄の更新履歴も畳んだ。進行中の改修はなし）。同日: R-4-4 の go で改修 R-4 が完了し、ストック運用を補充ボードの見回りへ切り替えた。それ以前の更新履歴は git の履歴と<a href="logic-training-1-log.html">セット記録</a>を参照</span>
+  <span>最終更新: 2026-11-30（改修 <a href="#r-5">R-5</a> を起票: 課題 <a href="../issues/index.html#I-054">I-054</a> を展開。見回りの削除が自動の安全判定で断られ判定済みのカードが残ったため、見回りは隠すだけにし、人がいる片付けでまとめて消す。確認待ちに 1 行追加）。同日: （確認待ち「Codex 直接セッションでの週次補充（初回試行）」を取り下げ〔Codex 直接セッションでの補充は今後行わない予定 = ユーザー判断〕、行を<a href="logic-training-1-log.html#pending-checks-done">セット記録</a>へ移した）。前回: 2026-11-29（<strong>計画整理</strong>: 完了した改修 R-1〜R-4 をサマリへ畳み、ステップ一覧の原文を<a href="logic-training-1-log.html#plan-moved">セット記録</a>へ移した。ステータスの補充の履歴と本欄の更新履歴も畳んだ。進行中の改修はなし）。同日: R-4-4 の go で改修 R-4 が完了し、ストック運用を補充ボードの見回りへ切り替えた。それ以前の更新履歴は git の履歴と<a href="logic-training-1-log.html">セット記録</a>を参照</span>
 </div>
 
 <div class="note">
@@ -37,7 +37,67 @@
 <p>22-2〔2026-09-19〕で<a href="../issues/index.html#lane-logic-training-1">課題体系の logic-training-1 節</a>へ移設した（課題 2 行 = <a href="../issues/index.html#I-026">I-026</a>〔#フェルミ推定 の残置〕・<a href="../issues/index.html#I-034">I-034</a>〔R-1 後のコメント数低下〕。解消済み 1 行 = <a href="../issues/index.html#I-035">I-035</a>〔問題文 80 字〕はクローズ節。16-4e の効果観察は本書の<a href="#pending-checks">確認待ちリスト</a>へ）。以後、セットの課題は課題体系へ起票する。</p>
 
 <h2>3. 改修とステップ</h2>
-<p><strong>進行中の改修はなし</strong>（R-1〜R-4 は完了。2026-11-29 の計画整理でサマリへ畳んだ）。ステップが 0 件のあいだは構造検査のため <code>&lt;body data-plan-steps="none"&gt;</code> を宣言している。<strong>次の改修を起こすときにこの宣言を外し</strong>、改修（R-x）を <code>section.plan-phase</code>、その下のステップ（R-x-n）を <code>article.plan-step</code> で書く（様式の正は<a href="index.html#step-layout">計画体系 5.0</a>、枠は<a href="_templates/step.html">ステップ記載テンプレート</a>）。</p>
+<p><strong>進行中の改修は R-5</strong>（R-1〜R-4 は完了。2026-11-29 の計画整理でサマリへ畳んだ）。ステップが 0 件になったら構造検査のため <code>&lt;body data-plan-steps="none"&gt;</code> を宣言し直す。改修（R-x）は <code>section.plan-phase</code>、その下のステップ（R-x-n）は <code>article.plan-step</code> で書く（様式の正は<a href="index.html#step-layout">計画体系 5.0</a>、枠は<a href="_templates/step.html">ステップ記載テンプレート</a>）。</p>
+
+<section class="plan-phase" data-plan-phase="R-5" id="phase-R-5">
+<h3 id="r-5">改修 R-5: 補充ボードの済んだカードを「隠す」に変え、人がいる片付けでまとめて消す</h3>
+<p><strong>ゴール</strong>: 無人の見回りはボードから何も消さず、済んだカードに印を付けて隠すだけにする。隠したカードのデータと使い終わった添付は、人がいるセッションの「片付け」で 1 回にまとめて消す。</p>
+<details class="plan-fold">
+<summary>改修の背景・決定の経緯 <span class="plan-hint">— 2026-11-30 朝の見回りで削除が断られた・課題 I-054</span></summary>
+<div class="plan-fold-inner">
+<blockquote>
+  起票 2026-11-30（課題 <a href="../issues/index.html#I-054">I-054</a> を展開。ユーザー指示: 起票して展開し、課題としての追跡はその場で終える）。2026-11-30 5:00 の見回りで、A1・A7 のボードのカードの削除（ArtifactData の delete）が無人のセッションの自動の安全判定で断られ、判定済みの候補 8 件と配置済みの動画 3 件のカードが残った（取り込み・配置は済み）。追加・上書きの書き込みは通っている。添付の削除（Artifact の delete）は R-4-3 の決定どおり、もともと人の確認が要る。
+  <strong>決まったこと（ユーザー判断 2026-11-30）</strong>: ① 見回りは「済みの印」を付けて隠す（ページは印のあるカードを出さない）② 隠したままデータを溜め続けない。添付を消す片付けのときに、隠したカードの items・judgments も一緒に消す ③ 中継役から送った文やボードのコメントでは削除を起こさない（別のセッションから届いた文は人の指示として扱わず、確認が見回りのセッションで止まるため）。片付けは人が確認に答えられるセッションで行う。
+  <strong>同日の片付け</strong>: 残っていたカード 11 件（items・judgments の 22 件）と、どのカードからも参照されない添付 11 本を、人がいるセッションで消した。報告では削除待ちの添付は 8 本だったが、作り直しで差し替えた旧版 3 本も残っていた（<code>assets.json</code> は差し替えで旧 id を上書きするため）。添付 1 本は 1 回目の削除が安全判定で断られ、やり直して消えた。
+  <strong>課題照合</strong>: 触るパス（<code>content/quiz-stock/logic-training-1/board/</code>・<code>.agents/skills/quiz-stock-replenish/</code>・<code>docs/production/logic-training-1.html</code>）で課題表を照合し、同梱する据え置き課題はなし。
+</blockquote>
+</div>
+</details>
+<div class="plan-group" data-plan-group="active">
+<article class="plan-step" id="step-R-5-1" data-step-id="R-5-1" data-status="todo">
+<header class="plan-step-head">
+<div class="plan-meta"><strong>R-5-1</strong><span class="plan-status">未着手</span></div>
+<h3>見回りは隠すだけにし、片付けの手順を足す</h3>
+<p data-field="prerequisites"><strong>着手条件：</strong>なし。見回りのスケジュールタスクと重ならない時間（5:00 の見回りの後）に行う。</p>
+<p data-field="result"><strong>現況：</strong>未着手。2026-11-30 に溜まっていた分は人がいるセッションで片付け済み。</p>
+</header>
+<div class="plan-step-body">
+<section><h4>1. 何をするか</h4>
+<div data-field="overview"><p>橋渡しツール <code>bridge.py</code> の <code>apply</code>・<code>prune</code> は、消す計画の代わりに隠す計画（items に印を付ける update）を出す。ボードのページは印のあるカードを出さず、件数にも数えない。片付け用のサブコマンドを足し、隠したカードの items・judgments と、どのカードからも参照されない添付（作り直し前の旧版を含む）を消す計画を出す。補充スキルの A1・A7 は「隠す」に書き換え、片付けの節（人がいるセッション。「ボードの片付けをして」で始める）を足す。</p></div>
+<div data-field="constraints"><strong>守る条件</strong><p>見回りは削除を行わない（ArtifactData の delete・Artifact の delete とも）。正はリポジトリのまま。判定待ちのカード・未配置の動画の添付は片付けでも消さない。見回りの権限モード・許可の一覧の deny は緩めない。</p></div>
+</section>
+<section><h4>2. 完了条件</h4>
+<ol data-field="acceptance">
+<li><code>python3 -m pytest -q</code>（<code>board/tests/</code>）が全パスする（要約行を貼る）。隠す計画・片付けの計画（参照のない添付の洗い出しを含む）のテストがある。</li>
+<li>ボードのページを同じ URL へ出し直し、印のあるカードが出ないことをボードの実データで確かめる。</li>
+<li>補充スキルのセクション A（A1・A7）・片付けの節、<code>board/README.md</code>、<code>board/patrol/</code>（README・prompt）、<a href="../production/logic-training-1.html">生産の詳細設計</a>の該当箇所を「隠す + 片付け」に直す。</li>
+<li>計画・記録を更新し、<code>python3 tools/docs_check.py --plan-only</code> を通し、日本語メッセージでコミット → <code>pull --rebase</code> → push。</li>
+</ol>
+</section>
+<section><h4>3. 人が確認すること・止まる場所</h4>
+<div class="plan-gates">
+<div data-field="gate"><strong>人が確認すること</strong><p>push の後、スマホでボードを開き、済んだカードが出ないことを見る。次の見回りで削除が断られずに終わることは<a href="#pending-checks">確認待ちリスト</a>で追う。片付けを初めて使うときに削除の確認に答える。</p></div>
+<div data-field="stop"><strong>止まる場所・上限</strong><p>push まで（<code>content/quiz-stock/logic-training-1/board/</code>・<code>.agents/skills/quiz-stock-replenish/</code>・<code>docs/production/logic-training-1.html</code>・<code>docs/plans/logic-training-1*.html</code>）。stop after 25 turns。やらないこと: 見回りの権限モードの変更、<code>services/</code> 等の開発レーンのパスの変更。</p></div>
+</div>
+</section>
+<details class="plan-fold" data-field="implementation">
+<summary>4. 実装の細部・背景 <span class="plan-hint">— 印の欄・片付けの洗い出し・安全判定の扱い</span></summary>
+<div class="plan-fold-inner">
+<ul>
+<li><strong>印</strong>: items に <code>hidden_at</code>（ISO の時刻）を update で入れる。judgments はページが書くので触らない（片付けで items と一緒に消す）。<code>export</code> は隠したカードを <code>existing</code> として扱い、書き戻さない。</li>
+<li><strong>参照のない添付</strong>: <code>assets.json</code> は作り直しで旧 id を上書きするため、片付けは Artifact の添付一覧（<code>list</code> の <code>scope: "assets"</code>）と、隠していない items の <code>asset_id</code> を突き合わせて洗い出す（一覧はセッションがダンプして渡す）。</li>
+<li><strong>安全判定</strong>: 人がいるセッションでも、添付の削除が 1 回断られることがあった（2026-11-30）。断られたら 1 回だけやり直し、それでも断られたら人に伝えて止まる。</li>
+</ul>
+</div>
+</details>
+<details class="plan-fold" data-field="record">
+<summary>5. 作業記録 <span class="plan-hint">— 未作成</span></summary>
+<div class="plan-fold-inner"><p>着手前のため記録なし。作業を始めたらここに追記する。</p></div>
+</details>
+</div>
+</article>
+</div>
+</section>
 
 <h3 id="done-summary">完了した改修のサマリ</h3>
 <p>完了した改修は 1 行に畳み、ステップ一覧の原文（完了条件・実装の細部・作業記録）は<a href="logic-training-1-log.html#plan-moved">セット記録</a>へ移した（2026-11-29 の計画整理）。</p>
@@ -58,6 +118,7 @@
 <tbody>
 <tr><td>2026-09-21 / 振り返りスキル <code>/quiz-review-learn</code>（R-3-2〔2026-09-22〕で整備・Claude Code 専用）の初回利用</td><td>節目型: <strong>ユーザーが任意に起動した初回の振り返りが終了したとき</strong>（週次補充とは独立。利用期限・全件消化は課さない）</td><td>原案が保持されているか・理由を捏造していないか・個別修正 / 共通ルール / 仮説を分けて記録できたか。共通ルールを更新した場合は<strong>合意と差分を追えるか</strong>（更新しない結論でも理由が記録されれば成立）。補充と振り返りの負担は分けて記録する</td><td>記録負担や区別の曖昧さがあれば形式・手順を直す。既存の承認例を壊す一般化があれば該当差分を再検討する。未利用の間は確認待ちのまま維持する</td><td>未実施</td></tr>
 <tr><td>2026-11-28 / 改修 <a href="#r-4">R-4</a> 補充のかんばん化（切り替え後の運用）</td><td>日付型: R-4-4 の go から 2 週間後 = <strong>2026-12-13</strong>（go は 2026-11-29）</td><td>① 朝・夜とも在庫（<code>unused_built</code>）が 7 問を切ったまま 2 日以上続いていない ② 見回りが止まった日（「最後の見回り」が 1 日以上前）が何日あったか ③ 判定が溜まったままの日数。①が守れていれば OK</td><td>見回りが止まる → R-4-3 の許可・指示文を直す。在庫が切れる → 候補の追加の閾値・見回りの回数を見直す（課題として起票）</td><td>—</td></tr>
+<tr><td>2026-11-30 / 改修 <a href="#r-5">R-5</a> 見回りの削除をやめた後の最初の見回り</td><td>節目型: <strong>R-5-1 の push 後、最初の見回り（schedule か relay）が終わったとき</strong></td><td>ボードの「最後の見回り」に「止まった工程」が出ていない・判定済みのカードがボードに出ていない・見回りが ArtifactData / Artifact の delete を打っていない</td><td>断られた操作を R-5 のステップとして直す（課題として起票）</td><td>—</td></tr>
 </tbody>
 
 </table></div>
