@@ -38,7 +38,7 @@ def test_local_trial_passes_configured_haiku_effort_to_writer(tmp_path, monkeypa
     monkeypatch.setenv("OPENAI_API_KEY", "fake-openai")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "fake-anthropic")
     monkeypatch.setenv("HAIKU_EFFORT", "high")
-    monkeypatch.setattr(local_trial, "_load_stock_problem", lambda no: problem)
+    monkeypatch.setattr(local_trial, "_load_stock_problem", lambda no, stock_file=None: problem)
     monkeypatch.setattr(local_trial.luna, "judge", Mock(return_value=Judgement("luna", "q_yesno", "yes")))
     call = Mock(return_value=writer.Reply("はい！", "llm", False))
     monkeypatch.setattr(local_trial, "write_reply", call)
@@ -166,3 +166,59 @@ def test_local_trial_runs_haiku_patterns_once_per_effort(tmp_path, monkeypatch) 
     assert [call.kwargs["effort"] for call in judge.call_args_list] == ["max", "high"]
     assert sorted(path.name for path in (tmp_path / "trial").iterdir()) == [
         "haiku-high", "haiku-max"]
+
+
+def write_stock_file(path: Path, no: str, content_key: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    item = {
+        "no": no, "content_key": content_key, "problem_text": "なぜ笑った？",
+        "truth": "手紙が届いた。", "fact_sheet": ["友人からの手紙だった。"],
+        "reveal_text": "手紙を待っていた。", "core_points": ["手紙が届いた"],
+        "judge_criteria": {"points": [{"hit": "手紙と答えた", "touch": "知らせに触れた"}], "errors": []},
+        "core_words": {"words": ["手紙"], "except": []},
+    }
+    path.write_text(f"ITEMS = [{item!r}]\n", encoding="utf-8")
+
+
+def test_local_trial_resolves_dated_stock_with_inline_judge_fields(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(local_trial, "SET_DIR", tmp_path)
+    write_stock_file(tmp_path / "batch-01/stock_items.py", "U01", "001-first")
+    write_stock_file(tmp_path / "2026-12-03/stock_items.py", "U20", "020-other")
+    write_stock_file(tmp_path / "2026-12-04/stock_items.py", "U21", "021-letter")
+    write_stock_file(tmp_path / "archive/stock_items.py", "U21", "099-outside")
+
+    problem = local_trial._load_stock_problem("U21")
+    assert (problem.media_id, problem.content_key) == ("local-U21", "021-letter")
+    assert problem.core_points == ("手紙が届いた",)
+    assert problem.reveal_text == "手紙を待っていた。"
+
+
+def test_local_trial_rejects_duplicate_ids_and_supports_explicit_stock(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(local_trial, "SET_DIR", tmp_path)
+    legacy = tmp_path / "batch-01/stock_items.py"
+    dated = tmp_path / "2026-12-04/stock_items.py"
+    write_stock_file(legacy, "U21", "001-first")
+    write_stock_file(dated, "U21", "021-letter")
+    with pytest.raises(ValueError, match="duplicate problem U21") as error:
+        local_trial._load_stock_problem("U21")
+    assert str(legacy) in str(error.value) and str(dated) in str(error.value)
+    assert local_trial._load_stock_problem("U21", dated).content_key == "021-letter"
+
+    stub = tmp_path / "stub.json"
+    stub.write_text(json.dumps([{
+        "id": "dated-stub", "comment": "感想", "luna": {"kind": "impression"},
+    }]), encoding="utf-8")
+    out = tmp_path / "trial"
+    assert local_trial.main([
+        "--problem", "U21", "--stock-file", str(dated), "--modes", "luna",
+        "--reply-variant", "2b", "--stub-judgements", str(stub), "--out", str(out),
+    ]) == 0
+    record = json.loads(next(out.rglob("dated-stub.json")).read_text(encoding="utf-8"))
+    assert record["problem_schema_version"] == 4
+
+
+def test_local_trial_rejects_stock_file_with_snapshot(tmp_path) -> None:
+    with pytest.raises(SystemExit) as error:
+        local_trial.main(["--snapshot", str(tmp_path / "snapshot.json"),
+                          "--stock-file", str(tmp_path / "stock_items.py")])
+    assert error.value.code == 2

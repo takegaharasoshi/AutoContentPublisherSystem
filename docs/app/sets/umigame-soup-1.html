@@ -14,7 +14,7 @@
 <div class="page-meta">
   <span class="badge badge-fixed">Fix（21-3 で作成）</span>
   <span>set_code: umigame-soup-1</span>
-  <span>最終更新: 2026-10-18（30-8b: 新しい書式へ移し、10 章のコメント自動返信を分冊 <a href="umigame-soup-1-comment-reply.html">umigame-soup-1-comment-reply.html</a> へ切り出した。付録「決定の経緯」は判断の記録〔D-01〜D-13〕へ移した）。前回: 2026-10-13（21-8d1: 核心語を素材 #18 <code>core_words</code> にした）</span>
+  <span>最終更新: 2026-11-30（改修 R-2-2: 4 節の補充の書き方を補充ボードと見回りに合わせた）。前回: 2026-10-18（30-8b: 新しい書式へ移し、10 章のコメント自動返信を分冊 <a href="umigame-soup-1-comment-reply.html">umigame-soup-1-comment-reply.html</a> へ切り出した。付録「決定の経緯」は判断の記録〔D-01〜D-13〕へ移した）。前々回: 2026-10-13（21-8d1: 核心語を素材 #18 <code>core_words</code> にした）</span>
 </div>
 
 <section class="page-summary" id="summary">
@@ -105,9 +105,9 @@ flowchart TB
 </ul>
 
 <h2 id="stock-items">4. ストック 1 件の素材項目（18 項目）</h2>
-<p class="lead">ストック 1 件は「リール 1 本と AI 出題者の判定に要る素材一式」。下の 18 項目の表が正で、<code>validate.py</code>・テーブル <code>umigame_stock_items</code> はこれに従う。#15〜#18 はコメント返信の判定・出力ガード用で、ほかの項目と同じく作問時に書き、素材シートでレビューする。#17 正解基準は 21-6d7a で設計し、素材・<code>validate.py</code>・素材シートへの導入は 21-6d7b、DB・判定への組み込みは 21-6d7c（それまでは未記入）。問題はすべて完全オリジナル <a class="decision-ref" href="#d-01">→ 理由 D-01</a></p>
+<p class="lead">ストック 1 件は「リール 1 本と AI 出題者の判定に要る素材一式」。下の 18 項目の表が正で、<code>validate.py</code>・テーブル <code>umigame_stock_items</code> はこれに従う。#15〜#18 はコメント返信の判定・出力ガード用で、ほかの項目と同じく作問時に書き、人がレビューする（見回りでは補充ボードの仕上がりのカード、手作業の週次補充では素材シート）。#17 正解基準は 21-6d7a で設計し、素材・<code>validate.py</code>・素材シートへの導入は 21-6d7b、DB・判定への組み込みは 21-6d7c（それまでは未記入）。問題はすべて完全オリジナル <a class="decision-ref" href="#d-01">→ 理由 D-01</a></p>
 <p>下表が正で、21-4a の <code>stock_items.py</code> / <code>validate.py</code>、テーブル <code>umigame_stock_items</code>（<a href="../data-model.html#detail-umigame-stock-items">data-model.html 4.15</a>）はこの表に従う。字数制約は 21-2 第 2・3 稿の実測値。</p>
-<p>作り方（作問の手順・オリジナル性の基準・素材シートとプローブ・補充のペース）は Phase 30-6a で生産の詳細設計 umigame-soup-1 の <a href="../../production/umigame-soup-1.html#stock">2 章</a>・<a href="../../production/umigame-soup-1.html#inventory">6 章</a>へ移した。この節は素材 18 項目の仕様（生産と配信の受け渡しの契約）を持つ。</p>
+<p>作り方（作問の手順・オリジナル性の基準・素材シートとプローブ・補充のペース）は Phase 30-6a で生産の詳細設計 umigame-soup-1 の <a href="../../production/umigame-soup-1.html#stock">2 章</a>・<a href="../../production/umigame-soup-1.html#inventory">6 章</a>へ移した。補充は改修 R-2（2026-11-30〜）で、補充ボードでの判定と見回りのセッションに移った（週 4 問の消費は同じで、週 1 回 × 4 問のまとめレビューは手作業の週次補充の戻り道だけに残る。<a href="../../production/umigame-soup-1.html#board">生産の詳細設計 7 章</a>）。この節は素材 18 項目の仕様（生産と配信の受け渡しの契約）を持ち、補充の形が変わっても項目と字数は変えない。</p>
 <div class="table-wrap">
 <table>
 <tr><th>#</th><th>項目（カラム / JSON キー）</th><th>用途</th><th>制約（<code>validate.py</code> で検査）</th></tr>

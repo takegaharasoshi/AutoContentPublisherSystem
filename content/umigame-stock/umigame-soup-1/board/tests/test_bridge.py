@@ -99,7 +99,8 @@ def test_export_candidates_built_reviews_and_diff_plan(workspace: Path) -> None:
     assert plan["set"] == ["c-2026-12-m02", CANDIDATE, "v-U29"]
     assert plan["existing"] == [CANDIDATE, "v-U29"]
     assert plan["unchanged"] == [CANDIDATE]
-    assert plan["delete"] == [old]
+    assert plan["hide"] == [{"collection": "items", "doc_id": old}]
+    assert plan["hidden"] == plan["revived"] == []
     assert plan["keep_pending"] == [pending]
     uploads = plan["needs_upload"]
     for upload in uploads:
@@ -128,7 +129,9 @@ def test_export_candidates_built_reviews_and_diff_plan(workspace: Path) -> None:
     assert {key: item[key] for key in bridge.STOCK_FIELDS} == {
         key: source[key] for key in bridge.STOCK_FIELDS
     }
-    assert item.keys().isdisjoint({"source_note", "illustration_prompt", "character_lines", "rule_text"})
+    assert item.keys().isdisjoint({
+        "source_note", "illustration_prompt", "character_lines", "rule_text", "patrol_note", "ok_comment",
+    })
 
 
 def test_export_approval_and_new_trial_keep_cards_until_processed(workspace: Path) -> None:
@@ -145,7 +148,7 @@ def test_export_approval_and_new_trial_keep_cards_until_processed(workspace: Pat
     out = export(root, board=board)
     plan = read_json(out / "plan.json")
     assert plan["set"] == [CANDIDATE]
-    assert plan["delete"] == ["c-2026-12-m02"]
+    assert plan["hide"] == [{"collection": "items", "doc_id": "c-2026-12-m02"}]
     assert plan["keep_pending"] == ["v-U29", "v-U30"]
     assert plan["needs_upload"][0]["stock_no"] == "U30"
 
@@ -203,9 +206,10 @@ def test_export_checks_stock_spoilers_before_upload(
 
 def test_apply_updates_latest_judgment_and_preserves_history(workspace: Path) -> None:
     root = workspace
+    path = candidate(root)
+    replace(path, "### 判定\n- 判定:\n", "## 見回りのメモ(候補)\n- 照合済み\n\n### 判定\n- 判定:\n")
     board = export(root)
     out = root / "apply"
-    path = candidate(root)
     original = path.read_text(encoding="utf-8")
     judgment(board, CANDIDATE, decision="ok", comment="本文に\n合う")
     assert run(root, "apply", "--board", board, "--out", out) == 0
@@ -213,14 +217,13 @@ def test_apply_updates_latest_judgment_and_preserves_history(workspace: Path) ->
     assert "state: ok  # 現在の状態" in first
     assert original.split("## 版 2")[0].split("# s01")[1] == first.split("## 版 2")[0].split("# s01")[1]
     assert first.count("- 記録元: ボード(") == 1
+    assert "## 見回りのメモ(候補)\n- 照合済み\n\n### 判定" in first
     assert (
         "- 判定: OK\n- 日付: 2026-12-05\n- 段階: 候補\n"
         "- 理由(任意): 本文に 合う\n- 記録元: ボード(2026-12-05 08:01・u_reviewer)"
     ) in first
     result = read_json(out / "apply.json")
-    assert result["delete"] == [
-        {"collection": collection, "doc_id": CANDIDATE} for collection in ("items", "judgments")
-    ]
+    assert result["hide"] == [{"collection": "items", "doc_id": CANDIDATE}]
     assert run(root, "apply", "--board", board, "--out", out) == 0
     assert path.read_text(encoding="utf-8") == first
 
@@ -244,7 +247,7 @@ def test_apply_protects_later_candidate_states(workspace: Path, state: str) -> N
     assert path.read_bytes() == before
     result = read_json(out / "apply.json")
     assert result["skipped"] == [{"doc_id": CANDIDATE, "reason": "保護: state=" + state}]
-    assert result["delete"] == []
+    assert result["hide"] == []
 
 
 def test_apply_approval_rework_dry_run_and_retry(workspace: Path, capsys: pytest.CaptureFixture) -> None:
@@ -380,19 +383,153 @@ def test_approved_mark_placed_and_prune(workspace: Path) -> None:
 
     judgment(board, "v-U29", decision="ok")
     out = root / "prune"
-    assert run(root, "prune", "--board", board, "--out", out) == 0
-    expected = {
-        "delete_docs": [{"collection": collection, "doc_id": "v-U29"}
-                        for collection in ("items", "judgments")],
-        "delete_assets": ["29" * 16],
-    }
-    assert read_json(out / "prune.json") == expected
-    assets = read_json(root / "assets.json")
-    assert assets["U29"]["removed_at"]
+    assert run(root, "prune", "--board", board, "--out", out, "--now", timestamp) == 0
+    assert read_json(out / "prune.json") == {"hide": [{"collection": "items", "doc_id": "v-U29"}]}
+    assets_path = root / "assets.json"
+    assets = read_json(assets_path)
+    assert assets["U29"]["removed_at"] == timestamp
     assert assets["U30"]["removed_at"] is None
-    (board / "items/v-U29.json").unlink()
-    assert run(root, "prune", "--board", board, "--out", out) == 0
-    assert read_json(out / "prune.json") == expected
+    item_path = board / "items/v-U29.json"
+    item = read_json(item_path)
+    assert "hidden_at" not in item
+    put_json(item_path, {**item, "hidden_at": timestamp})
+    before = assets_path.stat().st_mtime_ns
+    assert run(root, "prune", "--board", board, "--out", out, "--now", "2026-12-06T11:00:00Z") == 0
+    assert read_json(out / "prune.json") == {"hide": []}
+    assert read_json(assets_path) == assets and assets_path.stat().st_mtime_ns == before
+    assert (board / "judgments/v-U29.json").is_file()
+
+
+def test_apply_and_trials_skip_hidden_cards(workspace: Path) -> None:
+    attach(workspace, "U29")
+    board = export(workspace)
+    source = candidate(workspace)
+    original = source.read_bytes()
+    for doc_id in (CANDIDATE, "v-U29"):
+        path = board / "items" / f"{doc_id}.json"
+        put_json(path, {**read_json(path), "hidden_at": PROBE_REQUEST})
+        judgment(board, doc_id, decision="ok", trial_text="質問", trial_at=PROBE_REQUEST)
+
+    out = workspace / "apply"
+    assert run(workspace, "apply", "--board", board, "--out", out) == 0
+    assert read_json(out / "apply.json") == {"applied": [], "hide": [], "rework": [], "skipped": []}
+    assert source.read_bytes() == original
+    assert not (workspace / "approvals.jsonl").exists()
+    assert run(workspace, "trials", "--board", board, "--out", out) == 0
+    assert read_json(out / "trials.json") == []
+
+
+def test_export_revives_hidden_candidate_and_clears_previous_judgment(workspace: Path) -> None:
+    board = export(workspace, "initial")
+    path = board / "items" / f"{CANDIDATE}.json"
+    desired = read_json(path)
+    put_json(path, {**desired, "hidden_at": PROBE_REQUEST})
+    judgment(board, CANDIDATE, decision="ok", comment="前の版の注文")
+    put_json(board / "items/v-U31.json", {"lane": "review", "hidden_at": PROBE_REQUEST})
+    judgment(board, "v-U31", trial_text="前の質問", trial_at=PROBE_REQUEST)
+
+    out = export(workspace, board=board)
+    plan = read_json(out / "plan.json")
+    assert plan["hide"] == plan["keep_pending"] == []
+    assert plan["hidden"] == [CANDIDATE, "v-U31"]
+    assert plan["revived"] == [CANDIDATE]
+    assert read_json(out / "items" / f"{CANDIDATE}.json") == desired
+    assert read_json(out / "judgments" / f"{CANDIDATE}.json") == {"decision": None, "comment": ""}
+    assert not (out / "judgments/v-U31.json").exists()
+
+
+def test_cleanup_plans_hidden_documents_and_unused_attachments(workspace: Path) -> None:
+    board = workspace / BOARD
+    asset_path = workspace / "assets.json"
+    live, url_only, registered, removed, hidden, old_version = (digit * 32 for digit in "12a456")
+    put_json(board / "items/v-U29.json", {"asset_id": live, "video_url": f"/_blob/{url_only}"})
+    put_json(board / "items/v-U31.json", {"asset_id": hidden, "hidden_at": PROBE_REQUEST})
+    put_json(board / "items/c-hidden.json", {"hidden_at": PROBE_REQUEST})
+    judgment(board, "v-U29", decision="ok")
+    judgment(board, "v-U31", decision="ok")
+    judgment(board, "v-U32", decision="ok")
+    put_json(asset_path, {
+        "U29": {"asset_id": registered.upper(), "removed_at": None},
+        "U33": {"asset_id": removed, "removed_at": PROBE_REQUEST},
+    })
+    listing = workspace / "assets.txt"
+    listing.write_text("\n".join(f"- /_blob/{asset}  video/mp4" for asset in (
+        live, url_only, registered, removed, hidden, old_version, old_version, "f" * 64,
+    )), encoding="utf-8")
+    original_assets = asset_path.read_bytes()
+    out = workspace / "cleanup"
+    assert run(workspace, "cleanup", "--board", board, "--asset-list", listing,
+               "--out", out, "--now", PROBE_REQUEST) == 0
+    assert read_json(out / "cleanup.json") == {
+        "generated_at": "2026-12-04T14:00:00.000Z",
+        "delete_docs": [
+            {"collection": "items", "doc_id": "c-hidden"},
+            {"collection": "items", "doc_id": "v-U31"},
+            {"collection": "judgments", "doc_id": "v-U31"},
+            {"collection": "judgments", "doc_id": "v-U32"},
+        ],
+        "delete_assets": [removed, hidden, old_version],
+        "kept_assets": [live, url_only, registered],
+    }
+    assert (board / "items/v-U31.json").is_file() and (board / "judgments/v-U31.json").is_file()
+    assert asset_path.read_bytes() == original_assets
+
+
+def test_export_candidate_memo_uses_latest_version(workspace: Path) -> None:
+    path = candidate(workspace)
+    replace(path, "## 版 2", "## 見回りのメモ(候補)\n- 旧版の注記\n\n## 版 2")
+    out = export(workspace, "without-note")
+    item_path = Path("items") / f"{CANDIDATE}.json"
+    assert "patrol_note" not in read_json(out / item_path)
+    replace(path, "### 判定\n- 判定:\n", (
+        "## 見回りのメモ（候補）\n- 照合済み\n- 別解なし\n\n### 判定\n- 判定:\n"
+    ))
+    noted = export(workspace, "with-note", board=out)
+    assert read_json(noted / item_path)["patrol_note"] == "照合済み\n別解なし"
+    assert CANDIDATE not in read_json(noted / "plan.json")["unchanged"]
+
+
+def test_export_orders_for_clean_copy_and_placement(workspace: Path) -> None:
+    source = candidate(workspace, "s02")
+    replace(source, "state: drafting", "state: unreviewed")
+    replace(source, "### 判定\n- 判定:\n", "## 見回りのメモ(候補)\n- 照合済み\n\n### 判定\n- 判定:\n")
+    board = export(workspace, "candidate-inbox")
+    doc_id = "c-2026-12-s02"
+    judgment(board, doc_id, decision="ok", comment="清書ではヒントを短く")
+    out = export(workspace, "candidate-with-order", board=board)
+    assert read_json(out / "items" / f"{doc_id}.json")["ok_comment"] == "清書ではヒントを短く"
+    assert run(workspace, "apply", "--board", board, "--out", workspace / "apply") == 0
+    assert "- 理由(任意): 清書ではヒントを短く" in source.read_text(encoding="utf-8")
+
+    replace(source, "state: ok", "state: drafting")
+    replace(source, "## メモ", "## 見回りのメモ(仕上がり)\n- ヒントを短くした\n\n## メモ")
+    attach(workspace, "U29")
+    review = export(workspace, "review-inbox")
+    item_path = Path("items/v-U29.json")
+    review_item = read_json(review / item_path)
+    assert review_item["ok_comment"] == "清書ではヒントを短く"
+    assert review_item["patrol_note"] == "ヒントを短くした"
+    with source.open("a", encoding="utf-8") as stream:
+        stream.write("\n## 見回りのメモ(仕上がり)\n- 動画を作り直した\n")
+    revised = export(workspace, "review-revised", board=review)
+    assert "v-U29" not in read_json(revised / "plan.json")["unchanged"]
+    assert read_json(revised / item_path)["patrol_note"] == "動画を作り直した"
+
+    judgment(revised, "v-U29", decision="ok", comment="配置は土曜に")
+    assert run(workspace, "apply", "--board", revised, "--out", workspace / "apply") == 0
+    awaiting_placement = export(workspace, "awaiting-placement", board=revised)
+    plan = read_json(awaiting_placement / "plan.json")
+    assert "v-U29" in plan["keep_pending"] and "v-U29" not in plan["unchanged"]
+    item = read_json(awaiting_placement / item_path)
+    assert item["ok_comment"] == "配置は土曜に" and item["patrol_note"] == "動画を作り直した"
+    assert item["asset_id"] == review_item["asset_id"]
+
+
+def test_export_loads_dated_stock_files(workspace: Path) -> None:
+    (workspace / "set/batch-02").rename(workspace / "set/2026-12-04")
+    attach(workspace, "U29")
+    out = export(workspace)
+    assert read_json(out / "items/v-U29.json")["content_key"] == VIDEO_KEYS["U29"]
 
 
 @pytest.mark.parametrize(("now", "posts", "until", "label", "days"), [

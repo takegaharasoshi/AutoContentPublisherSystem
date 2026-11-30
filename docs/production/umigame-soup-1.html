@@ -13,7 +13,7 @@
 <h1>umigame-soup-1 の生産の詳細（問題ストックと事前ビルド）</h1>
 <div class="page-meta">
   <span class="badge badge-fixed">現行版</span>
-  <span>最終更新: 2026-10-18（Phase 30-6a で新設。30-6b でレビューシートのインデックスを追記。<a href="../app/generators/umigame-prebuilt.html">umigame-prebuilt</a> 8 節と<a href="../app/sets/umigame-soup-1.html">セット別設計書</a> 4 節の作り方・5 節を移した）</span>
+  <span>最終更新: 2026-11-30（改修 R-2-2 で 7 章「補充ボードと見回り」と D-08・D-09 を足し、置き場・ペース・在庫を見回りに合わせた）/ 2026-10-18（Phase 30-6a で新設。30-6b でレビューシートのインデックスを追記。<a href="../app/generators/umigame-prebuilt.html">umigame-prebuilt</a> 8 節と<a href="../app/sets/umigame-soup-1.html">セット別設計書</a> 4 節の作り方・5 節を移した）</span>
   <span>1 段上: <a href="../overview/functions/production-umigame-soup-1.html">機能別の基本設計 umigame-soup-1 の生産</a></span>
 </div>
 
@@ -43,11 +43,11 @@ flowchart TB
   <thead><tr><th>項目</th><th>要点</th></tr></thead>
   <tbody>
     <tr><td>問題</td><td>すべて完全オリジナル。型（物語復元 / 意味誤誘導）と仕掛けの構造だけを借りる</td></tr>
-    <tr><td>関所</td><td>選別・素材のまとめレビュー・コメントのレビュー・プローブ結果の確認と GO・動画の全数レビューの 5 つ</td></tr>
+    <tr><td>関所</td><td>見回り（本線・7 章）では補充ボードの候補の判定と仕上がりの判定の 2 つ <a class="decision-ref" href="#d-08">→ 理由 D-08</a>。手作業の週次補充（戻り道）では選別・素材のまとめレビュー・コメントのレビュー・プローブ結果の確認と GO・動画の全数レビューの 5 つ</td></tr>
     <tr><td>動画</td><td>1080x1920・30fps・29 秒（870 フレーム）・一本道。先頭 5 秒が導入シーン <a class="decision-ref" href="#d-02">→ 理由 D-02</a></td></tr>
     <tr><td>音</td><td>Irodori-TTS（声 G4 のクローン・ローカル GPU）のナレーションを固定アンカーに置き、予算 21 秒を超えたらビルドを止める</td></tr>
     <tr><td>ビルドの読み元</td><td>DB ではなくバッチの <code>stock_items.py</code>。そのため動画のビルドは DB への投入より前にできる <a class="decision-ref" href="#d-01">→ 理由 D-01</a></td></tr>
-    <tr><td>ペース</td><td>週 4 問（日・火・木・土の投稿 1 回 1 問）。レビューは週 1 回 × 4 問</td></tr>
+    <tr><td>ペース</td><td>週 4 問（日・火・木・土の投稿 1 回 1 問）。見回りでは週の区切りを置かず、溜まった分をその都度進める（手作業の週次補充ではレビューは週 1 回 × 4 問）</td></tr>
   </tbody>
 </table>
 </div>
@@ -60,11 +60,12 @@ flowchart TB
   <caption>表 1 資材の置き場</caption>
   <thead><tr><th>置き場</th><th>中身</th></tr></thead>
   <tbody>
-    <tr><td><code>content/umigame-stock/umigame-soup-1/candidates/&lt;バッチ名&gt;/</code></td><td>候補（1 候補 1 ファイル。<code>s01.md …</code> = 物語復元型、<code>m01.md …</code> = 意味誤誘導型）・集計 <code>tally.py</code>・生成物 <code>INDEX.md</code>。状態の名前は logic-training-1 と同じ。第 2 バッチの最初に logic-training-1 の <code>candidates/</code> を雛形に作る</td></tr>
-    <tr><td><code>content/umigame-stock/umigame-soup-1/&lt;バッチ名&gt;/</code></td><td>1 バッチで完結する一式: 単一ソース <code>stock_items.py</code>（素材 18 項目。判定・出力ガード用の #15〜#18 は <code>JUDGE_POINTS</code>）・<code>validate.py</code>・素材シートの <code>review_sheet.py</code>（<code>work/review.html</code>。gitignore）・投入 SQL の <code>generate.py</code>・リサーチの台帳 <code>research.md</code>・<code>STATUS.md</code>。バッチ名は <code>batch-01</code> から連番。<code>content_key</code> の 3 桁連番は全バッチ通しで重ねない（第 1 バッチの欠番 002 は使わない）</td></tr>
+    <tr><td><code>content/umigame-stock/umigame-soup-1/candidates/&lt;YYYY-MM&gt;/</code></td><td>候補（月単位。1 候補 1 ファイル。<code>s01.md …</code> = 物語復元型、<code>m01.md …</code> = 意味誤誘導型）・集計 <code>candidates/tally.py</code>・生成物 <code>INDEX.md</code>。状態の名前は logic-training-1 と同じ。書式は <a href="../../content/umigame-stock/umigame-soup-1/candidates/README.md">candidates/README.md</a>（R-2-1 で新設）</td></tr>
+    <tr><td><code>content/umigame-stock/umigame-soup-1/&lt;バッチ名&gt;/</code></td><td>1 バッチで完結する一式: 単一ソース <code>stock_items.py</code>（素材 18 項目。判定・出力ガード用の #15〜#18 は <code>JUDGE_POINTS</code>）・<code>validate.py</code>・素材シートの <code>review_sheet.py</code>（<code>work/review.html</code>。gitignore）・投入 SQL の <code>generate.py</code>・リサーチの台帳 <code>research.md</code>・<code>STATUS.md</code>。ディレクトリ名は、見回りでは素材にした日（<code>&lt;YYYY-MM-DD&gt;</code>）、手作業の週次補充では <code>batch-01</code> からの連番。<code>content_key</code> の 3 桁連番は全バッチ通しで重ねない（第 1 バッチの欠番 002 は使わない）</td></tr>
     <tr><td><code>content/umigame-stock/umigame-soup-1/common/</code>・<code>tools/</code>・<code>judge-trial/</code></td><td>セットの既定文と組み立て（<code>umigame_common.py</code>）・機械プローブとローカル試行のツール・評価データ（<code>judge-trial/data/eval_problems.json</code>）。使い方は <a href="../../content/umigame-stock/umigame-soup-1/README.md">README</a></td></tr>
     <tr><td><code>content/video-build/umigame-soup-1/</code></td><td>ビルドツール（<code>export_prompts.py</code>・<code>intake.py</code>・<code>background_sheet.py</code>・<code>prepare_bgm.py</code>・<code>build.py</code>・<code>review_sheet.py</code>・<code>publish.py</code>）・Remotion（<code>remotion/</code>）・セット固定の資産（<code>assets/design.json</code>・参照音声 <code>assets/voice/kamerock-g4/</code>）。生成物は <code>work/</code> で gitignore。コマンドは <a href="../../content/video-build/umigame-soup-1/README.md">README</a></td></tr>
-    <tr><td><code>docs/app/sets/umigame-soup-1-probe-&lt;バッチ名&gt;.html</code></td><td>機械プローブの結果のページ（サマリー + 末尾にコメントレビューの節）と問題別のページ</td></tr>
+    <tr><td><code>docs/app/sets/umigame-soup-1-probe-&lt;バッチ名&gt;.html</code></td><td>機械プローブの結果のページ（サマリー + 末尾にコメントレビューの節）と問題別のページ。手作業の週次補充だけで作る（見回りでは補充ボードのカードが置き換える）</td></tr>
+    <tr><td><code>content/umigame-stock/umigame-soup-1/board/</code></td><td>補充ボードのページ <code>index.html</code>・橋渡しツール <code>bridge.py</code>・承認の記録 <code>approvals.jsonl</code>・添付の記録 <code>assets.json</code>・プローブの要約 <code>probe/</code>・人間プローブの記録 <code>trials.jsonl</code>（7 章。使い方は <a href="../../content/umigame-stock/umigame-soup-1/board/README.md">board/README</a>）</td></tr>
   </tbody>
 </table>
 </div>
@@ -230,11 +231,64 @@ flowchart TB
 <h2 id="inventory">6. 在庫と補充</h2>
 <p class="lead">この章は、補充の要否の判断を書く。補充の目安と直近の在庫は<a href="../plans/umigame-soup-1.html">セット計画書</a>が持つ。</p>
 <ul>
-  <li><strong>補充とレビューのペース</strong>: 週 4 問（日・火・木・土の投稿 1 回 1 問）。レビューは週 1 回 × 4 問（21-6i で週 7 問・週 2 回 × 4 問から変えた）</li>
-  <li><strong>在庫の数え方</strong>: Aurora の値が正。未使用かつビルド済み（<code>unused_built</code>）が 8 問を下回る、または下回る見込みなら、その週の 4 問を補充する。<code>unbuilt</code> が 0 以外なら投入済みのビルド漏れ。クエリは補充スキルの「起動時」</li>
+  <li><strong>補充とレビューのペース</strong>: 週 4 問（日・火・木・土の投稿 1 回 1 問）。見回り（7 章）では週の区切りを置かず、人がボードで判定した分をその都度進める。手作業の週次補充ではレビューは週 1 回 × 4 問（21-6i で週 7 問・週 2 回 × 4 問から変えた）</li>
+  <li><strong>在庫の数え方</strong>: Aurora の値が正。未使用かつビルド済み（<code>unused_built</code>）が 8 問（2 週間分）の目安。手作業の週次補充では、下回る・下回る見込みならその週の 4 問を補充する。見回りでは在庫にかかわらず候補を作り続け、在庫は「何日の投稿の分まで」としてボードの上部に出す（7.4）。<code>unbuilt</code> が 0 以外なら投入済みのビルド漏れ。クエリは補充スキルの「起動時」</li>
   <li>投稿時の選び方はビルド済みに限った LRU の順繰り（軸なし。<a href="../app/generators/umigame-prebuilt.html#stock">方式設計書 4 節</a>）</li>
   <li>稼働の初期（2026-10-12 から 2 週間）は、ユーザーがコメント欄を毎日目で見る。問題があればストックを <code>is_active=0</code> にする</li>
 </ul>
+
+<h2 id="board">7. 補充ボードと見回り</h2>
+<p class="lead">この章は、改修 R-2（2026-11-30〜）で入れた補充の本線を書く。人はスマホの補充ボードで候補と仕上がりを判定し、見回りのセッションが溜まった分を 1 回で進める。手順の正は補充スキル <a href="../../.agents/skills/umigame-stock-replenish/SKILL.md">umigame-stock-replenish</a> のセクション A、ボードのデータの形と橋渡しツールは <a href="../../content/umigame-stock/umigame-soup-1/board/README.md">board/README</a>。logic-training-1 の補充ボード（<a href="logic-training-1.html">生産の詳細設計 logic-training-1</a> 6 章）と同じ作りで、ウミガメでは仕上がりのカードにプローブの結果と試したいコメントが加わる。</p>
+<figure class="diagram">
+<pre class="mermaid">
+flowchart TB
+    subgraph Board["補充ボード（人）"]
+      HC{"候補の判定&lt;br&gt;OK / NG / 保留"}
+      HV{"仕上がりの判定&lt;br&gt;OK / 作り直し&lt;br&gt;+ 試したいコメント"}
+    end
+    HC -->|OK| M["素材にする&lt;br&gt;工程 4〜9・validate.py"]
+    M --> P["機械プローブ&lt;br&gt;直せる範囲は直して回し直す（1 問 2 回まで）"]
+    P --> BL["背景・動画ビルド"]
+    BL --> HV
+    HV -->|作り直し| M
+    HV -->|OK| U["投入 + 配置&lt;br&gt;approvals.jsonl にある分だけ"]
+    T["候補の追加&lt;br&gt;各型 4 案を切ったら 8 案まで"] --> HC
+</pre>
+<figcaption>図 2 見回り 1 回の流れと人の判定</figcaption>
+</figure>
+
+<h3 id="board-cards">7.1 カードと判定</h3>
+<ul>
+  <li><strong>候補のカード</strong>: 呼び名・型・コア宣言・問題文の案・正解判定・照合の要点と、見回りのメモ（候補）。判定は OK / NG / 保留で、理由は任意。OK の理由欄は素材にするときの注文として読む</li>
+  <li><strong>仕上がりのカード</strong>: 素材の全項目・機械プローブの結果（ケースごとの判定と正解ラベル・未解決の不一致）・人間プローブの結果・動画のプレビュー（720 幅に縮めたもの。元の動画は添付の上限 20 MiB を超えるため）と、見回りのメモ（仕上がり）・OK の注文。判定は OK / 作り直しで、試したいコメントを書くと次の見回りが <code>local_trial.py</code> で流して結果を返す</li>
+  <li><strong>仕上がりの OK が投入と配置の承認</strong>。手作業の週次補充の 4 つの関所（素材のまとめレビュー・コメントのレビュー・プローブ結果の GO・動画レビュー）を 1 枚のカードにまとめた <a class="decision-ref" href="#d-08">→ 理由 D-08</a>。誰がいつ押したかを <code>approvals.jsonl</code> に写し、投入・配置はこの記録にある分だけ行う</li>
+  <li>カード 1 枚についての話は候補ファイルの見回りのメモに書き、カードの中に出す。上部の結果の行には書かない（logic-training-1 の改修 R-6 と同じ）</li>
+</ul>
+
+<h3 id="board-probe">7.2 機械プローブの自動化の範囲</h3>
+<ul>
+  <li>見回りはプローブ用コメントと正解ラベルを作って <code>probe_run.py</code> を回し、不一致のうち正解ラベルの誤り・判定の揺れ（再実行）・確定事実シートの穴（事実の追記）は自分で直して回し直す。回し直しは 1 問 2 回まで <a class="decision-ref" href="#d-09">→ 理由 D-09</a></li>
+  <li>問題文・真相・題名を変える直しはしない（動画に響くため）。残った不一致は未解決としてカードに出し、人の判断（作り直しのコメント）を待つ</li>
+  <li>コメントの人のレビュー・バッチのプローブページは見回りでは作らない。ケースごとの判定と正解ラベルは仕上がりのカードで見る</li>
+</ul>
+
+<h3 id="board-cadence">7.3 区切りと置き場</h3>
+<ul>
+  <li>週の区切り・目標数は置かない。候補は月単位の <code>candidates/&lt;YYYY-MM&gt;/</code>、素材と動画の <code>--batch</code> は素材にした日の <code>&lt;YYYY-MM-DD&gt;/</code>、セット記録は配置した日だけ 1 行（logic-training-1 の R-4-2 と同じ考え方）</li>
+  <li>候補の追加の目安: 型ごとに判定待ちが 4 案を切ったら 8 案まで足す（週 4 問の消費で、判定待ちが約 2 週間分ある状態）</li>
+  <li>済んだカードは消さずに隠し（<code>hidden_at</code>）、データと使い終わった添付は人がいるセッションの片付けでまとめて消す（無人のセッションでは削除が自動の安全判定で断られるため。logic-training-1 の改修 R-5 と同じ）</li>
+  <li>DB への投入は仕上がり OK の後、配置と一緒に行う（図 1 と同じ順。投入済みで動画のない行を作らない）</li>
+</ul>
+
+<h3 id="board-inventory">7.4 在庫の見せ方</h3>
+<ul>
+  <li>見回りの最後に在庫確認クエリを流し、<code>bridge.py inventory</code> が日・火・木・土の 20:00 の投稿で「何日（何曜）の投稿の分まで」を計算して、ボードの上部に出す。8 問（2 週間分）を切ると印、0 で在庫切れ</li>
+  <li>見回りを無人で回す準備（スケジュールタスク・許可の一覧・中継役の振り分け）は改修 R-2-3、切り替えの判断は R-2-4</li>
+</ul>
+<div class="drilldown"><span class="drilldown-title">さらに詳しく</span><ul>
+  <li>見回り 1 回の手順・承認の扱い・片付け → <a href="../../.agents/skills/umigame-stock-replenish/SKILL.md">umigame-stock-replenish の SKILL.md</a> セクション A</li>
+  <li>ボードのデータの形・橋渡しツールのサブコマンド → <a href="../../content/umigame-stock/umigame-soup-1/board/README.md">board/README</a></li>
+</ul></div>
 
 <section class="decisions" id="decisions">
 <h2>判断の記録</h2>
@@ -293,6 +347,22 @@ flowchart TB
   <dt>決めたこと</dt><dd>背景は情景が見える中間調で作り、版面のオーバーレイは薄くする</dd>
   <dt>理由</dt><dd>第 1 稿の暗めの単色トーンは暗すぎた</dd>
   <dt>日付・出典</dt><dd>21-2</dd>
+</dl>
+</article>
+<article id="d-08">
+<h3>D-08 補充の関所を補充ボードの 2 つの判定にまとめる</h3>
+<dl>
+  <dt>決めたこと</dt><dd>見回りでは人の判定を候補（OK / NG / 保留）と仕上がり（OK / 作り直し）の 2 つにし、仕上がりのカードに素材の全項目・プローブの結果・動画を並べて、その OK を投入と配置の承認とみなす。手作業の週次補充（関所 5 つ）は戻り道として残す</dd>
+  <dt>理由</dt><dd>関所 5 つの週次補充は 1 バッチに 6 ゴールとチャットの往復が要り、人が PC の前にいないと進まなかった。logic-training-1 では補充ボードと見回り（改修 R-4）で同じ問題を解いており、ウミガメでも素材・プローブ・動画を 1 枚で見れば判断は足りる。プローブの中身はカードで確かめられ、気になるコメントは試したいコメントで流せる</dd>
+  <dt>日付・出典</dt><dd>2026-11-30（改修 R-2-2。アイデア採用は R-2 の起票）</dd>
+</dl>
+</article>
+<article id="d-09">
+<h3>D-09 プローブの不一致は見回りが直せる範囲を限り、回し直しを 1 問 2 回までにする</h3>
+<dl>
+  <dt>決めたこと</dt><dd>見回りが自分で直すのは正解ラベルの誤り・判定の揺れ・確定事実シートの穴だけで、回し直しは 1 問 2 回まで。問題文・真相・題名を変える直しと、2 回で残った不一致は未解決としてカードに出す</dd>
+  <dt>理由</dt><dd>ラベル・揺れ・事実の追記は動画に響かず、本番の判定を正しくする方向にしか効かない。問題文・真相・題名の直しは動画の作り直しと問題の性格の変更になるので、人が仕上がりで判断する。上限を置かないと、判定の揺れを追いかけて API の呼び出しと時間が際限なく増える</dd>
+  <dt>日付・出典</dt><dd>2026-11-30（改修 R-2-2）</dd>
 </dl>
 </article>
 </section>

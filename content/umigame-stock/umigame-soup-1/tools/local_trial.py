@@ -9,6 +9,7 @@ import os
 import sys
 import time
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 
@@ -27,7 +28,6 @@ from app.judge.contract import Judgement, Problem  # noqa: E402
 from app.reply.writer import HAIKU_VARIANTS, write_reply  # noqa: E402
 
 
-STOCK_PATH = REPO_ROOT / "content/umigame-stock/umigame-soup-1/batch-01/stock_items.py"
 # Same numbered combinations as probe_run.PATTERNS.
 PATTERNS = {
     "1": ("luna", "1b"), "2": ("luna", "1d-luna"),
@@ -36,19 +36,51 @@ PATTERNS = {
 }
 
 
-def _load_stock_problem(no: str) -> Problem:
-    """Make a production-shaped snapshot from ITEMS and JUDGE_POINTS."""
-    spec = importlib.util.spec_from_file_location("local_umigame_stock_items", STOCK_PATH)
+def _load_stock_module(path: Path) -> ModuleType:
+    """Read the stock file with access to its set's common module."""
+    spec = importlib.util.spec_from_file_location("local_umigame_stock_items", path)
     if spec is None or spec.loader is None:
-        raise RuntimeError(f"cannot load {STOCK_PATH}")
+        raise ValueError(f"cannot load {path}")
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    item = next((row for row in module.ITEMS if row.get("no") == no), None)
-    if item is None:
-        raise ValueError(f"problem {no} was not found in {STOCK_PATH}")
-    points = module.JUDGE_POINTS.get(no)
+    original_path, original_bytecode = sys.path[:], sys.dont_write_bytecode
+    original_common = sys.modules.pop("umigame_common", None)
+    try:
+        sys.path.insert(0, str(path.resolve().parent.parent / "common"))
+        sys.dont_write_bytecode = True
+        spec.loader.exec_module(module)
+    finally:
+        sys.path[:] = original_path
+        sys.dont_write_bytecode = original_bytecode
+        sys.modules.pop("umigame_common", None)
+        if original_common is not None:
+            sys.modules["umigame_common"] = original_common
+    return module
+
+
+def _load_stock_problem(no: str, stock_file: Path | None = None) -> Problem:
+    """Find a unique stock row and make a production-shaped snapshot."""
+    if stock_file is not None:
+        paths = [stock_file]
+    else:
+        legacy = SET_DIR / "batch-01/stock_items.py"
+        dated = sorted(SET_DIR.glob("20??-??-??/stock_items.py"))
+        paths = [path for path in (legacy, *dated) if path.is_file()]
+
+    matches = []
+    for path in paths:
+        module = _load_stock_module(path)
+        matches.extend((path, row, module) for row in module.ITEMS if row.get("no") == no)
+    if not matches:
+        searched = ", ".join(str(path) for path in paths) or str(SET_DIR)
+        raise ValueError(f"problem {no} was not found in {searched}")
+    if len(matches) > 1:
+        sources = ", ".join(str(path) for path, _, _ in matches)
+        raise ValueError(f"duplicate problem {no} in {sources}")
+
+    path, item, module = matches[0]
+    points = getattr(module, "JUDGE_POINTS", {}).get(no, item)
     if not isinstance(points, dict):
-        raise ValueError(f"JUDGE_POINTS has no entry for {no}")
+        raise ValueError(f"invalid JUDGE_POINTS entry for {no} in {path}")
     return Problem.from_snapshot({
         "schema_version": 4, "set_code": "umigame-soup-1",
         "media_id": f"local-{no}", "content_key": item["content_key"],
@@ -74,8 +106,9 @@ def _stub_result(method: str, raw: dict[str, Any]) -> Judgement | Exception:
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument("--problem", help="ID from batch-01/stock_items.py, e.g. U01")
+    source.add_argument("--problem", help="ID from batch-01 or a dated stock_items.py, e.g. U01")
     source.add_argument("--snapshot", type=Path, help="published schema-v3/v4 snapshot JSON")
+    parser.add_argument("--stock-file", type=Path, help="search only this stock_items.py with --problem")
     parser.add_argument("--comment", action="append", default=[], help="comment; repeatable")
     parser.add_argument("--comments-file", type=Path, help="one comment per line")
     parser.add_argument("--modes", nargs="+",
@@ -97,8 +130,11 @@ def _parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     """Run selected modes, sharing outcomes and calling fallbacks only as needed."""
-    args = _parser().parse_args(argv)
-    problem = _load_stock_problem(args.problem) if args.problem else Problem.from_snapshot(
+    parser = _parser()
+    args = parser.parse_args(argv)
+    if args.stock_file is not None and args.problem is None:
+        parser.error("--stock-file requires --problem")
+    problem = _load_stock_problem(args.problem, args.stock_file) if args.problem else Problem.from_snapshot(
         json.loads(args.snapshot.read_text(encoding="utf-8"))
     )
     base_config = Config.from_env()

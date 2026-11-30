@@ -32,14 +32,18 @@ JST = timezone(timedelta(hours=9))
 POSTING_DAYS = {1, 3, 5, 6}
 WEEKDAYS = "月火水木金土日"
 DECISIONS = {"ok": "OK", "ng": "NG", "hold": "保留"}
-CANDIDATE_STATES = {"unreviewed", *DECISIONS}
-STATES = {*CANDIDATE_STATES, "drafting", "approved", "final_ng", "withdrawn"}
+CANDIDATE_STATES = ("unreviewed", *DECISIONS)
+STATES = (*CANDIDATE_STATES, "drafting", "approved", "final_ng", "withdrawn")
 PUZZLE_TYPES = {"s": "story", "m": "misdirection"}
 MONTH = r"[0-9]{4}-(?:0[1-9]|1[0-2])"
 CANDIDATE_ID = r"[sm][0-9]{2,}"
 STOCK_NO = r"U[0-9]+"
 VERSION_HEADING = re.compile(r"^##\s+版\s*(\d+)(?=[\s(（]|$)")
 JUDGMENT_HEADING = re.compile(r"^###\s+判定(?:\(ボードでの付け直し\))?$")
+MARKDOWN_HEADING = re.compile(r"^(#{1,6})[ \t]+([^\r\n]*)", re.MULTILINE)
+CANDIDATE_MEMO = "見回りのメモ(候補)"
+PARENS = str.maketrans("（）", "()")
+ASSET_ID_PATTERN = re.compile(r"(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])")
 STOCK_FIELDS = (
     "title", "difficulty", "problem_text", "truth", "fact_sheet",
     "expected_questions", "hook", "play_example", "core_points", "reveal_text",
@@ -203,10 +207,11 @@ def read_candidate(path: Path) -> Candidate:
 
 
 def discover_candidates(root: Path) -> list[Candidate]:
-    """Read candidates in monthly directories, excluding validation examples."""
+    """Read candidates from a single month or the root of all monthly directories."""
     root = root.resolve()
+    pattern = "*.md" if re.fullmatch(MONTH, root.name) else "*/*.md"
     candidates = []
-    for path in sorted(root.glob("*/*.md")):
+    for path in sorted(root.glob(pattern)):
         if (not re.fullmatch(MONTH, path.parent.name)
                 or path.stem.upper() in {"README", "INDEX"} or path.name.startswith("_")
                 or path.resolve() != path):
@@ -227,8 +232,52 @@ def latest_version(candidate: Candidate, lines: list[str]) -> tuple[int, int]:
     if number != int(candidate.meta["version"]):
         raise ValueError("version が本文の最新の版と一致しません")
     end = next((i for i in range(start + 1, len(lines))
-                if lines[i].startswith("## ")), len(lines))
+                if (heading := MARKDOWN_HEADING.match(lines[i])) and heading[1] == "##"
+                and heading[2].strip().translate(PARENS) != CANDIDATE_MEMO), len(lines))
     return start, end
+
+
+def patrol_note(text: str, stage: str) -> str:
+    """Read the last level-two patrol memo for the given stage."""
+    heading = f"見回りのメモ({stage})"
+    end = len(text)
+    headings = MARKDOWN_HEADING.finditer(text)
+    for match in reversed(list(headings)):
+        title = match[2].strip().translate(PARENS)
+        if match[1] == "##" and title == heading:
+            lines = (line.strip() for line in text[match.end():end].splitlines())
+            return "\n".join(line[2:].strip() if line.startswith("- ") else line
+                             for line in lines if line and line != "-")
+        end = match.start()
+    return ""
+
+
+def ok_comment(candidate: Candidate, stage: str) -> str:
+    """Read the reason for the latest judgment in the given stage if it was OK."""
+    lines = candidate.text.splitlines()
+    try:
+        start, end = latest_version(candidate, lines)
+    except ValueError:
+        return ""
+    sections = re.split(r"(?m)^#{2,6}[ \t]+", "\n".join(lines[start + 1:end]))
+    for section in reversed(sections[1:]):
+        title, _, body = section.partition("\n")
+        if not title.startswith("判定"):
+            continue
+        fields = dict(re.findall(r"(?m)^-[ \t]+([^:\n]+):[ \t]*(.*)$", body))
+        if fields.get("段階", "").strip() == stage:
+            if fields.get("判定", "").strip() == "OK":
+                return fields.get("理由(任意)", "").strip()
+            break
+    return ""
+
+
+def review_notes(candidate: Candidate, approval: dict[str, Any] | None = None) -> dict[str, str]:
+    """Export the review memo and the order relevant to the current stage."""
+    note = patrol_note(candidate.text, "仕上がり")
+    placement = (approval.get("comment") or ok_comment(candidate, "仕上がり")) if approval else ""
+    comment = placement.strip() or ok_comment(candidate, "候補")
+    return {key: value for key, value in (("patrol_note", note), ("ok_comment", comment)) if value}
 
 
 def candidate_doc(candidate: Candidate, root: Path) -> dict[str, Any]:
@@ -241,6 +290,8 @@ def candidate_doc(candidate: Candidate, root: Path) -> dict[str, Any]:
     }
     fields = {}
     for line in lines[start + 1:end]:
+        if MARKDOWN_HEADING.match(line):
+            break
         line = line.strip()
         if not line.startswith("- "):
             continue
@@ -250,11 +301,15 @@ def candidate_doc(candidate: Candidate, root: Path) -> dict[str, Any]:
     missing = [label for label, key in field_names.items() if key not in fields]
     if missing:
         raise ValueError(f"最新版に項目がありません: {', '.join(missing)}")
-    return {
+    item = {
         "lane": "candidate", "puzzle_type": candidate.meta["puzzle_type"],
         "name": candidate.meta.get("name", ""), **fields, "batch": candidate.meta["batch"],
         "cand_id": candidate.meta["id"], "src": display_path(candidate.path, fallback_root=root.resolve()),
     }
+    note = patrol_note("\n".join(lines[start:end]), "候補")
+    if note:
+        item["patrol_note"] = note
+    return item
 
 
 def normalized(value: str) -> str:
@@ -355,7 +410,8 @@ def build_review_items(
 
     manifest = json_object(video_work / "manifest.json", {})
     stock = {}
-    for path in sorted(set_dir.glob("batch-*/stock_items.py")):
+    stock_paths = [*set_dir.glob("batch-*/stock_items.py"), *set_dir.glob("20??-??-??/stock_items.py")]
+    for path in sorted(stock_paths):
         for row in load_stock(path):
             stock_no = row.get("no")
             if stock_no in drafts:
@@ -410,6 +466,7 @@ def build_review_items(
                 "lane": "review", "name": name, "stock_no": stock_no,
                 "content_key": row["content_key"], "puzzle_type": row["puzzle_type"],
                 **{field: row[field] for field in STOCK_FIELDS},
+                **review_notes(candidate),
                 "asset_id": asset_id, "video_url": f"/_blob/{asset_id}",
                 "probe": probe_for_board(probe_dir / f"{stock_no}.json"),
                 "trials": trials.get(stock_no, []), "order": len(desired) + 1,
@@ -440,11 +497,11 @@ def export_board(
         except ValueError as exc:
             errors.append(f"{candidate.path}: {exc}")
 
-    approved = {row["stock_no"] for row in read_jsonl(approvals_path)}
+    approvals = {row["stock_no"]: row for row in read_jsonl(approvals_path)}
     trial_rows = read_jsonl(trials_path)
     review, needs_upload, review_errors = build_review_items(
         candidates, set_dir, video_work, json_object(assets_path, {}),
-        approved, probe_dir, trial_rows,
+        set(approvals), probe_dir, trial_rows,
     )
     errors.extend(review_errors)
     if errors:
@@ -453,25 +510,57 @@ def export_board(
     desired.update(review)
     items = read_documents(board_dir / "items") if board_dir else {}
     judgments = read_documents(board_dir / "judgments") if board_dir else {}
+    hidden = {doc_id for doc_id, item in items.items() if item.get("hidden_at")}
+    revived = sorted(desired.keys() & hidden)
     latest = latest_trials(trial_rows)
     pending = {
         doc_id for doc_id, judgment in judgments.items()
-        if judgment.get("decision") is not None
-        or pending_trial(doc_id, judgment, latest) is not None
+        if doc_id not in hidden and (judgment.get("decision") is not None
+                                     or pending_trial(doc_id, judgment, latest) is not None)
     }
-    # Approved cards stay until prune can remove both the card and its attachment.
-    pending.update(f"v-{no}" for no in approved)
-    obsolete = items.keys() - desired.keys()
+    # Approved cards stay visible until prune hides them after placement.
+    pending.update(f"v-{no}" for no in approvals)
+    obsolete = items.keys() - desired.keys() - hidden
+    keep_pending = obsolete & pending
+
+    # Preserve pending cards and attachments while updating the notes used for placement.
+    by_stock = {candidate.meta.get("stock_no"): candidate for candidate in candidates}
+    for stock_no, approval in approvals.items():
+        doc_id = f"v-{stock_no}"
+        if doc_id not in keep_pending or approval.get("placed_at"):
+            continue
+        item = items[doc_id]
+        candidate = by_stock.get(stock_no)
+        if item.get("lane") != "review" or candidate is None:
+            continue
+        updated = {key: value for key, value in item.items() if key not in {"patrol_note", "ok_comment"}}
+        updated.update(review_notes(candidate, approval))
+        if updated != item:
+            desired[doc_id] = updated
+
+    for doc_id, item in desired.items():
+        if item["lane"] != "candidate" or doc_id in hidden:
+            continue
+        judgment = judgments.get(doc_id, {})
+        comment = judgment.get("comment")
+        if judgment.get("decision") == "ok" and isinstance(comment, str) and comment.strip():
+            item["ok_comment"] = comment.strip()
+
     unchanged = {doc_id for doc_id, item in desired.items() if items.get(doc_id) == item}
     plan = {
         "generated_at": iso_utc(),
         "set": sorted(desired), "existing": sorted(desired.keys() & items.keys()),
-        "unchanged": sorted(unchanged), "delete": sorted(obsolete - pending),
-        "keep_pending": sorted(obsolete & pending), "needs_upload": needs_upload,
+        "unchanged": sorted(unchanged),
+        "hide": [{"collection": "items", "doc_id": doc_id} for doc_id in sorted(obsolete - pending)],
+        "hidden": sorted(hidden), "revived": revived,
+        "keep_pending": sorted(keep_pending), "needs_upload": needs_upload,
     }
     for doc_id, item in desired.items():
         if doc_id not in unchanged:
             write_json(out_dir / "items" / f"{doc_id}.json", item)
+    for doc_id in revived:
+        if doc_id in judgments:
+            write_json(out_dir / "judgments" / f"{doc_id}.json", {"decision": None, "comment": ""})
     write_json(out_dir / "plan.json", plan)
     return plan, []
 
@@ -516,7 +605,7 @@ def record_judgment(
     if matches:
         block_start = matches[-1]
         block_end = next((i for i in range(block_start + 1, end)
-                          if lines[i].startswith("### ")), end)
+                          if MARKDOWN_HEADING.match(lines[i])), end)
         fields = {}
         for i in range(block_start + 1, block_end):
             line = lines[i].strip()
@@ -547,17 +636,11 @@ def record_judgment(
     return update_state("".join(lines), state)
 
 
-def deletion_docs(doc_id: str) -> list[dict[str, str]]:
-    """Return the paired item and judgment deletions."""
-    return [{"collection": collection, "doc_id": doc_id}
-            for collection in ("items", "judgments")]
-
-
 def apply_board(
     board_dir: Path, out_dir: Path, *, candidate_root: Path, approvals_path: Path,
     dry_run: bool = False, now: datetime | None = None,
 ) -> tuple[dict[str, Any], list[tuple[Path, str, str]], list[dict[str, Any]]]:
-    """Copy judgments to Markdown and the approval ledger."""
+    """Copy visible judgments and plan hiding the transcribed candidates."""
     now = now or datetime.now(UTC)
     items = read_documents(board_dir / "items")
     judgments = read_documents(board_dir / "judgments")
@@ -570,7 +653,7 @@ def apply_board(
     approvals = read_jsonl(approvals_path)
     approved = {row["stock_no"]: row for row in approvals}
 
-    result: dict[str, Any] = {"applied": [], "delete": [], "rework": [], "skipped": []}
+    result: dict[str, Any] = {"applied": [], "hide": [], "rework": [], "skipped": []}
     changes = []
     appended = []
 
@@ -578,6 +661,8 @@ def apply_board(
         result["skipped"].append({"doc_id": doc_id, "reason": reason})
 
     for doc_id, item in items.items():
+        if item.get("hidden_at"):
+            continue
         judgment = judgments.get(doc_id, {})
         decision = judgment.get("decision")
         if decision is None:
@@ -596,7 +681,7 @@ def apply_board(
                 continue
             rows = judgment_rows(decision, "候補", judgment, now)
             updated = record_judgment(candidate, rows, decision)
-            result["delete"].extend(deletion_docs(doc_id))
+            result["hide"].append({"collection": "items", "doc_id": doc_id})
         elif lane == "review":
             stock_no = item.get("stock_no", "")
             if (not isinstance(stock_no, str) or not re.fullmatch(STOCK_NO, stock_no)
@@ -687,8 +772,11 @@ def pending_trial(
 def export_trials(board_dir: Path, out_dir: Path, trials_path: Path) -> list[dict[str, Any]]:
     """Write unprocessed human probe requests and their comment files."""
     latest = latest_trials(read_jsonl(trials_path))
+    items = read_documents(board_dir / "items")
     requests = []
     for doc_id, judgment in read_documents(board_dir / "judgments").items():
+        if items.get(doc_id, {}).get("hidden_at"):
+            continue
         request = pending_trial(doc_id, judgment, latest)
         if request is None:
             continue
@@ -854,12 +942,11 @@ def prune_board(
     board_dir: Path, out_dir: Path, approvals_path: Path, assets_path: Path,
     *, now: datetime | None = None,
 ) -> dict[str, Any]:
-    """Plan document and attachment cleanup for placed reviews."""
+    """Plan hiding placed reviews and mark their attachments for cleanup."""
     placed = {row["stock_no"] for row in read_jsonl(approvals_path) if row["placed_at"]}
     items = read_documents(board_dir / "items")
-    judgments = read_documents(board_dir / "judgments")
     assets = json_object(assets_path, {})
-    delete_docs, delete_assets = [], set()
+    hide = []
     timestamp = iso_utc(now)
     changed = False
     for stock_no in sorted(placed):
@@ -867,20 +954,54 @@ def prune_board(
         item = items.get(doc_id, {})
         if item and item.get("lane") != "review":
             continue
-        if item or doc_id in judgments:
-            delete_docs.extend(deletion_docs(doc_id))
+        if item and not item.get("hidden_at"):
+            hide.append({"collection": "items", "doc_id": doc_id})
         asset = assets.get(stock_no)
-        if item.get("asset_id"):
-            delete_assets.add(item["asset_id"])
-        if asset and (item or doc_id in judgments or not asset.get("removed_at")):
-            delete_assets.add(asset["asset_id"])
-            if not asset.get("removed_at"):
-                asset["removed_at"] = timestamp
-                changed = True
-    plan = {"delete_docs": delete_docs, "delete_assets": sorted(delete_assets)}
-    write_json(out_dir / "prune.json", plan)
+        if asset and not asset.get("removed_at"):
+            asset["removed_at"] = timestamp
+            changed = True
     if changed:
         write_json(assets_path, assets)
+    plan = {"hide": hide}
+    write_json(out_dir / "prune.json", plan)
+    return plan
+
+
+def cleanup_board(
+    board_dir: Path, asset_list_path: Path, out_dir: Path, assets_path: Path,
+    *, now: datetime | None = None,
+) -> dict[str, Any]:
+    """Plan deletion of hidden documents and unused attachments from the board dump."""
+    items = read_documents(board_dir / "items")
+    judgments = read_documents(board_dir / "judgments")
+    assets = json_object(assets_path, {})
+    listed = set(ASSET_ID_PATTERN.findall(asset_list_path.read_text(encoding="utf-8").lower()))
+
+    hidden = {doc_id for doc_id, item in items.items() if item.get("hidden_at")}
+    delete_docs = []
+    for doc_id in sorted(hidden | (judgments.keys() - items.keys())):
+        if doc_id in hidden:
+            delete_docs.append({"collection": "items", "doc_id": doc_id})
+        if doc_id in judgments:
+            delete_docs.append({"collection": "judgments", "doc_id": doc_id})
+
+    used = set()
+    for doc_id in items.keys() - hidden:
+        item = items[doc_id]
+        asset_id, url = item.get("asset_id"), item.get("video_url")
+        if isinstance(asset_id, str):
+            used.add(asset_id.lower())
+        if isinstance(url, str):
+            used.update(ASSET_ID_PATTERN.findall(url.lower()))
+    used.update(
+        asset["asset_id"].lower() for asset in assets.values()
+        if not asset.get("removed_at") and isinstance(asset.get("asset_id"), str)
+    )
+    plan = {
+        "generated_at": iso_utc(now), "delete_docs": delete_docs,
+        "delete_assets": sorted(listed - used), "kept_assets": sorted(listed & used),
+    }
+    write_json(out_dir / "cleanup.json", plan)
     return plan
 
 
@@ -1011,9 +1132,16 @@ def make_parser() -> argparse.ArgumentParser:
     placed.add_argument("stock_no", nargs="+")
     placed.add_argument("--now")
 
-    prune = sub.add_parser("prune", parents=[paths], help="配置済みの仕上がりの削除計画を作る")
+    prune = sub.add_parser("prune", parents=[paths], help="配置済みの仕上がりの非表示計画を作る")
     prune.add_argument("--board", type=Path, required=True)
     prune.add_argument("--out", type=Path, required=True)
+    prune.add_argument("--now")
+
+    cleanup = sub.add_parser("cleanup", parents=[paths], help="非表示のデータと未使用の添付の削除計画を作る")
+    cleanup.add_argument("--board", type=Path, required=True)
+    cleanup.add_argument("--asset-list", type=Path, required=True)
+    cleanup.add_argument("--out", type=Path, required=True)
+    cleanup.add_argument("--now")
 
     inventory = sub.add_parser("inventory", parents=[paths], help="在庫の終了日を計算する")
     source = inventory.add_mutually_exclusive_group(required=True)
@@ -1055,7 +1183,8 @@ def main(argv: list[str] | None = None) -> int:
                 print("書き出しエラー", *errors, sep="\n  - ", file=sys.stderr)
                 return 1
             print(f"掲載 {len(plan['set'])} 件・変更なし {len(plan['unchanged'])} 件・"
-                  f"削除 {len(plan['delete'])} 件・添付待ち {len(plan['needs_upload'])} 件")
+                  f"隠す {len(plan['hide'])} 件・片付け待ち {len(plan['hidden'])} 件・"
+                  f"再掲 {len(plan['revived'])} 件・添付待ち {len(plan['needs_upload'])} 件")
         elif args.command == "apply":
             result, changes, appended = apply_board(
                 args.board, args.out, candidate_root=candidate_root,
@@ -1071,7 +1200,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps({**result, "approvals": appended}, ensure_ascii=False, indent=2))
             else:
                 print(f"適用 {len(result['applied'])} 件・作り直し {len(result['rework'])} 件・"
-                      f"スキップ {len(result['skipped'])} 件")
+                      f"スキップ {len(result['skipped'])} 件・隠す {len(result['hide'])} 件")
         elif args.command == "probe-summary":
             rows = probe_summaries(
                 args.results, args.pattern, args.problems, args.notes, args.out_dir or probe_dir,
@@ -1091,8 +1220,12 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "mark-placed":
             mark_placed(args.stock_no, approvals, now=now)
         elif args.command == "prune":
-            plan = prune_board(args.board, args.out, approvals, assets)
-            print(f"削除対象 ドキュメント {len(plan['delete_docs'])} 件・添付 {len(plan['delete_assets'])} 件")
+            plan = prune_board(args.board, args.out, approvals, assets, now=now)
+            print(f"隠す {len(plan['hide'])} 件")
+        elif args.command == "cleanup":
+            plan = cleanup_board(args.board, args.asset_list, args.out, assets, now=now)
+            print(f"消すドキュメント {len(plan['delete_docs'])} 件・"
+                  f"消す添付 {len(plan['delete_assets'])} 本・残す添付 {len(plan['kept_assets'])} 本")
         elif args.command == "inventory":
             count = args.unused_built
             if args.query_tsv:
