@@ -186,6 +186,61 @@ def section_value(section: str, label: str) -> str:
     raise ValueError(f"最新版に「{label}」がありません")
 
 
+MEMO_CANDIDATE = "見回りのメモ(候補)"
+MEMO_VIDEO = "見回りのメモ(動画)"
+
+
+def subsections(text: str) -> list[tuple[str, list[str]]]:
+    """Split text into ``### heading`` blocks with their non-blank body lines."""
+    blocks: list[tuple[str, list[str]]] = []
+    current: list[str] | None = None
+    for line in text.splitlines():
+        stripped = line.strip()
+        if re.match(r"^#{1,3}\s+", stripped):
+            current = None
+            if stripped.startswith("### "):
+                current = []
+                heading = stripped[4:].strip().replace("（", "(").replace("）", ")")
+                blocks.append((heading, current))
+            continue
+        if current is not None and stripped:
+            current.append(stripped)
+    return blocks
+
+
+def memo_text(lines: list[str]) -> str:
+    """Join memo bullet lines into the board's multi-line note text."""
+    return "\n".join(line[2:].strip() if line.startswith("- ") else line for line in lines).strip()
+
+
+def candidate_memo(text: str) -> str:
+    """Return the patrol's candidate-stage memo from the latest version, or ``""``."""
+    blocks = [body for heading, body in subsections(latest_version_text(text)) if heading == MEMO_CANDIDATE]
+    return memo_text([line for body in blocks for line in body])
+
+
+def video_memo(text: str) -> str:
+    """Return the last video-stage memo block in the candidate file, or ``""``."""
+    blocks = [body for heading, body in subsections(text) if heading == MEMO_VIDEO]
+    return memo_text(blocks[-1]) if blocks else ""
+
+
+def ok_comment(text: str) -> str:
+    """Return the reason written with the last candidate-stage OK in the latest version."""
+    comment = ""
+    for heading, body in subsections(latest_version_text(text)):
+        if not heading.startswith("判定"):
+            continue
+        fields = {}
+        for line in body:
+            match = re.match(r"^-\s*([^:]+):\s*(.*)$", line)
+            if match:
+                fields[match.group(1).strip()] = match.group(2).strip()
+        if fields.get("判定") == "OK" and fields.get("段階") == "候補":
+            comment = fields.get("理由(任意)", "")
+    return comment
+
+
 def answer_core(answer: str) -> str:
     """Return the answer text before its first parenthetical explanation."""
     positions = [position for token in ("(", "（") if (position := answer.find(token)) >= 0]
@@ -245,7 +300,7 @@ def candidate_doc(cand: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     cand_id = meta.get("id") or path.stem
     batch = meta.get("batch") or path.parent.name
     doc_id = f"c-{batch}-{cand_id}"
-    return doc_id, {
+    doc: dict[str, Any] = {
         "lane": "candidate",
         "slot": meta.get("slot", ""),
         "ref": f"候補 {cand_id}",
@@ -258,6 +313,10 @@ def candidate_doc(cand: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         "src": repo_relative(path),
         "order": 0,
     }
+    note = candidate_memo(cand["text"])
+    if note:
+        doc["patrol_note"] = note
+    return doc_id, doc
 
 
 def candidate_pool(
@@ -388,6 +447,9 @@ def build_video_items(
             "asset_id": asset_id,
             "video_url": f"/_blob/{asset_id}",
             "order": order,
+            # Card-level talk lives on the card: the person's note from the candidate OK and the patrol's memo.
+            "ok_comment": ok_comment(cand["text"]) or None,
+            "patrol_note": video_memo(cand["text"]) or None,
         }
         board_item = {key: value for key, value in board_item.items() if value is not None}
         built.append((f"v-{stock_no}", board_item))

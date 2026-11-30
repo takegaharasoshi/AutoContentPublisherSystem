@@ -580,3 +580,108 @@ def test_parse_data_api_uses_label_for_aliased_columns(tmp_path: Path) -> None:
     counts = bridge.inventory_from_rows(bridge.parse_data_api(path))
     assert counts["morning"]["count"] == 3
     assert counts["night"]["count"] == 4
+
+
+def _export(paths: dict[str, Path], out: Path) -> dict[str, object]:
+    plan, errors = bridge.export_board(
+        [paths["candidates"]], out,
+        stock_paths=[paths["stock"]],
+        manifest_path=paths["manifest"],
+        board_dir=paths["dump"],
+        candidate_root=paths["candidate_root"],
+        video_build=paths["video_build"],
+        approvals_path=paths["approvals"],
+        assets_path=paths["assets"],
+        include_examples=True,
+        now=FIXED_NOW,
+    )
+    assert errors == []
+    return plan
+
+
+def test_memo_readers_take_latest_version_and_last_video_block() -> None:
+    text = (
+        "---\nid: m09\n---\n\n# m09 候補\n\n"
+        "## 版 1(原案)\n- 問題文: 古い\n\n### 見回りのメモ(候補)\n- 古い版の注記\n\n"
+        "### 判定\n- 判定: OK\n- 日付: 2099-01-01\n- 段階: 候補\n- 理由(任意): 古い版の注文\n\n"
+        "## 版 2(改稿)\n- 問題文: 新しい\n\n### 見回りのメモ（候補）\n- 2099-01-02: 英語圏の 3 サイトで確かめた\n- 別解は成り立たない\n\n"
+        "### 判定\n- 判定: OK\n- 日付: 2099-01-03\n- 段階: 候補\n- 理由(任意): 答えの字面を問題文に出さないで\n\n"
+        "### 見回りのメモ(動画)\n- 2099-01-03 清書: 注文のとおり、問題文から答えの字面を外した\n\n"
+        "### 判定(動画レビュー)\n- 判定: 作り直し\n- 段階: 完成稿\n- 理由(任意): ヒントが長い\n\n"
+        "### 見回りのメモ(動画)\n- 2099-01-04 作り直し: ヒントを短くした\n"
+    )
+    assert bridge.candidate_memo(text) == "2099-01-02: 英語圏の 3 サイトで確かめた\n別解は成り立たない"
+    assert bridge.video_memo(text) == "2099-01-04 作り直し: ヒントを短くした"
+    assert bridge.ok_comment(text) == "答えの字面を問題文に出さないで"
+    assert bridge.candidate_memo("## 版 1\n- 問題文: x\n") == ""
+    assert bridge.video_memo("## 版 1\n- 問題文: x\n") == ""
+
+
+def test_export_puts_ok_comment_and_memos_on_cards_and_rewrites_changed_cards(fixture_tree: Path) -> None:
+    paths = fixture_paths(fixture_tree)
+    seed_assets(paths)
+    paths["approvals"].write_text("", encoding="utf-8")
+    video_cand = paths["candidates"] / "m03.md"
+    video_cand.write_text(
+        video_cand.read_text(encoding="utf-8").replace("- 理由(任意):", "- 理由(任意): 答えの字面を問題文に出さないで")
+        + "\n### 見回りのメモ(動画)\n- 2099-01-03 清書: 注文のとおりにした\n- 自己申告: 絵にベルが出ている\n",
+        encoding="utf-8",
+    )
+    cand = paths["candidates"] / "m01.md"
+    text = cand.read_text(encoding="utf-8")
+    # The memo sits in the latest version, before that version's judgment block.
+    head, sep, tail = text.rpartition("### 判定")
+    cand.write_text(head + "### 見回りのメモ(候補)\n- 裏取りは英語圏の 3 サイト\n\n" + sep + tail, encoding="utf-8")
+
+    out = fixture_tree / "memo-export"
+    plan = _export(paths, out)
+    video = json.loads((out / "items/v-A98.json").read_text(encoding="utf-8"))
+    assert video["ok_comment"] == "答えの字面を問題文に出さないで"
+    assert video["patrol_note"] == "2099-01-03 清書: 注文のとおりにした\n自己申告: 絵にベルが出ている"
+    candidate = json.loads((out / "items/c-2099-01-w1-m01.json").read_text(encoding="utf-8"))
+    assert candidate["patrol_note"] == "裏取りは英語圏の 3 サイト"
+    # The candidate-file checker must still accept files carrying memo blocks.
+    tally = _import_tally()
+    assert all(c.errors == [] for c in tally.load_dir(paths["candidates"]) if c.path.name in {"m01.md", "m03.md"})
+
+    # The board already shows these cards; a new memo must make export rewrite them.
+    write_json(paths["dump"] / "items/v-A98.json", video)
+    write_json(paths["dump"] / "items/c-2099-01-w1-m01.json", candidate)
+    plan = _export(paths, fixture_tree / "memo-export-2")
+    assert {"v-A98", "c-2099-01-w1-m01"} <= set(plan["unchanged"])
+    video_cand.write_text(
+        video_cand.read_text(encoding="utf-8") + "\n### 見回りのメモ(動画)\n- 2099-01-04 作り直し: ヒントを短くした\n",
+        encoding="utf-8",
+    )
+    out3 = fixture_tree / "memo-export-3"
+    plan = _export(paths, out3)
+    assert "v-A98" in plan["existing"] and "v-A98" not in plan["unchanged"]
+    rewritten = json.loads((out3 / "items/v-A98.json").read_text(encoding="utf-8"))
+    assert rewritten["patrol_note"] == "2099-01-04 作り直し: ヒントを短くした"
+
+
+def test_export_leaves_out_empty_ok_comment_and_memo(fixture_tree: Path) -> None:
+    paths = fixture_paths(fixture_tree)
+    seed_assets(paths)
+    paths["approvals"].write_text("", encoding="utf-8")
+    out = fixture_tree / "plain-export"
+    _export(paths, out)
+    video = json.loads((out / "items/v-A98.json").read_text(encoding="utf-8"))
+    assert "ok_comment" not in video and "patrol_note" not in video
+
+
+def test_apply_copies_reason_typed_after_pressing_ok(fixture_tree: Path) -> None:
+    paths = fixture_paths(fixture_tree)
+    target = paths["candidates"] / "m01.md"
+    board = _make_candidate_dump(paths, "c-2099-01-w1-m01", target, "ok")
+    # The page saves the decision first and the reason later into the same judgment document.
+    write_json(board / "judgments/c-2099-01-w1-m01.json", {
+        "at": "2099-01-03T09:01:51.605Z", "by": "u_reviewer", "decision": "ok",
+        "comment": "清書では答えの字面を問題文に出さないで", "comment_at": "2099-01-03T09:30:00.000Z",
+        "item": "c-2099-01-w1-m01", "lane": "candidate",
+    })
+    _result, changes, _rows, errors = bridge.apply_board(
+        board, fixture_tree / "apply-late", candidate_root=paths["candidate_root"], now=FIXED_NOW,
+    )
+    assert not errors and changes
+    assert bridge.ok_comment(target.read_text(encoding="utf-8")) == "清書では答えの字面を問題文に出さないで"

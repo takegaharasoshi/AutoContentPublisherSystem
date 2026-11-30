@@ -14,7 +14,7 @@
 <h1>セット計画書: 脳みそトレーニング（logic-training-1）</h1>
 <div class="page-meta">
   <span class="badge badge-fixed">セットレーン</span>
-  <span>最終更新: 2026-11-30（改修 <a href="#r-6">R-6</a> を起票: カードごとの話〔OK の注文・見回りのメモ〕をカードの中に出し、OK の注文を清書で読む。ユーザー要望）。同日: （<a href="#step-R-5-1">R-5-1</a> 完了: 見回りは済んだカードを隠すだけにし、片付けの手順 A11 と <code>bridge.py cleanup</code> を足した）。同日: （改修 <a href="#r-5">R-5</a> を起票: 課題 <a href="../issues/index.html#I-054">I-054</a> を展開。見回りの削除が自動の安全判定で断られ判定済みのカードが残ったため、見回りは隠すだけにし、人がいる片付けでまとめて消す。確認待ちに 1 行追加）。同日: （確認待ち「Codex 直接セッションでの週次補充（初回試行）」を取り下げ〔Codex 直接セッションでの補充は今後行わない予定 = ユーザー判断〕、行を<a href="logic-training-1-log.html#pending-checks-done">セット記録</a>へ移した）。前回: 2026-11-29（<strong>計画整理</strong>: 完了した改修 R-1〜R-4 をサマリへ畳み、ステップ一覧の原文を<a href="logic-training-1-log.html#plan-moved">セット記録</a>へ移した。ステータスの補充の履歴と本欄の更新履歴も畳んだ。進行中の改修はなし）。同日: R-4-4 の go で改修 R-4 が完了し、ストック運用を補充ボードの見回りへ切り替えた。それ以前の更新履歴は git の履歴と<a href="logic-training-1-log.html">セット記録</a>を参照</span>
+  <span>最終更新: 2026-11-30（<a href="#step-R-6-1">R-6-1</a> 完了: カードに見回りのメモと OK の注文を出し、清書で注文を読むようにした）。同日: （改修 <a href="#r-6">R-6</a> を起票: カードごとの話〔OK の注文・見回りのメモ〕をカードの中に出し、OK の注文を清書で読む。ユーザー要望）。同日: （<a href="#step-R-5-1">R-5-1</a> 完了: 見回りは済んだカードを隠すだけにし、片付けの手順 A11 と <code>bridge.py cleanup</code> を足した）。同日: （改修 <a href="#r-5">R-5</a> を起票: 課題 <a href="../issues/index.html#I-054">I-054</a> を展開。見回りの削除が自動の安全判定で断られ判定済みのカードが残ったため、見回りは隠すだけにし、人がいる片付けでまとめて消す。確認待ちに 1 行追加）。同日: （確認待ち「Codex 直接セッションでの週次補充（初回試行）」を取り下げ〔Codex 直接セッションでの補充は今後行わない予定 = ユーザー判断〕、行を<a href="logic-training-1-log.html#pending-checks-done">セット記録</a>へ移した）。前回: 2026-11-29（<strong>計画整理</strong>: 完了した改修 R-1〜R-4 をサマリへ畳み、ステップ一覧の原文を<a href="logic-training-1-log.html#plan-moved">セット記録</a>へ移した。ステータスの補充の履歴と本欄の更新履歴も畳んだ。進行中の改修はなし）。同日: R-4-4 の go で改修 R-4 が完了し、ストック運用を補充ボードの見回りへ切り替えた。それ以前の更新履歴は git の履歴と<a href="logic-training-1-log.html">セット記録</a>を参照</span>
 </div>
 
 <div class="note">
@@ -37,7 +37,7 @@
 <p>22-2〔2026-09-19〕で<a href="../issues/index.html#lane-logic-training-1">課題体系の logic-training-1 節</a>へ移設した（課題 2 行 = <a href="../issues/index.html#I-026">I-026</a>〔#フェルミ推定 の残置〕・<a href="../issues/index.html#I-034">I-034</a>〔R-1 後のコメント数低下〕。解消済み 1 行 = <a href="../issues/index.html#I-035">I-035</a>〔問題文 80 字〕はクローズ節。16-4e の効果観察は本書の<a href="#pending-checks">確認待ちリスト</a>へ）。以後、セットの課題は課題体系へ起票する。</p>
 
 <h2>3. 改修とステップ</h2>
-<p><strong>改修 R-6（カードごとの話をカードの中に出す）を起票</strong>（2026-11-30。R-6-1 未着手）。<strong>改修 R-5 は R-5-1 まで完了</strong>（2026-11-30。最初の見回りでの確かめは<a href="#pending-checks">確認待ちリスト</a>。R-1〜R-4 は完了。2026-11-29 の計画整理でサマリへ畳んだ）。ステップが 0 件になったら構造検査のため <code>&lt;body data-plan-steps="none"&gt;</code> を宣言し直す。改修（R-x）は <code>section.plan-phase</code>、その下のステップ（R-x-n）は <code>article.plan-step</code> で書く（様式の正は<a href="index.html#step-layout">計画体系 5.0</a>、枠は<a href="_templates/step.html">ステップ記載テンプレート</a>）。</p>
+<p><strong>改修 R-6 は R-6-1 まで完了</strong>（2026-11-30。最初の見回りでカードにメモが出るかは<a href="#pending-checks">確認待ちリスト</a>）。<strong>改修 R-5 は R-5-1 まで完了</strong>（2026-11-30。最初の見回りでの確かめは<a href="#pending-checks">確認待ちリスト</a>。R-1〜R-4 は完了。2026-11-29 の計画整理でサマリへ畳んだ）。ステップが 0 件になったら構造検査のため <code>&lt;body data-plan-steps="none"&gt;</code> を宣言し直す。改修（R-x）は <code>section.plan-phase</code>、その下のステップ（R-x-n）は <code>article.plan-step</code> で書く（様式の正は<a href="index.html#step-layout">計画体系 5.0</a>、枠は<a href="_templates/step.html">ステップ記載テンプレート</a>）。</p>
 
 <section class="plan-phase" data-plan-phase="R-5" id="phase-R-5">
 <h3 id="r-5">改修 R-5: 補充ボードの済んだカードを「隠す」に変え、人がいる片付けでまとめて消す</h3>
@@ -124,15 +124,15 @@
 </blockquote>
 </div>
 </details>
-<details class="plan-group" data-plan-group="active" open>
-<summary>進行中・未着手 1 件</summary>
+<details class="plan-group" data-plan-group="done">
+<summary>完了済み 1 件（クリックで展開）</summary>
 <div class="plan-group-inner">
-<article class="plan-step" id="step-R-6-1" data-step-id="R-6-1" data-status="todo">
+<article class="plan-step" id="step-R-6-1" data-step-id="R-6-1" data-status="done" data-completed="2026-11-30">
 <header class="plan-step-head">
-<div class="plan-meta"><strong>R-6-1</strong><span class="plan-status">未着手</span></div>
+<div class="plan-meta"><strong>R-6-1</strong><span class="plan-status">完了</span><span>2026-11-30</span></div>
 <h3>カードに見回りのメモと OK の注文を出し、清書で注文を読む</h3>
 <p data-field="prerequisites"><strong>着手条件：</strong>R-5-1 完了（済）。見回りのスケジュールタスクと重ならない時間に行う。</p>
-<p data-field="result"><strong>結果 / 現況：</strong>着手前。</p>
+<p data-field="result"><strong>結果：</strong>カード 1 枚の話は候補ファイルの「見回りのメモ」に書き、<code>export</code> が <code>patrol_note</code>（と動画のカードの <code>ok_comment</code>）としてカードの中に出す（ボードのページ Version 5）。清書（A2）は OK の注文を必ず読み、見送りの注文なら <code>ok</code> のまま残す。上部の報告はカードに属さない話だけ。pytest 28 件パス。</p>
 </header>
 <div class="plan-step-body">
 <section><h4>1. 何をするか</h4>
@@ -165,9 +165,16 @@
 </div>
 </details>
 <details class="plan-fold" data-field="record">
-<summary>5. 作業記録 <span class="plan-hint">— 着手前</span></summary>
+<summary>5. 作業記録 <span class="plan-hint">— 2026-11-30 完了・実データで確認</span></summary>
 <div class="plan-fold-inner">
-<p>着手前のため記録なし。</p>
+<ul>
+<li><strong>bridge.py</strong>（Claude が実装）: 候補ファイルの <code>###</code> 見出しの欄を読む <code>subsections</code>（全角の括弧も同じに扱う）と、<code>candidate_memo</code>（最新の版の「見回りのメモ(候補)」の全行）・<code>video_memo</code>（ファイルで最後の「見回りのメモ(動画)」の欄）・<code>ok_comment</code>（最新の版で最後の「判定: OK / 段階: 候補」の理由欄）を足した。<code>export</code> は候補の items に <code>patrol_note</code>、動画の items に <code>patrol_note</code>・<code>ok_comment</code> を載せる（空なら欄ごと載せない）。既存の比較のまま、メモが変わったカードは書き直しの計画に出る。</li>
+<li><strong>テスト</strong>: 4 件を追加（メモの読み出し〔古い版・前の動画の欄を拾わない〕・<code>export</code> がカードに載せ、メモが変わると <code>unchanged</code> から外れて書き直す・空なら欄を載せない・OK を押した後に書き足した理由が <code>apply</code> で写る）。メモ入りの候補ファイルを <code>tally.py</code> が受け付けることも確かめる。<code>python3 -m pytest -q</code> = <code>28 passed in 0.25s</code>。</li>
+<li><strong>ボードのページ</strong>: 候補の欄の見出しを「理由・清書で気をつけてほしい点（任意）」に。カードの本文と判定ボタンの間に「見回りのメモ」、動画のカードの本文の上に「候補を OK にしたときの注文」の枠を出す（空なら出さない）。見回りがカードを書き直したとき、入力中のコメントを残したまま本文だけ差し替える（これまでは一度作ったカードの本文が開き直すまで変わらなかった）。同じ URL へ出し直した（Version 5）。</li>
+<li><strong>実データでの確認</strong>: 確認用のカード <code>c-check-r6-memo</code>（候補・メモ 2 行）と <code>v-check-r6-memo</code>（動画・注文とメモ）を本番のボードへ書き、ボードの items 53 件を読み出してページの描画コードに当てた。枠が出るのは確認用の 2 枚だけ（候補は「見回りのメモ」、動画は「候補を OK にしたときの注文」と「見回りのメモ」。複数行も出る）で、他の 51 枚は変わらない。同じデータで本物の候補に <code>export</code> を回すと、修正前と同じ計画（変更 31 件はすべて並び順 <code>order</code> だけ・新しい欄による書き直しはなし）。確認用の 2 枚は判定を付けないので、次の見回りの <code>export</code> が隠し、次の片付けで消える。</li>
+<li><strong>手順・文書</strong>: 補充スキルの A2（OK の注文を読む・見送りなら <code>ok</code> のまま・読めない注文は推測で直さない・反映と自己申告はメモへ）・A5（絵の自己申告と作り直しの中身をメモへ。作り直しは新しい欄を足す）・A8（候補の裏取りの注記をメモへ）・A10（上部の報告はカード 1 枚に属さない話だけ・メモを書いたら書き込みをもう一度回す）と、書式の節「カードのメモ」を追加。<code>board/README.md</code>・<code>patrol/prompt.md</code>（指示文の 3）・<a href="../production/logic-training-1.html#board-page">生産の詳細設計 6.1</a> と判断の記録 D-16。</li>
+<li><strong>残したこと</strong>: スケジュールタスクの指示文の欄への貼り直し（3 を直した。貼り直す前でも、手順の正の SKILL.md に従うので動きは変わる）はユーザーがアプリで行う。</li>
+</ul>
 </div>
 </details>
 </div>
@@ -196,6 +203,7 @@
 <tr><td>2026-09-21 / 振り返りスキル <code>/quiz-review-learn</code>（R-3-2〔2026-09-22〕で整備・Claude Code 専用）の初回利用</td><td>節目型: <strong>ユーザーが任意に起動した初回の振り返りが終了したとき</strong>（週次補充とは独立。利用期限・全件消化は課さない）</td><td>原案が保持されているか・理由を捏造していないか・個別修正 / 共通ルール / 仮説を分けて記録できたか。共通ルールを更新した場合は<strong>合意と差分を追えるか</strong>（更新しない結論でも理由が記録されれば成立）。補充と振り返りの負担は分けて記録する</td><td>記録負担や区別の曖昧さがあれば形式・手順を直す。既存の承認例を壊す一般化があれば該当差分を再検討する。未利用の間は確認待ちのまま維持する</td><td>未実施</td></tr>
 <tr><td>2026-11-28 / 改修 <a href="#r-4">R-4</a> 補充のかんばん化（切り替え後の運用）</td><td>日付型: R-4-4 の go から 2 週間後 = <strong>2026-12-13</strong>（go は 2026-11-29）</td><td>① 朝・夜とも在庫（<code>unused_built</code>）が 7 問を切ったまま 2 日以上続いていない ② 見回りが止まった日（「最後の見回り」が 1 日以上前）が何日あったか ③ 判定が溜まったままの日数。①が守れていれば OK</td><td>見回りが止まる → R-4-3 の許可・指示文を直す。在庫が切れる → 候補の追加の閾値・見回りの回数を見直す（課題として起票）</td><td>—</td></tr>
 <tr><td>2026-11-30 / 改修 <a href="#r-5">R-5</a> 見回りの削除をやめた後の最初の見回り</td><td>節目型: <strong>R-5-1 の push 後、最初の見回り（schedule か relay）が終わったとき</strong></td><td>ボードの「最後の見回り」に「止まった工程」が出ていない・判定済みのカードがボードに出ていない・見回りが ArtifactData / Artifact の delete を打っていない</td><td>断られた操作を R-5 のステップとして直す（課題として起票）</td><td>2026-11-30: 人がいるセッションから起こした見回りでは 3 点とも OK（止まった工程なし・取り込んだ候補 4 枚は <code>hidden_at</code> で隠れた・delete は打っていない）。無人の見回り（schedule / relay）ではまだ確かめていないので、次の 5:00 の見回りの結果を見てから閉じる</td></tr>
+<tr><td>2026-11-30 / 改修 <a href="#r-6">R-6</a> カードのメモの最初の見回り</td><td>節目型: <strong>R-6-1 の push 後、清書か候補の追加を行った最初の見回り（schedule か relay）が終わったとき</strong></td><td>清書した動画のカード・足した候補のカードに「見回りのメモ」が出ている（注文のある候補なら反映が書かれている）・上部の「最後の見回り」にカード 1 枚の話（自己申告・裏取りの注記）が出ていない・確認用の 2 枚が隠れた</td><td>見回りが書かなかった箇所を補充スキルの手順で直す（課題として起票）</td><td></td></tr>
 </tbody>
 
 </table></div>

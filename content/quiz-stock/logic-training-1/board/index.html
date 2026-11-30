@@ -100,6 +100,10 @@ dl { margin: 0; display: grid; gap: 6px; }
 dl div { display: grid; gap: 0; }
 dt { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.04em; }
 dd { margin: 0; overflow-wrap: anywhere; }
+.talk { border-left: 3px solid var(--accent); background: var(--bg); border-radius: 8px; padding: 8px 10px; display: grid; gap: 2px; }
+.talk.wish { border-left-color: var(--ok); }
+.talk h3 { font-size: 0.75rem; font-weight: 700; color: var(--muted); letter-spacing: 0.04em; margin: 0; }
+.talk p { font-size: 0.9rem; margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
 video { width: 100%; max-width: 100%; max-height: 70vh; border-radius: 10px; background: var(--fg); display: block; }
 textarea { font: inherit; font-size: 0.95rem; width: 100%; min-height: 4.5em; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--bg); color: var(--fg); resize: vertical; }
 .saved { font-size: 0.75rem; color: var(--muted); margin: 0; min-height: 1.2em; }
@@ -157,7 +161,7 @@ textarea { font: inherit; font-size: 0.95rem; width: 100%; min-height: 4.5em; bo
 <script>
 (function () {
   const LANES = {
-    candidate: { label: "候補", hint: "未判定", choices: [["ok", "OK"], ["ng", "NG"], ["hold", "保留"]], comment: "理由（任意）", needComment: [] },
+    candidate: { label: "候補", hint: "未判定", choices: [["ok", "OK"], ["ng", "NG"], ["hold", "保留"]], comment: "理由・清書で気をつけてほしい点（任意）", needComment: [] },
     video: { label: "動画", hint: "未レビュー", choices: [["ok", "OK（配置してよい）"], ["ng", "作り直し"]], comment: "直してほしい点（「作り直し」のときは必須）", needComment: ["ng"] },
   };
   const VERDICT = { candidate: { ok: "OK", ng: "NG", hold: "保留" }, video: { ok: "OK", ng: "作り直し" } };
@@ -191,6 +195,11 @@ textarea { font: inherit; font-size: 0.95rem; width: 100%; min-height: 4.5em; bo
     if (value == null || value === "") return null;
     return el("div", null, el("dt", { text: label }), el("dd", { text: Array.isArray(value) ? value.join("・") : String(value) }));
   }
+  // Card-level talk stays on the card: the person's note from the candidate OK, and the patrol's memo.
+  function talk(title, text, cls) {
+    if (typeof text !== "string" || !text.trim()) return null;
+    return el("div", { class: "talk" + (cls ? " " + cls : "") }, el("h3", { text: title }), el("p", { text: text.trim() }));
+  }
   function nameOf(it) { return (typeof it.name === "string" && it.name) || it.ref || it.id; }
 
   function body(it) {
@@ -199,14 +208,17 @@ textarea { font: inherit; font-size: 0.95rem; width: 100%; min-height: 4.5em; bo
       out.push(el("p", { class: "q", text: it.q || "" }));
       out.push(el("details", { class: "answer" }, el("summary", { text: "答えを見る" }), el("dl", null, field("答え", it.a))));
       out.push(el("dl", null, field("必要な図", it.fig)));
+      out.push(talk("見回りのメモ", it.patrol_note));
       return out;
     }
+    out.push(talk("候補を OK にしたときの注文", it.ok_comment, "wish"));
     const url = typeof it.video_url === "string" && (it.video_url.startsWith("https://") || it.video_url.startsWith("/_blob/")) ? it.video_url : null;
     out.push(url ? el("video", { src: url, controls: "", playsinline: "", preload: "metadata" }) : el("p", { class: "empty", text: "動画はまだできていません。" }));
     out.push(el("p", { class: "q", text: it.question || "" }));
     out.push(el("dl", null,
       field("つかみ", it.hook), field("ヒント", it.hint), field("答え", it.answer), field("解説", it.explanation),
       field("コーチのひとこと", it.coach_comment), field("タグ", it.tags), field("イラストの場面", it.illustration_scene)));
+    out.push(talk("見回りのメモ", it.patrol_note));
     return out;
   }
 
@@ -254,13 +266,26 @@ textarea { font: inherit; font-size: 0.95rem; width: 100%; min-height: 4.5em; bo
     ta.addEventListener("blur", () => { if (typing[it.id]) { clearTimeout(timers[it.id]); saveComment(it, ta, saved); } });
     clear.addEventListener("click", () => clearDecision(it, clear));
 
-    const node = el("article", { class: "card", id: "card-" + it.id }, head, ...body(it), ta, saved, acts, when);
-    cards[it.id] = { node, verdict, clear, ta, saved, buttons, when, lane: it.lane };
+    const parts = body(it).filter(Boolean);
+    const node = el("article", { class: "card", id: "card-" + it.id }, head, ...parts, ta, saved, acts, when);
+    cards[it.id] = { node, verdict, clear, ta, saved, buttons, when, lane: it.lane, parts, sig: JSON.stringify(it) };
     return cards[it.id];
+  }
+
+  // The patrol rewrites an item when its memo or video changes; swap only the body so a half-typed comment survives.
+  function refreshBody(c, it) {
+    const sig = JSON.stringify(it);
+    if (c.sig === sig) return;
+    const parts = body(it).filter(Boolean);
+    for (const p of parts) c.node.insertBefore(p, c.ta);
+    for (const p of c.parts) p.remove();
+    c.parts = parts;
+    c.sig = sig;
   }
 
   function updateCard(it) {
     const c = cards[it.id] || buildCard(it);
+    refreshBody(c, it);
     const j = judgments[it.id];
     const d = j && j.decision;
     c.verdict.className = "verdict" + (d ? " " + d : "");
