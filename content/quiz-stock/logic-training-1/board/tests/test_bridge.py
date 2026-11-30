@@ -102,8 +102,10 @@ def test_export_candidates_videos_and_diff_plan(fixture_tree: Path) -> None:
     assert plan["set"] == ["c-2099-01-w1-m01", "v-A98"]
     assert plan["existing"] == ["c-2099-01-w1-m01"]
     assert plan["unchanged"] == ["c-2099-01-w1-m01"]
-    assert plan["delete"] == ["c-2099-01-w9-old"]
+    assert plan["hide"] == [{"collection": "items", "doc_id": "c-2099-01-w9-old"}]
     assert plan["keep_pending"] == ["c-2099-01-w9-pending"]
+    assert plan["hidden"] == []
+    assert plan["revived"] == []
     assert {row["stock_no"] for row in plan["needs_upload"]} == {"A99", "A100"}
 
     candidate = candidate_item
@@ -178,10 +180,7 @@ def test_apply_candidate_fills_blank_noops_rejudges_and_tally_reads(fixture_tree
     changed = target.read_text(encoding="utf-8")
     assert "state: ok" in changed
     assert "- 判定: OK\n- 日付: 2099-01-03\n- 段階: 候補\n- 理由(任意): 更新 理由\n- 記録元: ボード(2099-01-03 18:01・u_UQjx5TI3i5kn4elvZgLlwQ)" in changed
-    assert result["delete"] == [
-        {"collection": "items", "doc_id": "c-2099-01-w1-m01"},
-        {"collection": "judgments", "doc_id": "c-2099-01-w1-m01"},
-    ]
+    assert result["hide"] == [{"collection": "items", "doc_id": "c-2099-01-w1-m01"}]
     tally = _import_tally()
     assert tally.load_dir(paths["candidates"])[0].errors == []
 
@@ -206,6 +205,73 @@ def test_apply_candidate_fills_blank_noops_rejudges_and_tally_reads(fixture_tree
     assert "### 判定(ボードでの付け直し)\n- 判定: NG" in changed
     candidate = tally.load_dir(paths["candidates"])[0]
     assert candidate.errors == []
+
+
+def test_apply_hides_copied_candidate_and_ignores_hidden_items(fixture_tree: Path) -> None:
+    paths = fixture_paths(fixture_tree)
+    for directory in (paths["dump"] / "items", paths["dump"] / "judgments"):
+        for path in directory.glob("*.json"):
+            path.unlink()
+    target = paths["candidates"] / "m01.md"
+    before = target.read_bytes()
+    board = _make_candidate_dump(paths, "c-2099-01-w1-m01", target, "ok")
+    item_path = board / "items/c-2099-01-w1-m01.json"
+    item = json.loads(item_path.read_text(encoding="utf-8"))
+    item["hidden_at"] = "2099-01-03T12:00:00.000Z"
+    write_json(item_path, item)
+
+    result, changes, _appended, errors = bridge.apply_board(
+        board, fixture_tree / "apply-hidden", candidate_root=paths["candidate_root"], now=FIXED_NOW,
+    )
+
+    assert not errors
+    assert result["applied"] == []
+    assert result["rework"] == []
+    assert result["skipped"] == []
+    assert result["hide"] == []
+    assert changes == []
+    assert target.read_bytes() == before
+
+
+def test_export_hides_stale_items_and_revives_hidden_desired_item(fixture_tree: Path) -> None:
+    paths = fixture_paths(fixture_tree)
+    for directory in (paths["dump"] / "items", paths["dump"] / "judgments"):
+        for path in directory.glob("*.json"):
+            path.unlink()
+    candidate_source = next(
+        item for item in bridge.discover_candidates([paths["candidates"]])
+        if item["path"].name == "m01.md"
+    )
+    doc_id, desired_item = bridge.candidate_doc(candidate_source)
+    desired_item["order"] = 1
+    write_json(paths["dump"] / "items" / f"{doc_id}.json", {
+        **desired_item, "hidden_at": "2099-01-02T00:00:00Z",
+    })
+    write_json(paths["dump"] / "judgments" / f"{doc_id}.json", {"decision": "ng", "comment": "古い判定"})
+    write_json(paths["dump"] / "items" / "c-stale.json", {"lane": "candidate"})
+    write_json(paths["dump"] / "items" / "c-hidden-pending.json", {
+        "lane": "candidate", "hidden_at": "2099-01-02T00:00:00Z",
+    })
+    write_json(paths["dump"] / "judgments" / "c-hidden-pending.json", {"decision": "ok"})
+    write_json(paths["dump"] / "items" / "c-pending.json", {"lane": "candidate"})
+    write_json(paths["dump"] / "judgments" / "c-pending.json", {"decision": "ok"})
+
+    out = fixture_tree / "export-hidden"
+    plan, errors = bridge.export_board(
+        [paths["candidates"]], out,
+        board_dir=paths["dump"], candidate_root=paths["candidate_root"],
+        include_examples=True, now=FIXED_NOW,
+    )
+
+    assert errors == []
+    assert plan["hide"] == [{"collection": "items", "doc_id": "c-stale"}]
+    assert plan["keep_pending"] == ["c-pending"]
+    assert plan["hidden"] == ["c-2099-01-w1-m01", "c-hidden-pending"]
+    assert plan["revived"] == ["c-2099-01-w1-m01"]
+    assert json.loads((out / "items" / f"{doc_id}.json").read_text(encoding="utf-8")) == desired_item
+    assert json.loads((out / "judgments" / f"{doc_id}.json").read_text(encoding="utf-8")) == {
+        "decision": None, "comment": "",
+    }
 
 
 def test_apply_protects_non_candidate_states(fixture_tree: Path) -> None:
@@ -316,29 +382,110 @@ def test_approved_txt_round_trips_and_mark_placed_removes_line(fixture_tree: Pat
     assert missing == ["A404"]
 
 
-def test_prune_only_removes_placed_video_and_marks_asset(fixture_tree: Path) -> None:
+def test_prune_hides_placed_video_and_marks_asset(fixture_tree: Path) -> None:
     paths = fixture_paths(fixture_tree)
     bridge.write_approvals(paths["approvals"], [
         {"stock_no": "A98", "placed_at": "2099-01-03T00:00:00Z"},
         {"stock_no": "A99", "placed_at": None},
+        {"stock_no": "A97", "placed_at": "2099-01-03T00:00:00Z"},
     ])
     write_json(paths["assets"], {
         "A98": {"asset_id": "a" * 32, "removed_at": None},
         "A99": {"asset_id": "b" * 32, "removed_at": None},
+        "A97": {"asset_id": "c" * 32, "removed_at": None},
     })
     write_json(paths["dump"] / "items/v-A98.json", {"lane": "video", "stock_no": "A98"})
     write_json(paths["dump"] / "items/v-A99.json", {"lane": "video", "stock_no": "A99"})
+    write_json(paths["dump"] / "items/v-A97.json", {
+        "lane": "video", "stock_no": "A97", "hidden_at": "2099-01-02T00:00:00Z",
+    })
     plan = bridge.prune_board(paths["dump"], fixture_tree / "prune-out", paths["approvals"], paths["assets"], now=FIXED_NOW)
-    assert plan == {
-        "delete_docs": [
-            {"collection": "items", "doc_id": "v-A98"},
-            {"collection": "judgments", "doc_id": "v-A98"},
-        ],
-        "delete_assets": ["a" * 32],
-    }
+    assert plan == {"hide": [{"collection": "items", "doc_id": "v-A98"}]}
+    assert "delete_docs" not in plan
+    assert "delete_assets" not in plan
     assets = bridge.read_asset_map(paths["assets"])
     assert assets["A98"]["removed_at"] == bridge.iso_utc(FIXED_NOW)
     assert assets["A99"]["removed_at"] is None
+    assert assets["A97"]["removed_at"] == bridge.iso_utc(FIXED_NOW)
+
+    later = FIXED_NOW.replace(day=4)
+    before = paths["assets"].read_bytes()
+    bridge.prune_board(paths["dump"], fixture_tree / "prune-out", paths["approvals"], paths["assets"], now=later)
+    assert paths["assets"].read_bytes() == before  # already-recorded removals are not rewritten
+
+
+def test_cleanup_plans_hidden_documents_and_unused_listed_assets(fixture_tree: Path) -> None:
+    paths = fixture_paths(fixture_tree)
+    item_ids = {
+        "live_asset": "2" * 32,
+        "live_video": "3" * 32,
+        "current_registry": "4" * 32,
+        "removed_registry": "5" * 32,
+        "hidden_only": "6" * 32,
+        "unused": "1" * 32,
+    }
+    write_json(paths["dump"] / "items/live.json", {
+        "lane": "video", "asset_id": item_ids["live_asset"],
+        "video_url": f"/_blob/{item_ids['live_video']}",
+    })
+    write_json(paths["dump"] / "items/hidden.json", {
+        "lane": "video", "hidden_at": "2099-01-02T00:00:00Z",
+        "asset_id": item_ids["hidden_only"],
+    })
+    write_json(paths["dump"] / "judgments/live.json", {"decision": "ok"})
+    write_json(paths["dump"] / "judgments/hidden.json", {"decision": "ok"})
+    write_json(paths["dump"] / "judgments/orphan.json", {"decision": None})
+    write_json(paths["assets"], {
+        "A-current": {"asset_id": item_ids["current_registry"], "removed_at": None},
+        "A-no-removed-at": {"asset_id": "7" * 32},
+        "A-removed": {"asset_id": item_ids["removed_registry"], "removed_at": "2099-01-01T00:00:00Z"},
+    })
+    asset_list = fixture_tree / "artifact-assets.txt"
+    asset_list.write_text(
+        f"- /_blob/{item_ids['unused']}  video/mp4  unused\n"
+        f"/ _blob/{item_ids['unused']} duplicate\n"
+        f"- /_blob/{item_ids['live_asset']}  video/mp4\n"
+        f"- /_blob/{item_ids['live_video']}  video/mp4\n"
+        f"{item_ids['current_registry']} standalone\n"
+        f"{item_ids['removed_registry']} old\n"
+        f"{item_ids['hidden_only']} hidden\n"
+        f"{'7' * 32} active registry\n",
+        encoding="utf-8",
+    )
+
+    plan = bridge.cleanup_board(paths["dump"], asset_list, fixture_tree / "cleanup-out", paths["assets"], now=FIXED_NOW)
+
+    assert plan["delete_docs"] == [
+        {"collection": "items", "doc_id": "hidden"},
+        {"collection": "judgments", "doc_id": "hidden"},
+        {"collection": "judgments", "doc_id": "orphan"},
+    ]
+    assert plan["delete_assets"] == sorted((item_ids["unused"], item_ids["removed_registry"], item_ids["hidden_only"]))
+    assert plan["kept_assets"] == sorted((
+        item_ids["live_asset"], item_ids["live_video"], item_ids["current_registry"], "7" * 32,
+    ))
+    assert (fixture_tree / "cleanup-out/cleanup.json").is_file()
+
+
+def test_cleanup_cli_writes_empty_plan_and_requires_asset_list(fixture_tree: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    paths = fixture_paths(fixture_tree)
+    asset_list = fixture_tree / "empty-assets.txt"
+    asset_list.write_text("no attachments\n", encoding="utf-8")
+    out = fixture_tree / "cleanup-cli"
+
+    result = bridge.main([
+        "cleanup", "--board", str(paths["dump"]), "--asset-list", str(asset_list),
+        "--out", str(out), "--assets", str(paths["assets"]), "--now", bridge.iso_utc(FIXED_NOW),
+    ])
+
+    assert result == 0
+    assert json.loads((out / "cleanup.json").read_text(encoding="utf-8"))["delete_assets"] == []
+    assert "消すドキュメント 0 件・消す添付 0 本・残す添付 0 本" in capsys.readouterr().out
+    missing_result = bridge.main([
+        "cleanup", "--board", str(paths["dump"]), "--asset-list", str(fixture_tree / "missing.txt"),
+        "--out", str(out), "--assets", str(paths["assets"]),
+    ])
+    assert missing_result == 1
 
 
 @pytest.mark.parametrize(

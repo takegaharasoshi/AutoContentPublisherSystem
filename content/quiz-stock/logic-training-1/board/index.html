@@ -399,7 +399,8 @@ textarea { font: inherit; font-size: 0.95rem; width: 100%; min-height: 4.5em; bo
     if (!db) { clearTimeout(timer); setStatus("保存先につながりません。claude.ai にサインインして開いてください。"); return; }
     let ready = false;
     db.collection("items").onSnapshot((snap) => {
-      items = snap.docs.map((s) => Object.assign({ id: s.id }, s.data()));
+      // hidden_at = the patrol has copied this card's judgment (or placed its video) and parked it for the next cleanup.
+      items = snap.docs.map((s) => Object.assign({ id: s.id }, s.data())).filter((i) => !i.hidden_at);
       for (const id of Object.keys(cards)) if (!items.some((i) => i.id === id)) delete cards[id];
       if (!snap.metadata.fromCache && !ready) { ready = true; clearTimeout(timer); setStatus("最新の状態です。"); }
       render();

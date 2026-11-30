@@ -14,7 +14,7 @@
 <h1>セット計画書: 脳みそトレーニング（logic-training-1）</h1>
 <div class="page-meta">
   <span class="badge badge-fixed">セットレーン</span>
-  <span>最終更新: 2026-11-30（改修 <a href="#r-5">R-5</a> を起票: 課題 <a href="../issues/index.html#I-054">I-054</a> を展開。見回りの削除が自動の安全判定で断られ判定済みのカードが残ったため、見回りは隠すだけにし、人がいる片付けでまとめて消す。確認待ちに 1 行追加）。同日: （確認待ち「Codex 直接セッションでの週次補充（初回試行）」を取り下げ〔Codex 直接セッションでの補充は今後行わない予定 = ユーザー判断〕、行を<a href="logic-training-1-log.html#pending-checks-done">セット記録</a>へ移した）。前回: 2026-11-29（<strong>計画整理</strong>: 完了した改修 R-1〜R-4 をサマリへ畳み、ステップ一覧の原文を<a href="logic-training-1-log.html#plan-moved">セット記録</a>へ移した。ステータスの補充の履歴と本欄の更新履歴も畳んだ。進行中の改修はなし）。同日: R-4-4 の go で改修 R-4 が完了し、ストック運用を補充ボードの見回りへ切り替えた。それ以前の更新履歴は git の履歴と<a href="logic-training-1-log.html">セット記録</a>を参照</span>
+  <span>最終更新: 2026-11-30（<a href="#step-R-5-1">R-5-1</a> 完了: 見回りは済んだカードを隠すだけにし、片付けの手順 A11 と <code>bridge.py cleanup</code> を足した）。同日: （改修 <a href="#r-5">R-5</a> を起票: 課題 <a href="../issues/index.html#I-054">I-054</a> を展開。見回りの削除が自動の安全判定で断られ判定済みのカードが残ったため、見回りは隠すだけにし、人がいる片付けでまとめて消す。確認待ちに 1 行追加）。同日: （確認待ち「Codex 直接セッションでの週次補充（初回試行）」を取り下げ〔Codex 直接セッションでの補充は今後行わない予定 = ユーザー判断〕、行を<a href="logic-training-1-log.html#pending-checks-done">セット記録</a>へ移した）。前回: 2026-11-29（<strong>計画整理</strong>: 完了した改修 R-1〜R-4 をサマリへ畳み、ステップ一覧の原文を<a href="logic-training-1-log.html#plan-moved">セット記録</a>へ移した。ステータスの補充の履歴と本欄の更新履歴も畳んだ。進行中の改修はなし）。同日: R-4-4 の go で改修 R-4 が完了し、ストック運用を補充ボードの見回りへ切り替えた。それ以前の更新履歴は git の履歴と<a href="logic-training-1-log.html">セット記録</a>を参照</span>
 </div>
 
 <div class="note">
@@ -37,7 +37,7 @@
 <p>22-2〔2026-09-19〕で<a href="../issues/index.html#lane-logic-training-1">課題体系の logic-training-1 節</a>へ移設した（課題 2 行 = <a href="../issues/index.html#I-026">I-026</a>〔#フェルミ推定 の残置〕・<a href="../issues/index.html#I-034">I-034</a>〔R-1 後のコメント数低下〕。解消済み 1 行 = <a href="../issues/index.html#I-035">I-035</a>〔問題文 80 字〕はクローズ節。16-4e の効果観察は本書の<a href="#pending-checks">確認待ちリスト</a>へ）。以後、セットの課題は課題体系へ起票する。</p>
 
 <h2>3. 改修とステップ</h2>
-<p><strong>進行中の改修は R-5</strong>（R-1〜R-4 は完了。2026-11-29 の計画整理でサマリへ畳んだ）。ステップが 0 件になったら構造検査のため <code>&lt;body data-plan-steps="none"&gt;</code> を宣言し直す。改修（R-x）は <code>section.plan-phase</code>、その下のステップ（R-x-n）は <code>article.plan-step</code> で書く（様式の正は<a href="index.html#step-layout">計画体系 5.0</a>、枠は<a href="_templates/step.html">ステップ記載テンプレート</a>）。</p>
+<p><strong>改修 R-5 は R-5-1 まで完了</strong>（2026-11-30。最初の見回りでの確かめは<a href="#pending-checks">確認待ちリスト</a>。R-1〜R-4 は完了。2026-11-29 の計画整理でサマリへ畳んだ）。ステップが 0 件になったら構造検査のため <code>&lt;body data-plan-steps="none"&gt;</code> を宣言し直す。改修（R-x）は <code>section.plan-phase</code>、その下のステップ（R-x-n）は <code>article.plan-step</code> で書く（様式の正は<a href="index.html#step-layout">計画体系 5.0</a>、枠は<a href="_templates/step.html">ステップ記載テンプレート</a>）。</p>
 
 <section class="plan-phase" data-plan-phase="R-5" id="phase-R-5">
 <h3 id="r-5">改修 R-5: 補充ボードの済んだカードを「隠す」に変え、人がいる片付けでまとめて消す</h3>
@@ -53,13 +53,15 @@
 </blockquote>
 </div>
 </details>
-<div class="plan-group" data-plan-group="active">
-<article class="plan-step" id="step-R-5-1" data-step-id="R-5-1" data-status="todo">
+<details class="plan-group" data-plan-group="done">
+<summary>完了済み 1 件（クリックで展開）</summary>
+<div class="plan-group-inner">
+<article class="plan-step" id="step-R-5-1" data-step-id="R-5-1" data-status="done" data-completed="2026-11-30">
 <header class="plan-step-head">
-<div class="plan-meta"><strong>R-5-1</strong><span class="plan-status">未着手</span></div>
+<div class="plan-meta"><strong>R-5-1</strong><span class="plan-status">完了</span><span>2026-11-30</span></div>
 <h3>見回りは隠すだけにし、片付けの手順を足す</h3>
 <p data-field="prerequisites"><strong>着手条件：</strong>なし。見回りのスケジュールタスクと重ならない時間（5:00 の見回りの後）に行う。</p>
-<p data-field="result"><strong>現況：</strong>未着手。2026-11-30 に溜まっていた分は人がいるセッションで片付け済み。</p>
+<p data-field="result"><strong>結果：</strong>見回りは済んだカードに <code>hidden_at</code> を付けて隠すだけになり、ボードのページは印のあるカードを出さない（Version 4）。片付けは補充スキルの A11（<code>bridge.py cleanup</code> の計画で、隠したカードのデータと使われていない添付をまとめて消す）。pytest 24 件パス。</p>
 </header>
 <div class="plan-step-body">
 <section><h4>1. 何をするか</h4>
@@ -91,12 +93,21 @@
 </div>
 </details>
 <details class="plan-fold" data-field="record">
-<summary>5. 作業記録 <span class="plan-hint">— 未作成</span></summary>
-<div class="plan-fold-inner"><p>着手前のため記録なし。作業を始めたらここに追記する。</p></div>
+<summary>5. 作業記録 <span class="plan-hint">— 2026-11-30 完了・実データで確認</span></summary>
+<div class="plan-fold-inner">
+<ul>
+<li><strong>bridge.py</strong>（実装は委譲ワーカーの Codex・レビューと修正は Claude）: <code>apply</code> の結果と <code>export</code> の計画の <code>delete</code> を <code>hide</code>（items に <code>hidden_at</code> を update）へ、<code>prune</code> の <code>delete_docs</code> / <code>delete_assets</code> を <code>hide</code> へ。<code>apply</code> は隠したカードを読み飛ばす。<code>export</code> の計画に <code>hidden</code>（片付け待ち）と <code>revived</code>（隠したカードが候補に戻った。判定を空に戻す judgments のファイルも書く）を足した。新しいサブコマンド <code>cleanup</code>（隠したカードの items・judgments と items のない judgments を <code>delete_docs</code>、添付の一覧のうち使われていないものを <code>delete_assets</code>、使われているものを <code>kept_assets</code>）。レビューで 1 点直した: <code>prune</code> が隠し済みの動画のたびに <code>assets.json</code> の <code>removed_at</code> を上書きしていた → 空のときだけ書く（テストを追加）。</li>
+<li><strong>テスト</strong>: <code>python3 -m pytest -q</code> = <code>24 passed in 0.18s</code>。</li>
+<li><strong>ボードのページ</strong>: items を読むときに <code>hidden_at</code> のあるものを落とす 1 行を足し、同じ URL へ出し直した（Version 4）。<strong>実データでの確認</strong>: 印付きの確認用カード <code>c-check-r5-hidden</code> を本番のボードへ書き、読み出したデータにページと同じ絞り込みを当てて、候補 43 件 → 表示 42 件（確認用だけが外れる）を確かめた。同じデータで <code>export</code> は片付け待ち 1 件（確認用）・隠す 0 件・<code>keep_pending</code> 0 件、<code>cleanup</code> は消すドキュメント 1 件（確認用）・消す添付 0 本・残す添付 2 本（判定待ちの A109・C109）。確認用のカードは消さずに残した（次の片付けで消える）。</li>
+<li><strong>手順・文書</strong>: 補充スキルの A1・A6・A7 を「隠す」に、A11（片付け。人がいるセッションだけ・中継役やコメントでは始めない・安全判定で断られたら 1 回だけやり直す）を追加。隠した後はボードを読み直す（古いダンプで <code>export</code> が隠したカードを <code>keep_pending</code> に出さないため・<code>version</code> が変わるため）。<code>board/README.md</code>・<code>patrol/README.md</code>・<code>patrol/prompt.md</code>（指示文の 5 に ArtifactData の delete を追加）・<a href="../production/logic-training-1.html#board-flow">生産の詳細設計 6.2</a> と判断の記録 D-15。</li>
+<li><strong>残したこと</strong>: スケジュールタスクの指示文の欄への貼り直しはユーザーがアプリで行う（貼り直す前でも、手順の正の SKILL.md が隠すだけになっているので見回りは消さない）。</li>
+</ul>
+</div>
 </details>
 </div>
 </article>
 </div>
+</details>
 </section>
 
 <h3 id="done-summary">完了した改修のサマリ</h3>

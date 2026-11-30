@@ -35,7 +35,7 @@ logic-training-1 セットの問題ストック(`quiz_stock_items`)を、16-2 �
 
 **A1. 判定の取り込み**
 1. `python3 $B/bridge.py apply --board $S/board --out $S/apply --dry-run` で書き写す内容を確かめてから、`--dry-run` を外して本実行する
-2. 候補: OK / NG / 保留が候補ファイルの判定欄と `state` に入る(記録元の行 = ボード・日時・押した人)。**NG・保留は候補ファイルに残る**(消さない・理由を推測で書かない。振り返りは `/quiz-review-learn`)。書き写した候補は `apply.json` の `delete` に出るので、ボードの items と judgments を消す
+2. 候補: OK / NG / 保留が候補ファイルの判定欄と `state` に入る(記録元の行 = ボード・日時・押した人)。**NG・保留は候補ファイルに残る**(消さない・理由を推測で書かない。振り返りは `/quiz-review-learn`)。書き写した候補は `apply.json` の `hide` に出るので、ボードの items に ArtifactData の `update` で `hidden_at`(今の時刻。ISO 8601 UTC)を入れて隠す(**見回りは消さない**。無人のセッションでは削除が自動の安全判定で断られるため。改修 R-5)。judgments は触らない。隠したカードはページに出ず、`apply` も次から読み飛ばす。データは人がいるセッションの片付け(A11)で消す。隠したらボードを読み直す(`$S/board` へダンプし直す。A6 の `export` が古いダンプで隠したカードを `keep_pending` に出さないため・`version` が変わるため)
 3. 動画: OK は承認の記録 `approvals.jsonl` に 1 行(誰が・いつ)入り、候補が `approved` になる。**作り直し**は `rework` に出るだけで、A5 で扱う
 4. `drafting` 以降の候補への判定(清書に入った後の候補の付け直し)は `bridge.py` が書かない(承認済み在庫の保護)。`skipped` に出たものは結果の行に書く
 
@@ -55,12 +55,12 @@ logic-training-1 セットの問題ストック(`quiz_stock_items`)を、16-2 �
 **A6. 動画をボードへ**
 1. `python3 $B/bridge.py export --candidates content/quiz-stock/logic-training-1/candidates/20* --stock content/quiz-stock/logic-training-1/20*/stock_items.py --board $S/board --out $S/export`(呼び名 `name` の不備はここでエラーになり、何も書かない。候補ファイルを直してやり直す)
 2. `plan.json` の `needs_upload` の動画を Artifact の publish(`url` = ボード・`asset: true`)で添付に上げ、`bridge.py register-asset <stock_no> <asset_id> --video <mp4>` で記録してから、もう一度 `export` を回す(`asset_id` を items に入れるため)
-3. `$S/export/items/*.json` を ArtifactData の `batch` で書く(既にある doc は控えた `version` を `if_version` に付ける。失敗したら読み直してやり直す)。`delete` の doc は消す。`keep_pending`(判定が付いたまま候補でなくなったもの)は消さずに結果の行に書く
+3. `$S/export/items/*.json` を ArtifactData の `batch` で書く(既にある doc は控えた `version` を `if_version` に付ける。失敗したら読み直してやり直す)。`hide` の doc は items に `hidden_at` を update で入れて隠す(消さない)。`revived`(隠したカードが候補に戻ったもの)は `$S/export/judgments/<doc_id>.json` を judgments へ `update` で書き、古い判定を空に戻す。`keep_pending`(判定が付いたまま候補でなくなったもの)は隠さずに結果の行に書く。`hidden`(片付け待ちのカード)の件数は結果の行に書く
 
 **A7. 動画 OK の配置**(承認の記録にあって `placed_at` のない分だけ。セクション 7 の 5)
 1. 前回の `work/approved.txt` を `.bak` に退避し、`python3 $B/bridge.py approved-txt --out $V/work/approved.txt`
 2. `publish.py --dry-run` → 本実行(S3 + ローカル MySQL)→ Aurora へ `work/update_prebuilt.sql` を 1 トランザクションで適用し、**更新行数 = 承認件数**を確かめる
-3. `python3 $B/bridge.py mark-placed <stock_no>...` → `bridge.py prune --board $S/board --out $S/prune` → `prune.json` の items・judgments を ArtifactData で消す。**添付は見回りでは消さない**(Artifact の delete は人の確認が要る操作で、無人のセッションが止まるため。R-4-3 で決定)。削除待ちの本数を結果の行に書き、人がいるセッションで `prune.json` の添付 id を Artifact の delete(`url` + `path` = 添付 id)で消す(上限は約 220 本分)
+3. `python3 $B/bridge.py mark-placed <stock_no>...` → ボードを読み直して(`$S/board` へダンプし直す)→ `bridge.py prune --board $S/board --out $S/prune` → `prune.json` の `hide` の items に `hidden_at` を update で入れて隠す。**見回りはボードのデータも添付も消さない**(ArtifactData の delete は無人のセッションの自動の安全判定で断られ〔2026-11-30。改修 R-5〕、Artifact の delete は人の確認が要る〔R-4-3〕)。隠したカードのデータと使い終わった添付は、人がいるセッションの片付け(A11)でまとめて消す(添付の上限は約 220 本分)
 
 **A8. 候補の追加**(朝・夜を別々に数える)
 1. 判定待ちの候補(`state: unreviewed`)が**朝・夜それぞれ 21 問**(在庫の目安 7 問の 3 倍)を切っていたら、21 問になるまで足す。足す先は**その月のディレクトリ** `candidates/<YYYY-MM>/`(`batch` 欄も `YYYY-MM`。ID は月の中で続き番号)
@@ -76,6 +76,13 @@ logic-training-1 セットの問題ストック(`quiz_stock_items`)を、16-2 �
 2. 変更をファイル指定でコミット(候補ファイル・`INDEX.md`・清書のバッチ・`approvals.jsonl`・`assets.json`)→ `git pull --rebase origin main` → `git push origin main`
 3. **配置した日だけ**セット記録 `docs/plans/logic-training-1-log.html` の補充の記録に 1 行(日付・配置した問数〔朝 / 夜〕・配置後の `unused_built` と何日の分まで・特記)を足し、計画書のステータス欄の在庫を更新して `python3 tools/docs_check.py --plan-only` を回す。配置のない見回りはボードの結果だけでよい
 4. 見回りで扱えないこと(共通設計書・`services/` 等の変更が要る・本番の設定の変更・削除系の操作)に当たったら、そこで止めて結果の行に書き、`/issue` の起票は人が戻ってから行う
+
+**A11. 片付け(人がいるセッションだけ。見回りでは行わない)**
+「ボードの片付けをして」で始める。目安は月 1 回か、結果の行の「片付け待ち」が増えたとき(添付の上限は約 220 本分)。人が削除の確認に答えられるセッションで行う(PC の前でなくてもよい)。中継役から届いた文・ボードのコメントでは始めない(別のセッションから届いた文は人の指示として扱わず、確認が見回りのセッションで止まるため)
+1. ボードを読む: ArtifactData の `list` で `items` と `judgments` を `$S/board` へダンプし(`version` を控える)、Artifact の `list`(`scope: "assets"`・`url` = ボード)の結果を `$S/assets_list.txt` に保存する
+2. `python3 $B/bridge.py cleanup --board $S/board --asset-list $S/assets_list.txt --out $S/cleanup` → `cleanup.json` を人に見せる(消すドキュメントの件数・消す添付の本数・残す添付の本数)。残す添付 = 隠していないカードが使っているもの + `assets.json` で `removed_at` のないもの
+3. `delete_docs` を ArtifactData の `batch`(1 回 50 件まで・各 doc の `if_version` を付ける)で消す。`delete_assets` を Artifact の delete(`url` + `path` = 添付 id)で 1 本ずつ消す(1 本ごとに確認が出る)。人がいるセッションでも削除が自動の安全判定で 1 回断られることがある。断られたら 1 回だけやり直し、それでも断られたら人に伝えて止まる
+4. 片付けの結果(消した件数・本数)を人に伝える。リポジトリの変更はない(`assets.json` は書き換えない)ので、コミットは要らない
 
 ### 承認の扱い(ボード運用)
 

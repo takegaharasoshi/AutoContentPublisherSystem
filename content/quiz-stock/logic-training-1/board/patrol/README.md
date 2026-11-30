@@ -12,7 +12,7 @@
 
 - **入れたもの**: 見回りに要るものだけ。git の `status` / `diff` / `log` / `add` / `mv` / `commit` と `pull --rebase origin main`・`push origin main`、セットのツール(`python3 content/quiz-stock/logic-training-1/...`・`content/video-build/logic-training-1/...`)、image-batch の uv 環境(`uv run --directory services/image-batch python ...`。`validate.py` と `export_prompts.py` / `intake.py`)、`build.py`、ローカル MySQL への `docker exec acps-mysql`、Aurora の Data API(`aws rds-data execute-statement` とトランザクション)、S3 へのアップロード(`publish.py` の出す `upload_prebuilt.sh`)、イラストの委譲(`codex exec`・`tools/codex_delegate.sh`)、Web 裏取り(WebSearch・WebFetch)、ボードの読み書き(ArtifactData・Artifact の publish)、セットのディレクトリと計画書・セット記録の編集
 - **入れないもの / 禁止したもの**: 削除系(`rm`・`git reset` / `restore` / `clean` / force push・`aws s3 rm`・`docker rm`)、本番の設定の変更(`cdk`・CloudFormation・Scheduler・`aws rds modify-*` / `delete-*`)、Secrets の値の読み取り、`services/` `shared/` `infra/` `database/` `.claude/` `CLAUDE.md` `AGENTS.md` の編集
-- **Artifact の delete(添付の削除)は見回りで使わない**: 人の確認が要る操作で、無人のセッションが止まる。配置済みの動画の添付は人がいるセッションで消す(SKILL.md の A7 の 3)
+- **見回りは削除を使わない**(Artifact の delete〔添付〕・ArtifactData の delete〔ボードのデータ〕とも): 添付の削除は人の確認が要る操作で、無人のセッションが止まる。ボードのデータの削除は、許可の一覧に `ArtifactData` があっても無人のセッションの自動の安全判定で断られる(2026-11-30。追加・上書きは通る)。済んだカードは `hidden_at` を入れて隠し、隠したカードのデータと使い終わった添付は人がいるセッションの片付けで消す(SKILL.md の A11。改修 R-5)
 - **コマンドの書き方を揃える**: 許可は先頭一致で効くので、見回りは SKILL.md に書いた形(リポジトリのルートから `python3 content/...`・`uv run --directory services/image-batch python ...`)で打つ。`cd services/image-batch && ...` のように形を変えると、許可の確認が出て止まることがある
 
 ## 2. スケジュールタスクへの入れ方(ユーザーがアプリで行う)

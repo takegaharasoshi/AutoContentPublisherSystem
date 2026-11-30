@@ -8,6 +8,7 @@ the document database.
 Examples:
     python bridge.py export --candidates ../candidates/2026-11-w3 --out /tmp/board
     python bridge.py apply --board /tmp/board --out /tmp/apply
+    python bridge.py cleanup --board /tmp/board --asset-list /tmp/assets.txt --out /tmp/cleanup
     python bridge.py approved-txt --out work/approved.txt
 """
 
@@ -407,7 +408,7 @@ def export_board(
     include_examples: bool = False,
     now: datetime | None = None,
 ) -> tuple[dict[str, Any], list[str]]:
-    """Export candidate and video board documents, returning the plan and errors."""
+    """Export desired board documents and plans to hide, revive, or keep items."""
     selected_candidates = discover_candidates(candidate_dirs, include_examples=include_examples)
     if not include_examples:
         selected_candidates = [
@@ -469,27 +470,37 @@ def export_board(
         doc_id for doc_id, judgment in dump_judgments.items()
         if judgment.get("decision") is not None
     }
-    delete = sorted(
+    hidden = sorted(
+        doc_id for doc_id, item in dump_items.items()
+        if item.get("hidden_at")
+    )
+    hide = sorted(
         doc_id for doc_id in dump_items
-        if doc_id not in desired and doc_id not in pending_ids
+        if doc_id not in desired and doc_id not in pending_ids and doc_id not in hidden
     )
     keep_pending = sorted(
         doc_id for doc_id in dump_items
-        if doc_id not in desired and doc_id in pending_ids
+        if doc_id not in desired and doc_id in pending_ids and doc_id not in hidden
     )
+    revived = sorted(doc_id for doc_id in desired if doc_id in hidden)
     plan = {
         "generated_at": iso_utc(now),
         "set": set_ids,
         "existing": existing,
         "unchanged": unchanged,
-        "delete": delete,
+        "hide": [{"collection": "items", "doc_id": doc_id} for doc_id in hide],
         "keep_pending": keep_pending,
+        "hidden": hidden,
+        "revived": revived,
         "needs_upload": needs_upload,
     }
     items_dir = out_dir / "items"
     for doc_id, item in desired.items():
         if doc_id not in unchanged:
             write_json(items_dir / f"{doc_id}.json", item)
+    for doc_id in revived:
+        if doc_id in dump_judgments:
+            write_json(out_dir / "judgments" / f"{doc_id}.json", {"decision": None, "comment": ""})
     write_json(out_dir / "plan.json", plan)
     return plan, []
 
@@ -697,7 +708,7 @@ def apply_board(
     dry_run: bool = False,
     now: datetime | None = None,
 ) -> tuple[dict[str, Any], list[tuple[Path, str, str]], list[dict[str, Any]], list[str]]:
-    """Apply board judgments, optionally returning a dry-run diff plan."""
+    """Apply board judgments and plan hiding candidate items already copied to files."""
     items = read_documents(board_dir / "items")
     judgments = read_documents(board_dir / "judgments")
     approvals = read_approvals(approvals_path)
@@ -707,11 +718,13 @@ def apply_board(
     applied: list[dict[str, Any]] = []
     rework: list[dict[str, Any]] = []
     skipped: list[dict[str, str]] = []
-    delete: list[dict[str, str]] = []
+    hide: list[dict[str, str]] = []
     errors: list[str] = []
     current_time = now or utc_now()
 
     for doc_id, item in sorted(items.items()):
+        if item.get("hidden_at"):
+            continue
         judgment = judgments.get(doc_id)
         if not judgment or judgment.get("decision") is None:
             continue
@@ -739,10 +752,7 @@ def apply_board(
             if changed:
                 staged[path] = (original, changed_text)
             applied.append({"doc_id": doc_id, "kind": "candidate", "file": display_path(path), "decision": decision})
-            delete.extend((
-                {"collection": "items", "doc_id": doc_id},
-                {"collection": "judgments", "doc_id": doc_id},
-            ))
+            hide.append({"collection": "items", "doc_id": doc_id})
         elif lane == "video":
             stock_no = str(item.get("stock_no", ""))
             if decision == "ng":
@@ -780,7 +790,7 @@ def apply_board(
 
     if errors:
         return {}, [], [], errors
-    result = {"applied": applied, "rework": rework, "skipped": skipped, "delete": delete}
+    result = {"applied": applied, "rework": rework, "skipped": skipped, "hide": hide}
     changes = [(path, old, new) for path, (old, new) in staged.items() if old != new]
     if dry_run:
         return result, changes, staged_approvals, []
@@ -861,36 +871,92 @@ def prune_board(
     *,
     now: datetime | None = None,
 ) -> dict[str, Any]:
-    """Plan deletion of placed video documents and mark their assets removed."""
+    """Plan hiding placed video items and mark their assets removed."""
     placed = {
         str(row.get("stock_no")) for row in read_approvals(approvals_path)
         if row.get("placed_at") is not None
     }
     items = read_documents(board_dir / "items")
     assets = read_asset_map(assets_path)
-    delete_docs: list[dict[str, str]] = []
-    delete_assets: list[str] = []
+    hide: list[dict[str, str]] = []
     affected: set[str] = set()
     for doc_id, item in items.items():
         stock_no = str(item.get("stock_no", ""))
         if item.get("lane") != "video" or stock_no not in placed:
             continue
-        delete_docs.extend((
-            {"collection": "items", "doc_id": doc_id},
-            {"collection": "judgments", "doc_id": doc_id},
-        ))
+        if not item.get("hidden_at"):
+            hide.append({"collection": "items", "doc_id": doc_id})
         affected.add(stock_no)
-        asset = assets.get(stock_no)
-        if asset and asset.get("asset_id"):
-            delete_assets.append(str(asset["asset_id"]))
     timestamp = iso_utc(now)
+    changed = False
     for stock_no in affected:
-        if stock_no in assets:
+        # Keep the first recorded removal time so repeated patrols do not rewrite assets.json.
+        if stock_no in assets and assets[stock_no].get("removed_at") is None:
             assets[stock_no]["removed_at"] = timestamp
-    if affected:
+            changed = True
+    if changed:
         write_json(assets_path, assets)
-    plan = {"delete_docs": delete_docs, "delete_assets": sorted(set(delete_assets))}
+    plan = {"hide": sorted(hide, key=lambda row: row["doc_id"])}
     write_json(out_dir / "prune.json", plan)
+    return plan
+
+
+ASSET_ID_PATTERN = re.compile(r"(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])")
+
+
+def read_asset_list(path: Path) -> set[str]:
+    """Read attachment IDs from an Artifact attachment-list text export."""
+    text = path.read_text(encoding="utf-8")
+    return {match.group(0) for match in ASSET_ID_PATTERN.finditer(text)}
+
+
+def cleanup_board(
+    board_dir: Path,
+    asset_list_path: Path,
+    out_dir: Path,
+    assets_path: Path = DEFAULT_ASSETS,
+    *,
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    """Plan deletion of hidden documents and unused Artifact attachments."""
+    items = read_documents(board_dir / "items")
+    judgments = read_documents(board_dir / "judgments")
+    listed_assets = read_asset_list(asset_list_path)
+    assets = read_asset_map(assets_path)
+
+    hidden_ids = {doc_id for doc_id, item in items.items() if item.get("hidden_at")}
+    delete_docs: list[dict[str, str]] = []
+    for doc_id in sorted(hidden_ids | (set(judgments) - set(items))):
+        if doc_id in hidden_ids:
+            delete_docs.append({"collection": "items", "doc_id": doc_id})
+        if doc_id in judgments and (doc_id in hidden_ids or doc_id not in items):
+            delete_docs.append({"collection": "judgments", "doc_id": doc_id})
+
+    used_assets: set[str] = set()
+    for doc_id, item in items.items():
+        if doc_id in hidden_ids:
+            continue
+        asset_id = item.get("asset_id")
+        if isinstance(asset_id, str) and asset_id:
+            used_assets.add(asset_id)
+        video_url = item.get("video_url")
+        if isinstance(video_url, str):
+            used_assets.update(match.group(0) for match in ASSET_ID_PATTERN.finditer(video_url))
+    used_assets.update(
+        str(row["asset_id"])
+        for row in assets.values()
+        if row.get("removed_at") is None and isinstance(row.get("asset_id"), str) and row.get("asset_id")
+    )
+
+    kept_assets = sorted(listed_assets & used_assets)
+    delete_assets = sorted(listed_assets - used_assets)
+    plan = {
+        "generated_at": iso_utc(now),
+        "delete_docs": delete_docs,
+        "delete_assets": delete_assets,
+        "kept_assets": kept_assets,
+    }
+    write_json(out_dir / "cleanup.json", plan)
     return plan
 
 
@@ -1033,7 +1099,7 @@ def _make_parser() -> argparse.ArgumentParser:
     export.add_argument("--assets", type=Path, default=DEFAULT_ASSETS)
     export.add_argument("--include-examples", action="store_true")
 
-    apply = sub.add_parser("apply", help="ボード判定をリポジトリへ適用")
+    apply = sub.add_parser("apply", help="ボード判定を適用し、反映済み候補の非表示計画を作る")
     apply.add_argument("--board", required=True, type=Path)
     apply.add_argument("--out", required=True, type=Path)
     apply.add_argument("--candidate-root", type=Path, default=DEFAULT_CANDIDATES)
@@ -1057,12 +1123,19 @@ def _make_parser() -> argparse.ArgumentParser:
     asset.add_argument("--video-build", type=Path, default=DEFAULT_VIDEO_BUILD)
     asset.add_argument("--now")
 
-    prune = sub.add_parser("prune", help="配置済み動画のボード削除計画を作る")
+    prune = sub.add_parser("prune", help="配置済み動画 items の非表示計画を作る")
     prune.add_argument("--board", required=True, type=Path)
     prune.add_argument("--out", required=True, type=Path)
     prune.add_argument("--approvals", type=Path, default=DEFAULT_APPROVALS)
     prune.add_argument("--assets", type=Path, default=DEFAULT_ASSETS)
     prune.add_argument("--now")
+
+    cleanup = sub.add_parser("cleanup", help="非表示ドキュメントと未使用添付の削除計画を作る")
+    cleanup.add_argument("--board", required=True, type=Path)
+    cleanup.add_argument("--asset-list", required=True, type=Path)
+    cleanup.add_argument("--out", required=True, type=Path)
+    cleanup.add_argument("--assets", type=Path, default=DEFAULT_ASSETS)
+    cleanup.add_argument("--now")
 
     inventory = sub.add_parser("inventory", help="朝夜の動画在庫日数を計算")
     source = inventory.add_mutually_exclusive_group(required=True)
@@ -1105,7 +1178,8 @@ def main(argv: list[str] | None = None) -> int:
             video_count = len(plan["set"]) - candidate_count
             print(
                 f"候補 {candidate_count} 件・動画 {video_count} 件・新規 {len(set(plan['set']) - set(plan['existing']))} 件・"
-                f"変更 {len(set(plan['existing']) - set(plan['unchanged']))} 件・削除 {len(plan['delete'])} 件・"
+                f"変更 {len(set(plan['existing']) - set(plan['unchanged']))} 件・隠す {len(plan['hide'])} 件・"
+                f"片付け待ち {len(plan['hidden'])} 件・"
                 f"アップロード待ち {len(plan['needs_upload'])} 件"
             )
             return 0
@@ -1131,7 +1205,10 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"  {display_path(path)}")
                 if appended:
                     print(f"承認記録: {args.approvals} に {len(appended)} 件追記")
-            print(f"適用 {len(result['applied'])} 件・作り直し {len(result['rework'])} 件・スキップ {len(result['skipped'])} 件")
+            print(
+                f"適用 {len(result['applied'])} 件・作り直し {len(result['rework'])} 件・"
+                f"スキップ {len(result['skipped'])} 件・隠す {len(result['hide'])} 件"
+            )
             return 0
         if args.command == "approved-txt":
             body = approved_text(read_approvals(args.approvals))
@@ -1161,7 +1238,17 @@ def main(argv: list[str] | None = None) -> int:
                 args.board, args.out, args.approvals, args.assets,
                 now=parse_datetime(args.now) if args.now else None,
             )
-            print(f"削除対象: ドキュメント {len(plan['delete_docs'])} 件・添付 {len(plan['delete_assets'])} 件")
+            print(f"隠す {len(plan['hide'])} 件")
+            return 0
+        if args.command == "cleanup":
+            plan = cleanup_board(
+                args.board, args.asset_list, args.out, args.assets,
+                now=parse_datetime(args.now) if args.now else None,
+            )
+            print(
+                f"消すドキュメント {len(plan['delete_docs'])} 件・消す添付 {len(plan['delete_assets'])} 本・"
+                f"残す添付 {len(plan['kept_assets'])} 本"
+            )
             return 0
         if args.command == "inventory":
             if args.morning is not None and args.night is None:
