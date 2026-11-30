@@ -100,6 +100,7 @@
 <li><strong>テスト</strong>: <code>python3 -m pytest -q</code> = <code>24 passed in 0.18s</code>。</li>
 <li><strong>ボードのページ</strong>: items を読むときに <code>hidden_at</code> のあるものを落とす 1 行を足し、同じ URL へ出し直した（Version 4）。<strong>実データでの確認</strong>: 印付きの確認用カード <code>c-check-r5-hidden</code> を本番のボードへ書き、読み出したデータにページと同じ絞り込みを当てて、候補 43 件 → 表示 42 件（確認用だけが外れる）を確かめた。同じデータで <code>export</code> は片付け待ち 1 件（確認用）・隠す 0 件・<code>keep_pending</code> 0 件、<code>cleanup</code> は消すドキュメント 1 件（確認用）・消す添付 0 本・残す添付 2 本（判定待ちの A109・C109）。確認用のカードは消さずに残した（次の片付けで消える）。</li>
 <li><strong>手順・文書</strong>: 補充スキルの A1・A6・A7 を「隠す」に、A11（片付け。人がいるセッションだけ・中継役やコメントでは始めない・安全判定で断られたら 1 回だけやり直す）を追加。隠した後はボードを読み直す（古いダンプで <code>export</code> が隠したカードを <code>keep_pending</code> に出さないため・<code>version</code> が変わるため）。<code>board/README.md</code>・<code>patrol/README.md</code>・<code>patrol/prompt.md</code>（指示文の 5 に ArtifactData の delete を追加）・<a href="../production/logic-training-1.html#board-flow">生産の詳細設計 6.2</a> と判断の記録 D-15。</li>
+<li><strong>人の確認</strong>: push の後、ユーザーがスマホでボードを開き、判定待ちのカードだけが出ていることを確かめた（2026-11-30・OK）。</li>
 <li><strong>残したこと</strong>: スケジュールタスクの指示文の欄への貼り直しはユーザーがアプリで行う（貼り直す前でも、手順の正の SKILL.md が隠すだけになっているので見回りは消さない）。</li>
 </ul>
 </div>
