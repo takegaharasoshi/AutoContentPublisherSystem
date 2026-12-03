@@ -89,7 +89,7 @@ for it in ITEMS:
         errors.append(f"{no}: source_note に URL または書き直しの旨がない")
 
 combo = Counter((it["quiz_type"], it["difficulty"]) for it in ITEMS)
-expected = {("L1", "light"): 7}
+expected = {("L1", "light"): 5}  # 2026-12-03: A110・A111 の取り下げで 7 → 5
 if dict(combo) != expected:
     errors.append(f"内訳が不一致: {dict(combo)} (期待: {expected})")
 
