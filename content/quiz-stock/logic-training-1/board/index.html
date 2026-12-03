@@ -70,6 +70,16 @@ h1 { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.3; marg
 .tile .flag.out { color: var(--ng); background: var(--ng-bg); }
 .stock-note { font-size: 0.75rem; color: var(--muted); margin: 0; }
 
+/* Update-done signal: one panel, one toggle button. done=true reads as "waiting for the patrol". */
+.signal { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 8px; }
+.signal.done { background: var(--ok-bg); border-color: var(--ok); }
+.signal h2 { font-size: 0.95rem; margin: 0; line-height: 1.4; }
+.signal.done h2 { color: var(--ok); }
+.signal p { font-size: 0.85rem; color: var(--muted); margin: 0; }
+.signal.done p { color: var(--fg); }
+.signal .act.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.signal .act.undo { font-size: 0.9rem; font-weight: 400; color: var(--muted); }
+
 .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; position: sticky; top: env(safe-area-inset-top, 0px); background: var(--bg); padding-block: 8px; z-index: 5; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
 .tab { font: inherit; font-size: 0.9rem; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 10px; padding: 10px 4px; display: grid; gap: 0; justify-items: center; cursor: pointer; }
@@ -146,6 +156,12 @@ textarea { font: inherit; font-size: 0.95rem; width: 100%; min-height: 4.5em; bo
     <p class="stock-note" id="stock-note" hidden></p>
     <ul id="report-lines" hidden></ul>
     <p class="next" id="report-next" hidden></p>
+  </section>
+
+  <section class="signal" id="signal" aria-label="更新完了の合図">
+    <h2 id="signal-head">判定の更新</h2>
+    <p id="signal-note">判定を付け終えたら「更新完了」を押してください。押すと見回りへ知らせます。</p>
+    <button type="button" class="act primary" id="signal-btn" disabled>更新完了</button>
   </section>
 
   <nav class="tabs" role="tablist" aria-label="かんばん">
@@ -410,6 +426,36 @@ textarea { font: inherit; font-size: 0.95rem; width: 100%; min-height: 4.5em; bo
     $("report-next").textContent = next;
     $("report-next").hidden = !next;
   }
+  // signals/update_status: the page sets done=true (or back to false by mistake); the outside watcher resets it after notifying.
+  let signal = null, signalBusy = false;
+  function renderSignal() {
+    const done = !!(signal && signal.done === true);
+    const box = $("signal"), btn = $("signal-btn");
+    box.classList.toggle("done", done);
+    $("signal-head").textContent = done ? "更新完了：見回り待ち" : "判定の更新";
+    $("signal-note").textContent = done
+      ? (signal.at ? fmt(signal.at) + " に押しました。" : "") + "見回りへ知らせると、自動で元に戻ります。間違えて押したときは下のボタンで取り消せます。"
+      : "判定を付け終えたら「更新完了」を押してください。押すと見回りへ知らせます。";
+    btn.textContent = done ? "取り消す（未完了に戻す）" : "更新完了";
+    btn.className = "act " + (done ? "undo" : "primary");
+    btn.disabled = !db || signalBusy;
+  }
+  async function toggleSignal() {
+    if (!db || signalBusy) return;
+    const next = !(signal && signal.done === true);
+    const doc = { done: next, at: new Date().toISOString() };
+    signalBusy = true;
+    renderSignal();
+    try {
+      await db.doc("signals/update_status").set(doc);
+      signal = doc;
+      setStatus(next ? "「更新完了」を保存しました。見回りへ知らせます。" : "「更新完了」を取り消しました。");
+    } catch (e) {
+      setStatus("「更新完了」を保存できませんでした（" + ((e && e.code) || "error") + "）。もう一度押してください。");
+    } finally { signalBusy = false; renderSignal(); }
+  }
+  $("signal-btn").addEventListener("click", toggleSignal);
+
   for (const t of document.querySelectorAll(".tab")) {
     t.addEventListener("click", () => { current = t.dataset.lane; render(); window.scrollTo({ top: 0 }); });
   }
@@ -440,6 +486,11 @@ textarea { font: inherit; font-size: 0.95rem; width: 100%; min-height: 4.5em; bo
     db.doc("reports/latest").onSnapshot((snap) => {
       renderReport(snap.exists ? snap.data() : null);
     }, () => renderReport(null));
+    renderSignal();
+    db.doc("signals/update_status").onSnapshot((snap) => {
+      signal = snap.exists ? snap.data() : null;
+      renderSignal();
+    }, () => { signal = null; renderSignal(); });
   })();
 })();
 </script>
