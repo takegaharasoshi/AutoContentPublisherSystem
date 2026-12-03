@@ -13,7 +13,7 @@
 <h1>logic-training-1 の生産の詳細（問題ストックと事前ビルド）</h1>
 <div class="page-meta">
   <span class="badge badge-fixed">現行版</span>
-  <span>最終更新: 2026-11-30（改修 R-6-1: 6.1 に「カード 1 枚の話はカードの中に・OK のときの注文は清書で読む」を足し、判断の記録 D-16 を追加）。同日: （改修 R-5-1: 6.2 に「見回りは済んだカードを隠すだけ・消すのは人がいる片付け」を足し、判断の記録 D-15 を追加）。同日: （補充スキルを Claude Code 専用にした〔Codex 直接セッションでは回さない〕のに合わせて記載を直した）。前回: 2026-11-29（6 章の冒頭を切り替え後の書き方へ: 見回りが本線。同日の改修 R-4-2: 補充ボードと毎日の見回りの流れへ。6 章と D-12〜D-14 を追加）。新設: 2026-10-18（Phase 30-5 で新設。<a href="../app/operation.html">運用設計</a> 3 節の問題ストックと <a href="../app/generators/quiz-prebuilt.html">quiz-prebuilt</a> 8 節を移した）</span>
+  <span>最終更新: 2026-12-03（6.1 に「更新完了」ボタンと Muse 側の通知の合図を足し、判断の記録 D-17 を追加）。前回: 2026-11-30（改修 R-6-1: 6.1 に「カード 1 枚の話はカードの中に・OK のときの注文は清書で読む」を足し、判断の記録 D-16 を追加）。同日: （改修 R-5-1: 6.2 に「見回りは済んだカードを隠すだけ・消すのは人がいる片付け」を足し、判断の記録 D-15 を追加）。同日: （補充スキルを Claude Code 専用にした〔Codex 直接セッションでは回さない〕のに合わせて記載を直した）。前回: 2026-11-29（6 章の冒頭を切り替え後の書き方へ: 見回りが本線。同日の改修 R-4-2: 補充ボードと毎日の見回りの流れへ。6 章と D-12〜D-14 を追加）。新設: 2026-10-18（Phase 30-5 で新設。<a href="../app/operation.html">運用設計</a> 3 節の問題ストックと <a href="../app/generators/quiz-prebuilt.html">quiz-prebuilt</a> 8 節を移した）</span>
   <span>1 段上: <a href="../overview/functions/production-logic-training-1.html">機能別の基本設計 logic-training-1 の生産</a></span>
 </div>
 
@@ -236,8 +236,9 @@ GROUP BY quiz_type, difficulty;</code></pre></li>
 
 <h3 id="board-page">6.1 ボードと起こし方</h3>
 <ul>
-  <li><strong>ボード</strong>: <a href="https://claude.ai/artifact/XA11FMxSzM3QBej5sdMfTF">脳みそコーチ補充ボード</a>（Artifact。ソースは <code>board/index.html</code>）。かんばんは候補（OK / NG / 保留。答えは折りたたみ）と動画のレビュー待ち（動画 + 清書の全項目。OK / 作り直し）の 2 つ。カードの見出しは答えを含まない呼び名。上部に「最後の見回り」と朝・夜の在庫の残り（何問・何日の分まで）を出す</li>
-  <li><strong>起こし方</strong>: 毎日のスケジュールタスク（ローカルの Claude Code）と、スマホから中継役のセッションへ送る「更新しました」の 2 つ。ボードの書き込みでセッションは起きない。指示文と許可の範囲は <a href="../plans/logic-training-1-log.html#step-R-4-3">R-4-3</a> で決める</li>
+  <li><strong>ボード</strong>: <a href="https://claude.ai/artifact/XA11FMxSzM3QBej5sdMfTF">脳みそコーチ補充ボード</a>（Artifact。ソースは <code>board/index.html</code>）。かんばんは候補（OK / NG / 保留。答えは折りたたみ）と動画のレビュー待ち（動画 + 清書の全項目。OK / 作り直し）の 2 つ。カードの見出しは答えを含まない呼び名。上部に「最後の見回り」と朝・夜の在庫の残り（何問・何日の分まで）を出し、その下に「更新完了」ボタンを置く</li>
+  <li><strong>更新完了の合図</strong>: 人は判定を付け終えたら「更新完了」を押す。ページはボードの <code>signals/update_status</code> に <code>done: true</code> と押した時刻を書き、「更新完了：見回り待ち」と出す。もう一度押すと <code>done: false</code> に戻る（押し間違えの取り消し）。Muse 側の監視プログラムが 1 分おきにボードを読み、<code>done: true</code> のときだけ人のスマホへ通知して <code>false</code> に戻す。見回りはこの合図を読まない。データの形は <a href="../../content/quiz-stock/logic-training-1/board/README.md">board/README.md</a>、監視プログラムの仕様は Muse 側（muse-bridge の DESIGN.md）が正 <a class="decision-ref" href="#d-17">→ 理由 D-17</a></li>
+  <li><strong>起こし方</strong>: 毎日のスケジュールタスク（ローカルの Claude Code）と、スマホから中継役のセッションへ送る「更新しました」の 2 つ。ボードの書き込みでセッションは起きない（更新完了の合図も人のスマホへ通知が届くだけで、「更新しました」は通知を受けた人が送る）。指示文と許可の範囲は <a href="../plans/logic-training-1-log.html#step-R-4-3">R-4-3</a> で決める</li>
   <li><strong>結果の返し方</strong>: 見回りはボードの <code>reports/latest</code> に件数・在庫・止まった工程・片付け待ちのような<strong>カード 1 枚に属さない話</strong>を書き、ページ上部に出す。<strong>カード 1 枚についての話</strong>（候補の裏取りの注記・清書で注文をどう反映したか・自己申告・作り直しで直したこと）は候補ファイルの「見回りのメモ」に書き、<code>bridge.py export</code> がカードの中に出す。動画のカードには、候補を OK にしたときに人が書いた注文も出す（人がカードと上部を往復しないため <a class="decision-ref" href="#d-16">→ 理由 D-16</a>）。コメントのスレッドやチャットには返さない</li>
   <li><strong>OK のときの注文</strong>: 候補の理由欄（「理由・清書で気をつけてほしい点」）は清書への注文として扱い、見回りは清書の前に必ず読んで従う。清書を見送る注文なら清書せず OK のまま残す（手順の正は SKILL.md の A2）</li>
 </ul>
@@ -411,6 +412,14 @@ GROUP BY quiz_type, difficulty;</code></pre></li>
   <dt>決めたこと</dt><dd>見回りがカード 1 枚についてしたこと・気づいたことは、候補ファイルの「見回りのメモ(候補)」「見回りのメモ(動画)」の欄に書き、<code>export</code> が items の <code>patrol_note</code> に載せてカードの中に出す。動画のカードには、候補を OK にしたときの理由欄を <code>ok_comment</code> として出す。上部の「最後の見回り」はカード 1 枚に属さない話だけにする。候補の理由欄は清書への注文として、清書の前に必ず読む</dd>
   <dt>理由</dt><dd>上部の報告にカードごとの話がまとまって出ると、カードを見に行っては上へ戻る往復になり読みにくい（ユーザー要望 2026-11-30）。OK の理由欄は候補ファイルに写るだけで、清書の手順に読む指示がなく反映が見回り次第だった。メモの正を候補ファイルに置くのは、ボードのデータは隠して片付けで消える一方、候補ファイルは振り返り（<code>/quiz-review-learn</code>）でも読まれるため</dd>
   <dt>日付・出典</dt><dd>2026-11-30（改修 <a href="../plans/logic-training-1.html#r-6">R-6</a>）</dd>
+</dl>
+</article>
+<article id="d-17">
+<h3>D-17 Muse 側の通知は「更新完了」の合図が立ったときだけにする</h3>
+<dl>
+  <dt>決めたこと</dt><dd>ボードに「更新完了」ボタンを置き、押すと <code>signals/update_status</code> に <code>done: true</code> を書く。Muse 側の監視プログラムはこの合図が立ったときだけ通知し、通知したら <code>false</code> に戻す。ページ側は戻す処理を持たず、押し間違えの取り消しだけを持つ。見回りを起こすのは従来どおり人が中継役へ送る「更新しました」で、合図で直接起こさない</dd>
+  <dt>理由</dt><dd>監視プログラムは判定が 1 件付くたびに通知していて、何件も判定を付ける間に通知が続いて煩かった（ユーザー要望 2026-12-03）。人が「付け終えた」と明示した時点で 1 回だけ知らせれば足りる</dd>
+  <dt>日付・出典</dt><dd>2026-12-03（ユーザー要望。ページの変更はコミット b275ce9）</dd>
 </dl>
 </article>
 </section>
