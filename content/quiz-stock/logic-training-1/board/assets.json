@@ -125,7 +125,7 @@
     "size": 4487161,
     "video_path": "work/videos/504.mp4",
     "uploaded_at": "2026-12-03T04:12:13.492Z",
-    "removed_at": null
+    "removed_at": "2026-12-04T03:52:47.115Z"
   },
   "A114": {
     "asset_id": "8b1a8a78f4af609d9d3e75437afe5807",
@@ -144,19 +144,19 @@
     "removed_at": "2026-12-01T20:31:01.674Z"
   },
   "A116": {
-    "asset_id": "cb8f24ca88d3b285308ca91d7f39c502",
-    "sha256": "31e720253005456bb9626be8c9b350e73f8ca07c8b6d36647c72eb190a7cad09",
-    "size": 4852325,
+    "asset_id": "d83343cec32764ddcbabec04094e704c",
+    "sha256": "b836c20c1922cef22431fb14c1503b964cecf0904420b977c6a88f7f993189bc",
+    "size": 4908168,
     "video_path": "work/videos/507.mp4",
-    "uploaded_at": "2026-12-03T04:12:13.542Z",
+    "uploaded_at": "2026-12-04T03:51:32.357Z",
     "removed_at": null
   },
   "C112": {
-    "asset_id": "6c7296ed56e55daec34edf62a2cb4e0b",
-    "sha256": "6c2a3fd62ab955feae251f3f4a6e45ba73310d24e699be05e6248177942f66b9",
-    "size": 5037830,
+    "asset_id": "75b2bc5238ee7029eec464a7776a989a",
+    "sha256": "d84e52f12ed19742d061cc16138e87bafcdd5055826ac259912a89db7097067b",
+    "size": 5026460,
     "video_path": "work/videos/512.mp4",
-    "uploaded_at": "2026-12-03T04:12:13.589Z",
+    "uploaded_at": "2026-12-04T03:51:32.528Z",
     "removed_at": null
   },
   "C113": {
@@ -165,7 +165,7 @@
     "size": 6098376,
     "video_path": "work/videos/513.mp4",
     "uploaded_at": "2026-12-03T04:12:13.634Z",
-    "removed_at": null
+    "removed_at": "2026-12-04T03:52:47.115Z"
   },
   "C114": {
     "asset_id": "b898fc147dccbdda90fe11eb02ea611c",
@@ -173,7 +173,7 @@
     "size": 5514485,
     "video_path": "work/videos/514.mp4",
     "uploaded_at": "2026-12-03T04:12:13.678Z",
-    "removed_at": null
+    "removed_at": "2026-12-04T03:52:47.115Z"
   },
   "C115": {
     "asset_id": "f7d47413fe3775bc7541e81561fa52ed",
@@ -181,6 +181,6 @@
     "size": 4529515,
     "video_path": "work/videos/515.mp4",
     "uploaded_at": "2026-12-03T04:12:13.720Z",
-    "removed_at": null
+    "removed_at": "2026-12-04T03:52:47.115Z"
   }
 }
