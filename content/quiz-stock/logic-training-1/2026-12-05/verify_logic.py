@@ -23,7 +23,7 @@ def check(ok: bool, label: str) -> None:
 # A117: 言葉 → 言いかえた読み → 九九(段, 段)→ カードの数
 KUKU = {
     "葉": ("はっぱ", 8, 8, 64),
-    "肉": ("にく", 2, 9, 18),
+    "ミート": ("にく", 2, 9, 18),  # 2026-12-06 の作り直しで「肉」から言いかえた
     "昼すぎ": ("ごご", 5, 5, 25),
     "ライオン": ("しし", 4, 4, 16),
 }
@@ -36,7 +36,7 @@ if "A117" in BY_NO:
         check(shown in scene, f"A117 情景文にカードの行 {shown} がある")
     check(it["answer"].startswith("16"), "A117 答えが 16 で始まる")
     check("16" not in scene, "A117 情景文に答えの数がない")
-    hit = [w for w in ("はっぱ", "午後", "獅子", "しし", "九九") if w in scene]
+    hit = [w for w in ("はっぱ", "肉", "にく", "午後", "獅子", "しし", "九九") if w in scene]
     check(not hit, f"A117 情景文に言いかえ先の言葉がない: {'なし' if not hit else hit}")
     # 「しし」と読める九九は 4×4 だけ(別解なし)
     check([(a, b) for a in range(1, 10) for b in range(1, 10) if (a, b) == (4, 4)] == [(4, 4)], "A117 「しし」は 4×4 だけ")

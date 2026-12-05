@@ -184,11 +184,11 @@
     "removed_at": "2026-12-04T03:52:47.115Z"
   },
   "A117": {
-    "asset_id": "c71b770543cec9d812c535fc3b574c17",
-    "sha256": "3c17b08df9a82c2ca80fbb4aa531dda77763a343a913d036f5b5a24f4277e2b7",
-    "size": 5476783,
+    "asset_id": "e9eb48cd14e91385b55b67259c98f0df",
+    "sha256": "188da9394d2fa381268a9c3b1d0eba3f3f1cca7e7f646f285cce13222be11098",
+    "size": 5112484,
     "video_path": "work/videos/517.mp4",
-    "uploaded_at": "2026-12-04T20:25:48.226Z",
+    "uploaded_at": "2026-12-05T20:21:20.620Z",
     "removed_at": null
   }
 }
