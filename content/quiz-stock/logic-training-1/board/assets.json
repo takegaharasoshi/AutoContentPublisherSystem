@@ -189,6 +189,30 @@
     "size": 5112484,
     "video_path": "work/videos/517.mp4",
     "uploaded_at": "2026-12-05T20:21:20.620Z",
+    "removed_at": "2026-12-06T20:15:36.071Z"
+  },
+  "A118": {
+    "asset_id": "291d168e50c205581f7ec39f14d2df1a",
+    "sha256": "f3f17fa8ec174da511d8d01ca1b42738fe955a2b8cdf76e20f94f7a21dabdc8c",
+    "size": 4772095,
+    "video_path": "work/videos/521.mp4",
+    "uploaded_at": "2026-12-06T20:30:05.963Z",
+    "removed_at": null
+  },
+  "A119": {
+    "asset_id": "a8fca04b7a03aa85018eb743eb184810",
+    "sha256": "bfee9dab23f363537bd7ca27c566a4229d67452523fc6a08a89bf2479f98deb4",
+    "size": 4725649,
+    "video_path": "work/videos/522.mp4",
+    "uploaded_at": "2026-12-06T20:30:06.015Z",
+    "removed_at": null
+  },
+  "C116": {
+    "asset_id": "da467517a98bfcd06a094a9660ad159a",
+    "sha256": "11b3fd616f58d753b05bac04ea22a2013ffd9e56aa47cc867f7fcb473a0d3882",
+    "size": 5534615,
+    "video_path": "work/videos/523.mp4",
+    "uploaded_at": "2026-12-06T20:30:06.062Z",
     "removed_at": null
   }
 }
