@@ -19,7 +19,7 @@ SLOT_CODES = {("L1", "light"): "morning", ("L3", "standard"): "noon", ("L1", "de
 
 # ---------- review.md ----------
 lines = [
-    "# 2026-12-07 問題ストック補充(見回りの清書分): 3 問の控え",
+    "# 2026-12-07 問題ストック補充(見回りの清書分): 5 問の控え",
     "",
     "改修 R-4 の見回りで清書した分の控え(generate.py の派生物)。人のレビューは補充ボードの動画のカードで行う(動画 OK = 配置の承認)。",
     "ボードで OK が付いた夜 n22・n23(candidates/2026-11)を仕上げた。",
@@ -87,7 +87,7 @@ def next_content_key_expr(slot_code: str) -> str:
 
 
 sql = [
-    "-- 2026-12-07 問題ストック補充投入(見回りの清書分 3 問。動画 OK まで video_s3_key IS NULL で出題されない)",
+    "-- 2026-12-07 問題ストック補充投入(見回りの清書分 5 問。動画 OK まで video_s3_key IS NULL で出題されない)",
     "-- 生成元: content/quiz-stock/logic-training-1/2026-12-07/stock_items.py(単一ソース)。適用先: ローカル MySQL / Aurora(acps)",
     "-- set_id は set_code から解決するため両環境共通で実行できる。",
     "-- content_key はスロット内の既存最大連番 + 1 を適用時に解決する(V007。両環境で同一値になる)。",
