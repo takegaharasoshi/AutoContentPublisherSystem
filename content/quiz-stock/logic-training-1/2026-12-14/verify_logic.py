@@ -79,6 +79,25 @@ if scene is not None:
     check("アスファルト" in scene and "峠道" in scene and scene.count("ごつごつした") == 2, "C117 情景文が峠道・ごつごつした登山靴 2 足(作り直し)")
     check("大きなクマがはっきり見える" in scene and "小さく" not in scene, "C117 情景文のクマが大きくはっきり見える(作り直し 2 回目)")
 
+# C118: 情景文に札の 4 字があること。答えの言葉が問題文・情景文にないこと
+scene = scene_of("C118")
+if scene is not None:
+    it = BY_NO["C118"]
+    check("「犬に注意」" in scene and "顔は描かない" in scene, "C118 情景文に札の 4 字・顔を描かない指定がある")
+    for field in ("question", "illustration_scene", "hook"):
+        hit = [w for w in ("踏", "ふま") if w in it[field]]
+        check(not hit, f"C118 {field} に答えの言葉がない: {'なし' if not hit else hit}")
+
+# C119: 注文どおり情景文に斧があること。答え(とぐ・とぐ道具)が問題文・情景文・ヒントにないこと
+scene = scene_of("C119")
+if scene is not None:
+    it = BY_NO["C119"]
+    check(scene.count("斧") >= 2, "C119 情景文に斧が出る(注文)")
+    for field in ("question", "illustration_scene", "hint", "hook"):
+        hit = [w for w in ("とい", "とぐ", "研", "砥石", "切れ味") if w in it[field]]
+        check(not hit, f"C119 {field} に答えの言葉がない: {'なし' if not hit else hit}")
+    check("斧" not in it["question"], "C119 問題文に斧が出ない(絵で見せる)")
+
 if failures:
     print(f"\nNG: {len(failures)} 件")
     sys.exit(1)
