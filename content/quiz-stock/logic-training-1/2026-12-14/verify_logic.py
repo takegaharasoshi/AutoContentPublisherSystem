@@ -42,6 +42,7 @@ if scene is not None:
         hit = [w for w in ("39", "サンキュー", "語呂", "英語") if w in it[field]]
         check(not hit, f"A122 {field} に答え・解き方の言葉がない: {'なし' if not hit else hit}")
     check(it["answer"].startswith("39"), "A122 答えが 39 で始まる")
+    check(it["question"] == "カードの言葉と数はある法則で繋がっている。「?」に入る数はいくつだ?", "A122 問題文がコメントの文のまま(作り直し)")
 
 # A123: 絵の 4 匹(作り直しでカードの 4 字から動物の絵に替えた)。4 県の名前に 4 字が 1 つずつ入ること。答えの言葉が情景文・問題文・ヒントにないこと
 scene = scene_of("A123")
@@ -76,6 +77,7 @@ if scene is not None:
         check(not hit, f"C117 {field} に答えの言葉がない: {'なし' if not hit else hit}")
     check("後ろ姿" in scene and "顔と、" in scene, "C117 情景文に後ろ姿・顔を描かない指定がある")
     check("アスファルト" in scene and "峠道" in scene and scene.count("ごつごつした") == 2, "C117 情景文が峠道・ごつごつした登山靴 2 足(作り直し)")
+    check("大きなクマがはっきり見える" in scene and "小さく" not in scene, "C117 情景文のクマが大きくはっきり見える(作り直し 2 回目)")
 
 if failures:
     print(f"\nNG: {len(failures)} 件")
