@@ -240,19 +240,19 @@
     "removed_at": null
   },
   "A123": {
-    "asset_id": "1cb9bf9e8ffb58ea40d25f206eba185c",
-    "sha256": "afc72e48069300eb43f55ffb802f36a3f7951d9093f4de5d73cf2d4946dce254",
-    "size": 4621948,
+    "asset_id": "9144998c178c8e17525508946b29274b",
+    "sha256": "64d8f0c75960364d1f9629869c53f5a62e68c665b6a80f963c571a3b4e6e4609",
+    "size": 4841923,
     "video_path": "work/videos/532.mp4",
-    "uploaded_at": "2026-12-13T23:27:14.076Z",
+    "uploaded_at": "2026-12-14T01:23:59.000Z",
     "removed_at": null
   },
   "C117": {
-    "asset_id": "d09d14d6edab201b04e3c06aaf96004f",
-    "sha256": "a1617151de54725ea87225976701ac7beeb9a0506cc775198c4f017a020d0512",
-    "size": 5704429,
+    "asset_id": "29b3c8c8ca90a1ffdb490d409c8b755c",
+    "sha256": "b20071e92610595d00930703232cdd11181da25b7b10255f3af59b75650b1cac",
+    "size": 5447420,
     "video_path": "work/videos/533.mp4",
-    "uploaded_at": "2026-12-13T23:27:14.129Z",
+    "uploaded_at": "2026-12-14T01:23:59.055Z",
     "removed_at": null
   }
 }

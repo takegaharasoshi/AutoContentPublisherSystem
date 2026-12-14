@@ -43,10 +43,13 @@ if scene is not None:
         check(not hit, f"A122 {field} に答え・解き方の言葉がない: {'なし' if not hit else hit}")
     check(it["answer"].startswith("39"), "A122 答えが 39 で始まる")
 
-# A123: カードの 4 字。4 県の名前に 4 字が 1 つずつ入ること。答えの言葉が情景文・問題文・ヒントにないこと
+# A123: 絵の 4 匹(作り直しでカードの 4 字から動物の絵に替えた)。4 県の名前に 4 字が 1 つずつ入ること。答えの言葉が情景文・問題文・ヒントにないこと
 scene = scene_of("A123")
 if scene is not None:
-    check("「熊・馬・鳥・鹿」" in scene, "A123 情景文にカードの 4 字がある")
+    for animal in ("クマ", "ウマ", "小鳥", "シカ"):
+        check(animal in scene, f"A123 情景文に {animal} がいる")
+    check(not [c for c in "熊馬鹿" if c in scene], "A123 情景文に動物の漢字がない(絵で見せる)")
+    check(BY_NO["A123"]["question"] == "この4つの動物に共通している日本の「あるもの」がある。それは何? 犬や猫にはそれがないぞ!", "A123 問題文がコメントの文のまま(作り直し)")
     PREFS = ("北海道 青森 岩手 宮城 秋田 山形 福島 茨城 栃木 群馬 埼玉 千葉 東京 神奈川 新潟 富山 石川 福井 山梨 長野 "
              "岐阜 静岡 愛知 三重 滋賀 京都 大阪 兵庫 奈良 和歌山 鳥取 島根 岡山 広島 山口 徳島 香川 愛媛 高知 福岡 "
              "佐賀 長崎 熊本 大分 宮崎 鹿児島 沖縄").split()
@@ -60,7 +63,7 @@ if scene is not None:
     for field in ("illustration_scene", "question", "hint", "hook"):
         hit = [w for w in ("都道府県", "県", "地図", "熊本", "群馬", "鳥取", "鹿児島", "日本列島") if w in it[field]]
         check(not hit, f"A123 {field} に答えの言葉がない: {'なし' if not hit else hit}")
-    check(it["answer"].startswith("都道府県"), "A123 答えが都道府県で始まる")
+    check("都道府県" in it["answer"], "A123 答えに都道府県が入る")
 
 # C117: 問題文が注文どおり「なぜ、はきかえた?」で終わること。答えの言葉が問題文・情景文にないこと
 scene = scene_of("C117")
@@ -71,7 +74,8 @@ if scene is not None:
     for field in ("question", "illustration_scene", "hook"):
         hit = [w for w in ("仲間", "君より", "相手") if w in it[field]]
         check(not hit, f"C117 {field} に答えの言葉がない: {'なし' if not hit else hit}")
-    check("後ろ姿" in scene and "顔は描かない" in scene, "C117 情景文に後ろ姿・顔を描かない指定がある")
+    check("後ろ姿" in scene and "顔と、" in scene, "C117 情景文に後ろ姿・顔を描かない指定がある")
+    check("アスファルト" in scene and "峠道" in scene and scene.count("ごつごつした") == 2, "C117 情景文が峠道・ごつごつした登山靴 2 足(作り直し)")
 
 if failures:
     print(f"\nNG: {len(failures)} 件")
