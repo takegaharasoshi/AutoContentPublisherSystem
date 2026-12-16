@@ -37,20 +37,24 @@ no_words("A124", ("question", "illustration_scene", "hint", "hook"), ("綱", "�
 it = BY_NO.get("A124")
 if it:
     check("運動会" not in it["question"] and "だれもがやったことのある勝負" in it["question"], "A124 問題文から「運動会」を外し、注文の言い回しにした")
-    check("リング" in it["illustration_scene"] and "後ろへ下が" in it["illustration_scene"] and "前へ進" in it["illustration_scene"], "A124 情景文にリングと、後ろへ下がる・前へ進む選手がある(注文)")
+    check("ボクシングのリング" in it["illustration_scene"] and "後ろへ逃げ" in it["illustration_scene"] and "押しこむ" in it["illustration_scene"] and "すぐ近く" in it["illustration_scene"], "A124 情景文がボクシングのリングで、近くで押しこむ選手と後ろへ逃げる選手(作り直し)")
+    check(it["hint"] == "手のひらが熱くなる勝負だ!", "A124 ヒントを差し替えた(作り直し)")
 
 # A125(ズボン): 注文 = 食事の別解をふさぐ
 no_words("A125", ("question", "illustration_scene", "hint", "hook"), ("ズボン", "パンツ", "足", "脚", "はく", "はき"))
 it = BY_NO.get("A125")
 if it:
-    check("体の中の話ではない" in it["question"] and "そのままの姿で" in it["question"], "A125 問題文で食事の別解をふさいだ(注文)")
+    check("体の中の話" not in it["question"] and "そのままの姿で" in it["question"], "A125 問題文から「体の中の話ではないぞ。」を外した(作り直し)")
+    check("「入口」" in it["illustration_scene"] and "トンネル" in it["illustration_scene"] and "たんす" not in it["illustration_scene"], "A125 情景文が「入口」の看板のトンネル(作り直し)")
+    check(it["hint"] == "今、君も使っているはずだ!", "A125 ヒントを差し替えた(作り直し)")
 
 # A126(かくれんぼ): 注文 = 最後の一文を外す
 no_words("A126", ("question", "illustration_scene", "hook"), ("かくれ", "隠", "鬼", "見つ"))
 it = BY_NO.get("A126")
 if it:
     check("さがされ" not in it["question"] and "最後" not in it["question"], "A126 問題文から最後の一文を外した(注文)")
-    check("人物は描かない" in it["illustration_scene"], "A126 情景文に人物を描かない指定がある")
+    check("道の真ん中を歩く人" in it["illustration_scene"] and "呼びかけ" in it["illustration_scene"], "A126 情景文が、道を歩く人が声をかけられている形(作り直し)")
+    check(it["hint"] == "子どものころを思い出せ!" and "鬼" not in it["hint"], "A126 ヒントを差し替えた(作り直し)")
 
 # C120(帰ってきた飛行機): 注文 = 「どっち?」を「補強すべき場所はどこ」に
 no_words("C120", ("question", "illustration_scene", "hint", "hook"), ("戻れな", "帰れな", "墜", "撃"))
