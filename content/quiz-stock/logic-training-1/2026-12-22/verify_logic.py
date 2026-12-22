@@ -32,10 +32,16 @@ def no_words(no: str, fields: tuple[str, ...], words: tuple[str, ...]) -> None:
 
 
 # A129(渋滞): 答え・車・道の言葉が問題文・ヒント・つかみ・情景文にない(注文: 道を絵に出さない)
-no_words("A129", ("question", "hint", "hook", "illustration_scene"), ("渋滞", "車", "道", "行列", "電車", "満員", "つまる", "混"))
+no_words("A129", ("question", "hook", "illustration_scene"), ("渋滞", "車", "道", "行列", "電車", "満員", "つまる", "混"))
+# ヒントは作り直しのコメント「もっと簡単に」で「高速道路」まで言う。答えの言葉そのものだけを確かめる
+no_words("A129", ("hint",), ("渋滞", "行列", "電車", "満員", "つまる", "混"))
 
 # C124(正午の汽笛): 時計屋が汽笛で合わせることを、問題文・ヒント・つかみ・情景文で言っていない
 no_words("C124", ("question", "hint", "hook", "illustration_scene"), ("時計屋も", "店主", "たがい", "互い", "堂々めぐり"))
+
+
+# C125(2 杯の冷たいお茶): 答えの言葉が問題文・ヒント・つかみ・情景文にない
+no_words("C125", ("question", "hint", "hook", "illustration_scene"), ("氷", "こおり", "とけ", "溶け", "アイス"))
 
 
 def drift(days: int, slip: float) -> float:

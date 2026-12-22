@@ -87,7 +87,7 @@ def next_content_key_expr(slot_code: str) -> str:
 
 
 sql = [
-    "-- 2026-12-22 問題ストック補充投入(見回りの清書分 2 問。動画 OK まで video_s3_key IS NULL で出題されない)",
+    "-- 2026-12-22 問題ストック補充投入(見回りの清書分 3 問。動画 OK まで video_s3_key IS NULL で出題されない)",
     "-- 生成元: content/quiz-stock/logic-training-1/2026-12-22/stock_items.py(単一ソース)。適用先: ローカル MySQL / Aurora(acps)",
     "-- set_id は set_code から解決するため両環境共通で実行できる。",
     "-- content_key はスロット内の既存最大連番 + 1 を適用時に解決する(V007。両環境で同一値になる)。",
