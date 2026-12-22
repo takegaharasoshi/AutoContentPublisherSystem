@@ -13,7 +13,7 @@
 <h1>セット記録: 表彰台五郎の都道府県ランキング（pref-ranking-1）</h1>
 <div class="page-meta">
   <span class="badge badge-fixed">セットレーン</span>
-  <span>最終更新: 2026-11-30（確認待ち「テスト投稿・初速確認」を<a href="#pending-checks-done">4 章</a>へ移した。③ は定常運用に決定）。前回: 2026-08-29（改修 R-1 の記録を追記）</span>
+  <span>最終更新: 2026-12-22（<a href="#trouble">2 章</a>に 12/21 20:00 の <code>media_publish</code> 一過性エラーと <code>posts.id=939</code> の補正を記録）。前回: 2026-11-30（確認待ち「テスト投稿・初速確認」を<a href="#pending-checks-done">4 章</a>へ移した。③ は定常運用に決定）。前回: 2026-08-29（改修 R-1 の記録を追記）</span>
 </div>
 
 <div class="note">
@@ -30,8 +30,13 @@
 </tbody>
 </table></div>
 
-<h2>2. トラブル対応の記録</h2>
-<p>まだなし。</p>
+<h2 id="trouble">2. トラブル対応の記録</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>日付</th><th>問題</th><th>解決策</th></tr></thead>
+<tbody>
+<tr><td>2026-12-21</td><td>12/21 20:00 JST の投稿（generation_run 532）で、リール（<code>posts.id=939</code>・コンテナ <code>18117403616240315</code>）の <code>media_publish</code> が一過性エラー（<code>code 2</code>・<code>OAuthException</code>・<code>is_transient: true</code>）を返した。10 秒後のコンテナ照会は <code>PUBLISHED</code> で、バッチは設計どおり「PUBLISHED 確認済み」の <code>published_unconfirmed</code> を記録して exit 1（20:04:33）。SFN の Retry は <code>ALREADY_TERMINAL</code>（0 件処理）で終わり、投稿 SFN は SUCCEEDED。リールは公開済み（media ID <code>18394587391236816</code>・20:04:22 JST・<a href="https://www.instagram.com/reel/DhNU5rQu3pF/">permalink</a>）で二重投稿はない。影響: 12/22 06:00・18:00 のインサイト収集からこの投稿が欠けた。ストーリーズ再掲は行われていない（リールが <code>success</code> のときだけ続けて出すため。<code>posts</code> の行もない）</td><td>ユーザーの依頼で 2026-12-22 に Claude が補正した。Graph API（GET のみ）でメディア ID・公開時刻・キャプションが 939 と一致し、同じ回のリールが 1 件だけであることを確認。補正前: <code>status=published_unconfirmed</code>・<code>platform_post_id=NULL</code>・<code>posted_at=NULL</code>・<code>error_message</code>「PUBLISHED 確認済み: An unexpected error has occurred. Please retry your request later.」。<a href="../app/operation.html#failure-correction">operation.html 4.2</a> の SQL で <code>success</code>・<code>18394587391236816</code>・<code>2026-12-21 11:04:22</code>（UTC）・<code>NULL</code> へ更新した（<code>api_response</code> は一過性エラーの記録として残した）。再投稿はしていない。ストーリーズは欠番とした（バッチの再実行では出せない）。ほかの <code>published_unconfirmed</code> は全セットで 0 件</td></tr>
+</tbody>
+</table></div>
 
 <h2>3. セット内改修の記録</h2>
 
