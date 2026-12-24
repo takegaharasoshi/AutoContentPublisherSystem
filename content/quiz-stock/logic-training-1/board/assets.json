@@ -368,11 +368,11 @@
     "removed_at": "2026-12-22T06:57:43.686Z"
   },
   "A130": {
-    "asset_id": "8c5d399f58406069e060e2267203f0b4",
-    "sha256": "f58cb1786eebe2c707f3473b2ae7850a9c29a04e12e541eb3fcc0f352fcabdf3",
-    "size": 4492582,
+    "asset_id": "7b891de984c11607f7cfaed4110a2b6a",
+    "sha256": "3b8f9cdee93c6e9395420dfc3fa8b7d2b9484add73777b8f6e8a145cea17e3b6",
+    "size": 4601617,
     "video_path": "work/videos/565.mp4",
-    "uploaded_at": "2026-12-22T20:32:06.104Z",
+    "uploaded_at": "2026-12-24T09:06:01.247Z",
     "removed_at": null
   },
   "A132": {
@@ -381,14 +381,38 @@
     "size": 4380333,
     "video_path": "work/videos/566.mp4",
     "uploaded_at": "2026-12-22T20:32:06.195Z",
-    "removed_at": null
+    "removed_at": "2026-12-24T09:06:01.587Z"
   },
   "A131": {
-    "asset_id": "44a41afe09c1175bc4eaf823c505650d",
-    "sha256": "d3bfa149998654f0b3e7840622f923425dde5e027864cb4249d9d9b5b35ab492",
-    "size": 4387993,
+    "asset_id": "d6c99c42ae572b72c67e26d947a63b31",
+    "sha256": "965accfc87ed432cdde9c3b9a26192c048efa7214afd68a62490bbca574ba6f8",
+    "size": 4429494,
     "video_path": "work/videos/567.mp4",
-    "uploaded_at": "2026-12-22T20:32:06.280Z",
+    "uploaded_at": "2026-12-24T09:06:01.337Z",
+    "removed_at": null
+  },
+  "C126": {
+    "asset_id": "6b2f438a1dd54cea238a324a02790d14",
+    "sha256": "a8aa251ee8c5fcb226df25ed72902885c778cb059048b9731a87b7e111c1ff94",
+    "size": 5143966,
+    "video_path": "work/videos/571.mp4",
+    "uploaded_at": "2026-12-24T09:06:00.992Z",
+    "removed_at": null
+  },
+  "C127": {
+    "asset_id": "911c1276389d9b207b904a23c7d0ab8f",
+    "sha256": "9779335f13400719e06b4359ab1616b79a6f304cae8ae89153884e9ee671b72b",
+    "size": 5128306,
+    "video_path": "work/videos/572.mp4",
+    "uploaded_at": "2026-12-24T09:06:01.077Z",
+    "removed_at": null
+  },
+  "C128": {
+    "asset_id": "a319f619ac317b353ec0d42cb13209ed",
+    "sha256": "bd4e4127a61f9671bcd4cc1bbd2a0d7dde7cf565441b9a1e752a2a24a9a34553",
+    "size": 5491055,
+    "video_path": "work/videos/573.mp4",
+    "uploaded_at": "2026-12-24T09:06:01.162Z",
     "removed_at": null
   }
 }

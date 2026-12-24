@@ -32,9 +32,9 @@ def no_words(no: str, fields: tuple[str, ...], words: tuple[str, ...]) -> None:
 
 VISIBLE = ("question", "hint", "hook", "illustration_scene")
 
-# A130(ホチキス): 答え・針・とじるの言葉がない。紙は情景文だけ(OK が付いた図の内容のとおり)
+# A130(ホチキス): 答え・針・とじるの言葉がない。紙は情景文にも出さない(2026-12-24 の作り直し)
 no_words("A130", VISIBLE, ("ホチキス", "ホッチキス", "ステープラ", "針", "とじ", "綴", "文具"))
-no_words("A130", ("question", "hint", "hook"), ("紙",))
+no_words("A130", VISIBLE, ("紙",))
 
 # A131(あみだくじ): 答えの言葉がない。注文「『横棒』と『曲がる』を書かない」は、解説・一言・要旨まで見る
 no_words("A131", VISIBLE, ("あみだ", "くじ", "抽選", "線", "当たり"))
