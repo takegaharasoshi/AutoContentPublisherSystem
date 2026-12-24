@@ -33,6 +33,7 @@ ITEMS = [
         "source_note": "類型: ひっかけ・直感(つり合いの定番)。流布例: https://www.vanderbilt.edu/physicsdemonstration/davesdemos/demonstrations/demo064.htm https://potassiumm11.imascientist.org.uk/question/if-you-balanced-a-broom-horizontally-on-your-finger-so-that-your-finger-was-exactly-on-the-brooms-center-of-gravity.html (2026-12-22 に直接開いて確認)。文面はオリジナルに書き下ろし(表現は書き直し済み)。",
     },
     {
+        # 作り直し(2026-12-24 のボードのコメント「赤をめくのは、なぜダメなのかもう少し丁寧に解説して」)で解説を直した。
         # 候補 n151(candidates/2026-12/n151.md)。注文なし。問題文・答えは候補のまま。物理の 2 問(C126・C128)が隣り合わないよう間に置く
         "no": "C127",
         "quiz_type": "L1", "difficulty": "deep",
@@ -40,7 +41,7 @@ ITEMS = [
         "hint": "決まりを破るのは、どんなカードだ?",
         "question": "4枚のカード。片面は数字、もう片面は色だ。見えているのは「3」「8」「赤」「青」。「偶数の裏は必ず赤」が本当か確かめたい。めくる必要があるカードだけを選べ。",
         "answer": "「8」と「青」",
-        "explanation": "決まりが破れるのは、偶数の裏が赤でないときだけ。だから8の裏と、青の裏を見る。赤の裏が奇数でも、決まりは破れない。3の裏は何色でもいい。",
+        "explanation": "「偶数の裏は赤」は「赤の裏は偶数」とは言っていない。赤の裏は奇数でもよく、めくっても何も分からない。決まりが破れるのは、8の裏が青か、青の裏が偶数のときだけだ。",
         "coach_comment": "合う証拠より、合わない証拠をさがせ!",
         "tags": ["論理", "夜の一問", "カード"],
         "summary": "「3」「8」「赤」「青」の4枚のカードで、「偶数の裏は必ず赤」を確かめるためにめくる必要があるカードを選ぶ論理の定番。答えは「8」と「青」。",
