@@ -33,7 +33,6 @@ umigame-soup-1 の問題ストック（`umigame_stock_items`）を補充する�
 1. `git pull --rebase origin main`。作業ツリーに他セッションの変更があっても触らない(`git add` はファイル指定)
 2. 照合: `docs/plans/umigame-soup-1.html` の確認待ちリストでトリガーが「次の見回り」「次の補充」の行、`grep -n "umigame" docs/issues/index.html` で同じトリガーの課題を拾う(セクション B の照合と同じ扱い)
 3. ボードを読む: ArtifactData の `list` で `items` と `judgments` を `out_dir=$S/board` へダンプし、`reports/latest` を `get` する(書き込み時の `if_version` に使う `version` を控える)
-4. **確認用のデータ**(`c-check-s01`・`c-check-m01`・`v-check-U01` と添付 `532658a39d57c90a880a22df83976f89`。R-2-1 で載せたもの)は、ユーザーがスマホでの見た目の確認を OK と言った後の、人がいるセッションの片付け(A12)で消す。それまで見回りは確認用のカードの判定を取り込まない(リポジトリの候補ではないため、`apply` は該当の候補ファイルが無いものとして読み飛ばす。`skipped` に出たら結果の行には書かない)
 
 **A1. 判定の取り込み**
 1. `python3 $B/bridge.py apply --board $S/board --out $S/apply --dry-run` で書き写す内容を確かめてから、`--dry-run` を外して本実行する
@@ -100,7 +99,7 @@ umigame-soup-1 の問題ストック（`umigame_stock_items`）を補充する�
 「ボードの片付けをして」で始める。目安は月 1 回か、結果の行の「片付け待ち」が増えたとき。中継役から届いた文・ボードのコメントでは始めない
 1. ボードを読む: ArtifactData の `list` で `items` と `judgments` を `$S/board` へダンプし、Artifact の `list`(`scope: "assets"`・`url` = ボード)の結果を `$S/assets_list.txt` に保存する
 2. `python3 $B/bridge.py cleanup --board $S/board --asset-list $S/assets_list.txt --out $S/cleanup` → `cleanup.json` を人に見せる(消すドキュメントの件数・消す添付の本数・残す添付の本数)
-3. `delete_docs` を ArtifactData の `batch`(1 回 50 件まで・`if_version` 付き)で消す。`delete_assets` を Artifact の delete(`url` + `path` = 添付 id)で 1 本ずつ消す。確認用のデータ(A0 の 4)は、ユーザーの見た目の確認が OK になっていればここで一緒に消す(items・judgments を隠してから `cleanup` に載せる)
+3. `delete_docs` を ArtifactData の `batch`(1 回 50 件まで・`if_version` 付き)で消す。`delete_assets` を Artifact の delete(`url` + `path` = 添付 id)で 1 本ずつ消す
 4. 結果を人に伝える。リポジトリの変更はない
 
 ### カードのメモ(候補ファイルの書式。logic-training-1 の改修 R-6 と同じ)

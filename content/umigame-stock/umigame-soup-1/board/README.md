@@ -2,7 +2,7 @@
 
 本番のボード: **カメロック補充ボード** https://claude.ai/artifact/HfaqWFStDyiC89qS8x5DBh （非公開・`db`・`user`・`assets`。2026-11-30 に R-2-1 で公開。出し直すときは同じ URL へ publish する）。計画は `docs/plans/umigame-soup-1.html` の改修 R-2。見回り 1 回の手順は補充スキル `umigame-stock-replenish` のセクション A（R-2-2）。
 
-確認用（R-2-1 のスマホでの見た目の確認）の `c-check-s01`・`c-check-m01`・`v-check-U01` と添付 `532658a39d57c90a880a22df83976f89` は、確認の後に消す。
+R-2-1 で載せた確認用のカード 3 枚と添付 1 本は、スマホでの見た目の確認が OK になり、2026-12-28 に消した。
 
 スマホから候補と仕上がりをレビューする。原記録は[候補ファイル](../candidates/README.md)の `state` と `approvals.jsonl` に置く。
 
