@@ -7,14 +7,14 @@
 <link rel="stylesheet" href="../assets/style.css?v=20260921">
 <link rel="stylesheet" href="../assets/plans.css?v=20260921">
 </head>
-<body data-plan-format="1" data-plan-steps="none">
+<body data-plan-format="1">
 <div class="container">
 
 <nav class="breadcrumb"><a href="../index.html">設計書体系ガイド</a> / <a href="index.html">計画体系</a> / 開発計画</nav>
 <h1>開発計画・進捗管理（開発レーン）</h1>
 <div class="page-meta">
   <span class="badge badge-fixed">開発レーン</span>
-  <span>最終更新: 2026-12-22（<a href="#pending-checks">確認待ち</a>: 28-2 の結果列に ② の OK を追記）。前回: 2026-12-02（<strong>確認待ち</strong>: 28-2〔一過性エラーの段階別の扱い〕の結果列に OK を記入〔logic-training-1 朝のコンテナ ERROR 2207085 で ①④ を確認。欠番の恒久対策は <a href="../issues/index.html#I-056">I-056</a>〕。開発記録への移動は次の計画整理で）。前回: 2026-11-29（<strong>確認待ち</strong>: 34-3・33-3 とも OK で開発記録へ移した〔33-3 は判定の記録を集計: 返信した割合 32.2% → 44.9%〕。同日: <strong>計画整理</strong>: 完了した Phase 35 を完了フェーズのサマリへ畳み、ステップ一覧の原文を<a href="development-log.html#phase-35">開発記録</a>へ移した。本欄の更新履歴も畳んだ。進行中のフェーズはなし）。同日: 35-1 完了（基本設計 3 ページの logic-training-1 の補充を補充ボードと毎日の見回りの流れへ書き換えた）。それ以前の更新履歴は git の履歴と<a href="development-log.html">開発記録</a>を参照</span>
+  <span>最終更新: 2026-12-28（<strong>Phase 36 を起票</strong>: <a href="#step-36-1">36-1</a> 公開済みを確認できたリールのメディア ID を自動で補う = <a href="../issues/index.html#I-057">I-057</a> の展開。確認待ちに 1 行追加）。前回: 2026-12-22（<a href="#pending-checks">確認待ち</a>: 28-2 の結果列に ② の OK を追記）。前回: 2026-12-02（<strong>確認待ち</strong>: 28-2〔一過性エラーの段階別の扱い〕の結果列に OK を記入〔logic-training-1 朝のコンテナ ERROR 2207085 で ①④ を確認。欠番の恒久対策は <a href="../issues/index.html#I-056">I-056</a>〕。開発記録への移動は次の計画整理で）。前回: 2026-11-29（<strong>確認待ち</strong>: 34-3・33-3 とも OK で開発記録へ移した〔33-3 は判定の記録を集計: 返信した割合 32.2% → 44.9%〕。同日: <strong>計画整理</strong>: 完了した Phase 35 を完了フェーズのサマリへ畳み、ステップ一覧の原文を<a href="development-log.html#phase-35">開発記録</a>へ移した。本欄の更新履歴も畳んだ。進行中のフェーズはなし）。同日: 35-1 完了（基本設計 3 ページの logic-training-1 の補充を補充ボードと毎日の見回りの流れへ書き換えた）。それ以前の更新履歴は git の履歴と<a href="development-log.html">開発記録</a>を参照</span>
 </div>
 
 <div class="note">
@@ -75,7 +75,65 @@
 
 <h2 id="current-phase">進行中のフェーズ</h2>
 
-<p><strong>なし</strong>（2026-11-29 に Phase 35 が完了）。ステップが 0 件のあいだは構造検査のため <code>&lt;body data-plan-steps="none"&gt;</code> を宣言している。<strong>次のフェーズを起こすときにこの宣言を外す</strong>（<a href="index.html#step-format">計画体系 5</a>）。</p>
+<section class="plan-phase" data-plan-phase="36" id="phase-36">
+<h2 id="phase-36-title">Phase 36: 公開済みを確認できた投稿のメディア ID を自動で補う（I-057）</h2>
+<p><strong>ゴール</strong>: リールの公開で一過性エラーが返っても、公開済みを確認でき、投稿を 1 件に絞れたときは、バッチが自分で <code>success</code> にしてストーリーズ再掲まで続ける。人の手動補正が要らなくなる。</p>
+<details class="plan-fold">
+<summary>フェーズの背景・決定の経緯 <span class="plan-hint">— 12/21 の pref-ranking-1 で手動補正が要った件の恒久対策（ユーザー承認 2026-12-28）</span></summary>
+<div class="plan-fold-inner">
+<blockquote>課題 <a href="../issues/index.html#I-057">I-057</a> の展開。Phase 28 で、公開の一過性エラーの後にコンテナを照会し、<code>PUBLISHED</code> なら「PUBLISHED 確認済み」の <code>published_unconfirmed</code> で止めるようにした。二重投稿は防げたが、メディア ID が取れないため、人が補正するまでインサイト収集から欠け、ストーリーズ再掲も問題スナップショットも出ない。2026-12-21 20:00 の pref-ranking-1 で初めて起きた（<a href="pref-ranking-1-log.html#trouble">PR 記録</a>）。<br>
+対象外: ストーリーズ自身の公開エラー（キャプションで照合できないため今のまま）・タイムアウトや重複応答（コンテナを照会しない経路。今のまま）・公開の再送の条件と回数・過去の行の補正。<br>
+課題表の照合（計画体系 5.1）: 触るパスで照合し、同梱は I-057 のみ。<a href="../issues/index.html#I-056">I-056</a>（公開前のコンテナ ERROR の作り直し回数）は同じファイルを触るが、別の段階の話でトリガー（2 回目の欠番）に達していないため据え置きを続ける。<a href="../issues/index.html#I-015">I-015</a>・<a href="../issues/index.html#I-017">I-017</a> は別の論点で同梱しない。</blockquote>
+</div>
+</details>
+
+<div class="plan-group" data-plan-group="active">
+
+<article class="plan-step" id="step-36-1" data-step-id="36-1" data-status="todo">
+<header class="plan-step-head">
+<div class="plan-meta"><strong>36-1</strong><span class="plan-status">未着手</span></div>
+<h3>公開済みを確認できたリールのメディア ID を投稿一覧から補い、success にする</h3>
+<p data-field="prerequisites"><strong>着手条件：</strong>なし（フェーズの先頭）。</p>
+<p data-field="result"><strong>現況：</strong>未着手。</p>
+</header>
+<div class="plan-step-body">
+<section><h4>1. 何をするか</h4>
+<div data-field="overview"><p>SNS 投稿バッチ（<code>services/sns-post-batch/</code>）で、公開の一過性エラーの後の照会が <code>PUBLISHED</code> だったときに、アカウントの投稿一覧（<code>GET /{ig-user-id}/media</code>）を読み、公開時刻・種別・キャプションが合う投稿が 1 件だけなら、そのメディア ID と公開時刻で <code>success</code> にする。後続の問題スナップショットとストーリーズ再掲は通常の成功と同じく続ける。設計書（<code>docs/app/batch-flow.html</code> 3.3・<code>docs/app/operation.html</code> 4.2）も合わせて直す。</p></div>
+<div data-field="constraints"><strong>守る条件</strong><p>公開（<code>media_publish</code>）の再送の条件と回数は変えない。追加する API 呼び出しは読み取りだけ。一致が 0 件・複数件、または一覧の取得に失敗したときは、今と同じ「PUBLISHED 確認済み」の <code>published_unconfirmed</code> にする（推測で ID を入れない）。ストーリーズ自身の公開エラーは今のまま。DB スキーマ・ASL・<code>shared/</code>・<code>infra/</code> は変えない。</p></div>
+</section>
+<section><h4>2. 完了条件</h4>
+<ol data-field="acceptance">
+<li>次の場合のテストがあり、<code>cd services/sns-post-batch &amp;&amp; pytest</code> の要約行が全パス: ① 1 件一致 → <code>success</code>（メディア ID と公開時刻が一覧の値）・ストーリーズまで進む・終了コード 0 ② 0 件一致 ③ 複数件一致 ④ 一覧の取得失敗（②〜④ は <code>published_unconfirmed</code>・終了コード 1）⑤ ストーリーズの公開エラーでは一覧を引かない。</li>
+<li>①〜⑤ のどれでも <code>media_publish</code> の呼び出しがリール 1 回だけであることを、テストで確かめている。該当テスト名を貼る。</li>
+<li>問題スナップショットを出すセットで、① のときにスナップショットが出るテストがある。該当テスト名を貼る。</li>
+<li><code>batch-flow.html</code> 3.3 の <code>PUBLISHED</code> の扱いと記録の形、<code>operation.html</code> 4.2 の手動補正の対象（自動で補えなかった行だけになる）が実装と一致し、理由が「判断の記録」にある。差分を貼る。</li>
+<li>本書の 36-1 に結果を記録し、<code>python3 tools/docs_check.py --plan-only</code> が OK。日本語メッセージでコミット済み。</li>
+</ol>
+</section>
+<section><h4>3. 人が確認すること・止まる場所</h4>
+<div class="plan-gates">
+<div data-field="gate"><strong>人が確認すること</strong><p>コミットの差分を見て push してよいかを決める。push 後は CLAUDE.md の定型の <code>/goal</code> で、CodePipeline の完走とタスク定義の新リビジョンを確認する。</p></div>
+<div data-field="stop"><strong>止まる場所・上限</strong><p>コミットまで（push は差分確認後）。stop after 25 turns。<strong>やらないこと</strong>: 本番での手動投稿・DB の更新。</p></div>
+</div>
+</section>
+<details class="plan-fold" data-field="implementation">
+<summary>4. 実装の細部・背景 <span class="plan-hint">— 照合の条件・記録の形・触る関数</span></summary>
+<div class="plan-fold-inner">
+<p>触る場所（2026-12-28 時点）: <code>app/processing.py</code> の <code>_publish_with_recovery</code>（<code>PUBLISHED</code> のとき <code>InstagramResultUnknown</code> を投げている箇所）と <code>_RecoveryState</code>、<code>app/instagram_api.py</code>（一覧の取得を足す。<code>shared</code> の <code>get_json</code> を使う）、<code>app/posts.py</code> の <code>update_post_success</code>（<code>posted_at</code> を現在時刻で入れているため、一覧の公開時刻を渡せるようにする）。</p>
+<p>照合の条件の案: <code>fields=id,timestamp,media_product_type,caption</code> で直近の数件を取り、公開時刻が公開要求の直前以降（時計のずれの余裕を持たせる）・<code>media_product_type=REELS</code>・キャプションが <code>caption_text_snapshot</code> と一致・そのメディア ID が <code>posts</code> に未登録、をすべて満たすものを候補にする。余裕の秒数、件数、一覧への反映の遅れを見込んで待つかは着手時に決めて設計書に書く。</p>
+<p>実例（2026-12-21）: コンテナ <code>18117403616240315</code> → メディア <code>18394587391236816</code>。Graph API v25.0 の一覧の <code>caption</code> は、DB のスナップショットと改行・絵文字まで一致した。投稿一覧で先頭に出ていたのは約 23 時間後の確認で、公開の数秒後に出るかは未確認。</p>
+<p>記録の案: <code>api_response</code> の JSON（<code>final</code> / <code>first_error</code> / <code>container_check</code>）に、一覧の照合結果（候補の件数と採用した ID）を足す。成功すると失敗通知が出なくなるため、自動で補ったことを WARNING ログに残す。</p>
+</div>
+</details>
+<details class="plan-fold" data-field="record">
+<summary>5. 作業記録 <span class="plan-hint">— 未作成</span></summary>
+<div class="plan-fold-inner"><p>着手前のため記録なし。作業を始めたらここに追記する。</p></div>
+</details>
+</div>
+</article>
+
+</div>
+</section>
 
 
 <hr>
@@ -87,6 +145,7 @@
 <tbody>
 <tr><td>2026-10-17 / <a href="development-log.html#step-28-2">28-2</a> 一過性エラーの段階別の扱い</td><td>本番で次に Instagram の一過性エラー（<code>is_transient</code>・<code>code</code> 1 / 2・コンテナ ERROR）が起きた投稿（WARNING ログ「投稿コンテナを作成からやり直す」、または <code>api_response</code> に <code>first_error</code> を持つ <code>posts</code> 行が出たとき。<code>/incident</code> の照合で拾う）</td><td>① 公開前の失敗なら作成から 1 回だけやり直し、<code>platform_container_id</code> が新しい ID になっている ② 公開の失敗なら照会が 1 回だけ行われ、<code>PUBLISHED</code> → 「PUBLISHED 確認済み」の <code>published_unconfirmed</code> / <code>FINISHED</code> → 同じコンテナで再送 になっている ③ Instagram 上で同じ回の投稿が 2 件になっていない ④ <code>api_response</code> が <code>{"final", "first_error", "container_check"}</code> の形</td><td>二重投稿（③）なら即 <code>/incident</code> で課題に起票し、再送を止める修正を開発レーンで最優先にする。① ② ④ の食い違いは課題に起票（I-024 を live へ戻すかは <code>/incident</code> で判断）</td><td>2026-12-02 <strong>OK</strong>（logic-training-1 朝 7:30 のコンテナ ERROR <code>2207085</code>。① 作成から 1 回やり直し、<code>platform_container_id</code> が <code>18086508338566231</code> → <code>18086508341566231</code> に変わった ④ <code>api_response</code> は <code>{"final", "first_error", "container_check": null}</code> の形。② は公開段階の失敗ではないため対象外。③ 二重投稿なし〔2 回目も ERROR で <code>failed</code>・運用者判断の出し直し後もリール 1 件〕。2 回とも同じ理由で欠番になった点は <a href="../issues/index.html#I-056">I-056</a> に起票。事象は <a href="logic-training-1-log.html#trouble">LT 記録</a> 2026-12-02）<br>2026-12-22 <strong>② も OK</strong>（pref-ranking-1 12/21 20:00 の <code>media_publish</code> 一過性エラー。照会は 1 回で <code>PUBLISHED</code> →「PUBLISHED 確認済み」の <code>published_unconfirmed</code>・再送なし。③ リール 1 件 ④ <code>container_check</code> まで設計どおりの形。<code>FINISHED</code> → 再送の経路は未発生。手動補正が要る点は <a href="../issues/index.html#I-057">I-057</a>。事象は <a href="pref-ranking-1-log.html#trouble">PR 記録</a>）</td></tr>
 <tr><td>2026-11-10 / <a href="development-log.html#step-32-1">32-1</a> DB 準備確認の起動失敗のやり直し</td><td>発生実績型: 32-1 の deploy（<strong>2026-11-14 19:20 JST</strong>）後、本番で次に <code>WaitForDbReady</code> のタスクが起動に失敗したとき（SFN の実行履歴に <code>TaskFailed</code> の後の再試行が出る。SFN 失敗アラームが鳴った場合は <code>/incident</code> の照合で拾う）</td><td>① やり直しで DB 準備確認が成功し、実行全体が SUCCEEDED で終わっている（失敗アラームが鳴っていない）② やり直しても失敗した場合は、cause から DB 準備確認で落ちたと分かる</td><td>やり直しが効いていない → I-049 を live へ戻し（解消済みの再発）、<code>/incident</code> で切り分ける</td><td>—</td></tr>
+<tr><td>2026-12-28 / <a href="#step-36-1">36-1</a> 公開済みリールのメディア ID の自動補完</td><td>発生実績型: 36-1 の本番反映後、次にリールの公開の一過性エラーで <code>container_check</code> が <code>PUBLISHED</code> になった <code>posts</code> 行が出たとき（<code>published_unconfirmed</code> で止まれば失敗通知が来るので <code>/incident</code> の照合で拾う。自動で補えた場合は通知が出ないため、月次 KPI 転記のときに WARNING ログか <code>api_response</code> で拾う）</td><td>① <code>success</code> になり、<code>platform_post_id</code>・<code>posted_at</code> が Instagram 上の実物と一致する ② ストーリーズ再掲まで進んでいる ③ 同じ回のリールが 1 件だけ</td><td>違う投稿の ID が入った・二重投稿なら即 <code>/incident</code>。一致 0 件で補えなかった場合は、一覧への反映の遅れかを見て課題に起票する</td><td>—</td></tr>
 </tbody>
 </table></div>
 
