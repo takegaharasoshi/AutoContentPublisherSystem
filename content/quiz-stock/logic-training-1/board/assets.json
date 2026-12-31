@@ -496,11 +496,11 @@
     "removed_at": null
   },
   "C130": {
-    "asset_id": "eabb93bbe68d2d4ceda1504c25d80764",
-    "sha256": "f3e45aecb54f1625056090dbd6842b40df593d15ba59d8c8976252fd52b1a24a",
-    "size": 5525038,
+    "asset_id": "a97fd455035f75f722584aea6518813b",
+    "sha256": "c68b7e1f133fdcdb936b6bd2ad9ea0ddf60befc8e3673cfed7a3a466b3ef16ab",
+    "size": 5453162,
     "video_path": "work/videos/603.mp4",
-    "uploaded_at": "2026-12-31T08:42:58.176Z",
+    "uploaded_at": "2026-12-31T09:22:57.404Z",
     "removed_at": null
   },
   "C131": {

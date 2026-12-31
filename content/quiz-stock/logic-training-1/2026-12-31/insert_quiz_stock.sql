@@ -8,10 +8,10 @@ INSERT INTO quiz_stock_items (set_id, content_key, quiz_type, difficulty, questi
 VALUES ((SELECT id FROM batch_sets WHERE set_code = 'logic-training-1'),
         (SELECT CONCAT('night-', LPAD(COALESCE(MAX(CAST(SUBSTRING_INDEX(t.content_key, '-', -1) AS UNSIGNED)), 0) + 1, 3, '0')) FROM (SELECT q.content_key FROM quiz_stock_items q JOIN batch_sets b ON b.id = q.set_id WHERE b.set_code = 'logic-training-1' AND q.content_key LIKE 'night-%') t),
         'L1', 'deep',
-        '空港で、ふつうの床と動く歩道を通って乗り場へ急ぐ。どちらの上でも歩き続けるが、10秒だけなら走れる。早く着くには、どちらの上で走るのが得? それとも同じ?',
-        'ふつうの床(動く歩道には長く乗る方が得)',
-        '{"hook":"急いでいる日の、10秒の使い道だ!","hint":"走る場所で、何が変わるか考えろ!","question":"空港で、ふつうの床と動く歩道を通って乗り場へ急ぐ。どちらの上でも歩き続けるが、10秒だけなら走れる。早く着くには、どちらの上で走るのが得? それとも同じ?","answer":"ふつうの床(動く歩道には長く乗る方が得)","explanation":"10秒走ってかせげる距離は、どちらの上でも同じ。でも動く歩道で走ると早く降りてしまい、運んでもらえる時間がへる。だから走るのは、ふつうの床だ。","coach_comment":"楽な所ほど、ゆっくり味わえ!","tags":["ひっかけ","夜の一問","直感"],"summary":"ふつうの床と動く歩道を通って急ぐとき、10秒だけ走るならどちらの上が得かを問う直感のひっかけ。答えはふつうの床(歩道で走ると、運んでもらえる時間がへる)。","illustration_scene":"夜の空港の長い通路を、後ろから見た絵。手前はつるつるの床で、その先に、低い手すりのついた動く歩道がまっすぐ奥へのびる。さかい目の手前に、小さなスーツケースを引いて急ぐ人の後ろ姿が1人。横の大きな窓の外は夜空と、とまっている飛行機。天井のあかりはやわらかい。上の空間に大きな「?」。「?」以外の文字・数字は描かない。"}',
-        '類型: ひっかけ・直感(動く歩道の定番)。流布例: https://sigh.github.io/puzzles/airport-walkway https://ancom3.blogspot.com/2008/12/puzzle-from-terence-tao.html (2026-12-24 に確認。動く歩道とふつうの床のどちらで走ると得かという問題と、床で走る方が早いという答え)。文面はオリジナルに書き下ろし(表現は書き直し済み)。', 1);
+        '空港で、普通の床と動く歩道を通って乗り場へ急ぐ。どちらの上でも歩き続けるが、10秒だけなら走れる。普通の床と動く歩道、どちらで走るのが早く着く?',
+        '普通の床(動く歩道には長く乗る方が得)',
+        '{"hook":"急いでいる日の、10秒の使い道だ!","hint":"走る場所で、何が変わるか考えろ!","question":"空港で、普通の床と動く歩道を通って乗り場へ急ぐ。どちらの上でも歩き続けるが、10秒だけなら走れる。普通の床と動く歩道、どちらで走るのが早く着く?","answer":"普通の床(動く歩道には長く乗る方が得)","explanation":"10秒走ってかせげる距離は、どちらの上でも同じ。でも動く歩道で走ると早く降りてしまい、運んでもらえる時間がへる。だから走るのは、普通の床だ。","coach_comment":"楽な所ほど、ゆっくり味わえ!","tags":["ひっかけ","夜の一問","直感"],"summary":"普通の床と動く歩道を通って急ぐとき、10秒だけ走るならどちらで走るのが早く着くかを問う直感のひっかけ。答えは普通の床(歩道で走ると、運んでもらえる時間がへる)。","illustration_scene":"夜の空港の長い通路を、後ろから見た絵。手前はつるつるの床で、その先に、低い手すりのついた動く歩道がまっすぐ奥へのびる。さかい目の手前に、小さなスーツケースを引いて急ぐ人の後ろ姿が1人。横の大きな窓の外は夜空と、とまっている飛行機。天井のあかりはやわらかい。上の空間に大きな「?」。「?」以外の文字・数字は描かない。"}',
+        '類型: ひっかけ・直感(動く歩道の定番)。流布例: https://sigh.github.io/puzzles/airport-walkway https://ancom3.blogspot.com/2008/12/puzzle-from-terence-tao.html (2026-12-24 に確認。動く歩道と普通の床のどちらで走ると得かという問題と、床で走る方が早いという答え)。文面はオリジナルに書き下ろし(表現は書き直し済み)。', 1);
 
 -- C131
 INSERT INTO quiz_stock_items (set_id, content_key, quiz_type, difficulty, question_text, answer_text, content_fields, source_note, is_active)
